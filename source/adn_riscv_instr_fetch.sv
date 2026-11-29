@@ -69,6 +69,7 @@ module adn_riscv_instr_fetch #(
   logic match_found_o;
   logic flush_o;
   logic c_mux;
+  logic [XLEN-1:0] pc_mux;  //TODO
   logic s1;
   logic s0;
 
@@ -77,7 +78,7 @@ module adn_riscv_instr_fetch #(
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  assign icache_data_i = pipeline_code_o;
+  assign pipeline_code_o = icache_data_i;
   assign pipeline_valid_o = icache_gnt_i & ~exe_direct_load_next_i;
   assign i_cen = icache_gnt_i & pipeline_ready_i;
   assign s1 = exe_direct_load_next_i;
@@ -131,7 +132,7 @@ module adn_riscv_instr_fetch #(
         pc_o <= '0;
       end
       else if (i_cen) begin
-        pc_o <= pc_o + 1;
+        pc_o <= pc_o + 1;  // TODO
       end
   end
 
