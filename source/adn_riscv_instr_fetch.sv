@@ -49,6 +49,7 @@ module adn_riscv_instr_fetch #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS GENERATED
   //////////////////////////////////////////////////////////////////////////////////////////////////
+  localparam logic [XLEN-1:0] INSTR_SIZE = XLEN'(4);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // TYPEDEFS
@@ -59,17 +60,11 @@ module adn_riscv_instr_fetch #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
   
   logic i_cen;
-  logic [XLEN-1:0] current_addr_i;
-  logic [XLEN-1:0] next_addr_i;
-  logic [XLEN-1:0] pc_i;
   logic [XLEN-1:0] pc_o;
   logic [XLEN-1:0] next_pc_o;
   logic [XLEN-1:0] m_mux_o; 
-  logic is_jump_i;
-  logic match_found_o;
-  logic flush_o;
   logic c_mux;
-  logic [XLEN-1:0] pc_mux;  //TODO
+  logic [XLEN-1:0] pc_mux;
   logic s1;
   logic s0;
 
@@ -78,16 +73,20 @@ module adn_riscv_instr_fetch #(
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  assign pipeline_code_o = icache_data_i;
+  assign pipeline_code_o  = icache_data_i;
   assign pipeline_valid_o = icache_gnt_i & ~exe_direct_load_next_i;
-  assign i_cen = icache_gnt_i & pipeline_ready_i;
-  assign s1 = exe_direct_load_next_i;
-  assign pc_mux = c_mux ? pc_o : bootaddr_i;
+  assign i_cen            = icache_gnt_i & pipeline_ready_i;
+  assign s1               = exe_direct_load_next_i;
+  assign pc_mux           = c_mux ? pc_o : bootaddr_i;
+  assign icache_addr_o    = pc_mux;
+  assign pipeline_pc_o    = pc_mux;
+  assign icache_req_o     = pipeline_ready_i;
+
 
   always_comb begin
       m_mux_o = '0;
       case ({s1,s0})
-        2'b00: m_mux_o = pc_mux + 4;
+        2'b00: m_mux_o = pc_mux + INSTR_SIZE;
         2'b01: m_mux_o = next_pc_o;
         2'b10,2'b11: m_mux_o = exe_next_addr_i;
       endcase
@@ -111,18 +110,17 @@ module adn_riscv_instr_fetch #(
         .next_pc_o      ( next_pc_o         )     
     );
 
-
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // +1 counter
+  // PC initialization control
   always_ff @(posedge clk_i or negedge arst_ni) begin
       if (!arst_ni) begin
         c_mux <= '0;
       end
       else if (i_cen) begin
-        c_mux <= c_mux + 1;
+        c_mux <= 1'b1;  // after the initial bootaddr_i, for others it will select pc_o
       end
   end
   
@@ -132,7 +130,7 @@ module adn_riscv_instr_fetch #(
         pc_o <= '0;
       end
       else if (i_cen) begin
-        pc_o <= pc_o + 1;  // TODO
+        pc_o <=  m_mux_o;
       end
   end
 
