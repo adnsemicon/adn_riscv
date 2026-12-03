@@ -107,7 +107,8 @@ module adn_riscv_btb #(
   always_comb flush_o = is_jump_i & (addr_mismatch ^ match_found);
 
   // Update table if there's a flush EXCEPT when VALID_STRONG
-  always_comb update_table = flush_o & ~(&input_state);
+  // always_comb update_table = flush_o & ~(&input_state);
+  always_comb update_table = match_found_o;
 
   // Determine the row index to write in buffer
   always_comb
