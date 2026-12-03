@@ -166,7 +166,9 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= branch_next;
 
     @(negedge clk_i); 
-    assert (pipeline_clear_o === 1'b1) else $error("BTB/pipeline_clear_o not flushed");
+    note_case (pipeline_clear_o === 1'b1); 
+    assert (pipeline_clear_o === 1'b1) 
+    else $error("BTB/pipeline_clear_o not flushed");
 
     @(posedge clk_i);
     exe_is_jump_i <= 1'b0;
@@ -174,8 +176,11 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= '0;
 
     @(negedge clk_i); 
-    assert (pipeline_pc_o === branch_next) else $error("Did not receive the next address");
+    note_case (pipeline_pc_o === branch_next); 
+    assert (pipeline_pc_o === branch_next) 
+    else $error("Did not receive the next address");
 
+    @(posedge clk_i);
     exe_direct_load_next_i <= 1'b1;
     exe_next_addr_i <= branch_pc;
     @(posedge clk_i);
@@ -183,16 +188,22 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= '0;
 
     @(negedge clk_i);
+    note_case(pipeline_pc_o === branch_pc && pipeline_clear_o === '0);
     assert (pipeline_pc_o === branch_pc && pipeline_clear_o === '0)
     else $error("Unexpected flush while checking the cached address");
 
     @(posedge clk_i);
     @(negedge clk_i);
+    note_case(pipeline_pc_o === branch_next);
     assert (pipeline_pc_o === branch_next)
     else $error("BTB did not cache target");
 
   endtask
 
+  // Verifies the fetch unit's autonomous next-PC prediction at a given branch_pc.
+  // Forces pipeline_pc_o to branch_pc, releases all Execute-stage controls (exe_is_jump_i = 0),
+  // ensures no pipeline flush occurs (pipeline_clear_o == 0), and checks that the next
+  // cycle's PC matches expected_pc (either the cached jump target or branch_pc + 4).
   task automatic btb_predict (
     input logic [XLEN-1:0] branch_pc,
     input logic [XLEN-1:0] expected_pc
@@ -212,23 +223,29 @@ module adn_riscv_instr_fetch_tb;
     // check whether the pipeline_pc address match with the given address and
     // no flush is happening
     @(negedge clk_i);
+    note_case(pipeline_pc_o === branch_pc && pipeline_clear_o === 1'b0);
     assert(pipeline_pc_o === branch_pc && pipeline_clear_o === 1'b0)
     else $error("Unexpected flush or wrong PC at cached branch");
 
     // after one clk cycle, check for the btb prediction
     @(posedge clk_i);
     @(negedge clk_i);
+    note_case(pipeline_pc_o === expected_pc);
     assert(pipeline_pc_o === expected_pc)
     else $error("Expected PC = 0x%0h, got 0x%0h",expected_pc, pipeline_pc_o);
 
   endtask
 
+  // Simulates a "not-taken" branch execution on a previously cached branch_pc.
+  // Forces pipeline_pc_o to branch_pc, pulses exe_is_jump_i = 1 with exe_next_addr_i = branch_pc + 4,
+  // verifies that the fetch unit detects the misprediction and asserts pipeline_clear_o = 1,
+  // and confirms that pipeline_pc_o recovers to the sequential address (branch_pc + 4).
   task automatic btb_first_not_taken(
     input logic [XLEN-1:0] branch_pc
       );
 
-      logic [XLEN-1:0] next_pc;
-      next_pc = branch_pc + 32'd4;
+    logic [XLEN-1:0] next_pc;
+    next_pc = branch_pc + 32'd4;
 
     // Force PC back to the previously cached branch address 
     @(posedge clk_i);
@@ -245,6 +262,7 @@ module adn_riscv_instr_fetch_tb;
 
     // Verify flush triggers because fetch predicted a jump, but EXEC went sequential (+4)
     @(negedge clk_i)
+    note_case(pipeline_clear_o === 1'b1);
     assert (pipeline_clear_o === 1'b1)
     else $error ("Expected flush did not happen");
 
@@ -256,8 +274,139 @@ module adn_riscv_instr_fetch_tb;
 
    // Verify PC moved to the sequential address (branch_pc + 4)
     @(negedge clk_i);
+    note_case(pipeline_pc_o === next_pc);
     assert(pipeline_pc_o === next_pc)
     else $error("Expected 0x%0h, Got: 0x%0h",next_pc, pipeline_pc_o);
+  endtask
+
+  // Verifies the BTB's maximum capacity (NUM_BTB entries) and FIFO replacement rollover.
+  // Populates all 32 entries with unique taken branches, triggers a 33rd taken branch to
+  // force buffer wrap-around, and verifies that the oldest entry (entry 0) is evicted
+  // (stepping +4 on revisit) while the newly learned 33rd branch is predicted properly.
+  task automatic btb_fifo_rollover();
+      logic [XLEN-1:0] first_branch_pc;
+      logic [XLEN-1:0] first_target_pc;
+      logic [XLEN-1:0] current_branch_pc;
+      logic [XLEN-1:0] current_target_pc;
+
+      first_branch_pc = 32'h4000_0000;
+      first_target_pc = 32'h4000_0200;
+
+      // Fill all NUM_BTB (32) entries
+      for (int i = 0; i< NUM_BTB; i++) begin
+          current_branch_pc = first_branch_pc + ( i * 32'd4 );  // 0x4000_0000, 0x04, ..., 0x7C
+          current_target_pc = first_target_pc + ( i * 32'd4 );  // 0x4000_0200, 0x204, ..., 0x27C
+
+          // force pc to branch address i
+          @(posedge clk_i);
+          exe_direct_load_next_i <= 1'b1;
+          exe_next_addr_i <= current_branch_pc;
+          exe_is_jump_i <= 1'b0;
+
+          // report taken jump so fetch unit caches entry i
+          @(posedge clk_i);
+          exe_direct_load_next_i <= 1'b0;
+          exe_is_jump_i <= 1'b1;
+          exe_curr_addr_i <= current_branch_pc;
+          exe_next_addr_i <= current_target_pc;
+
+          @(negedge clk_i);
+          note_case (pipeline_clear_o === 1'b1);
+          assert (pipeline_clear_o === 1'b1)
+          else $error ("Flush did not happen when learning entry %0d at 0x%0h",i,current_branch_pc);
+
+          // one cycle pulse EXEC
+          @ (posedge clk_i);
+          exe_is_jump_i <= 1'b0;
+          exe_curr_addr_i <= '0;
+          exe_next_addr_i <= '0;
+      end
+    
+      // trigger the 33rd taken branch
+      current_branch_pc = first_target_pc + (NUM_BTB * 32'd4); // 0x4000_0080
+      current_target_pc = 32'h4000_0300;
+
+      @(posedge clk_i);
+      exe_direct_load_next_i <= 1'b1;
+      exe_next_addr_i <= current_branch_pc;
+      exe_is_jump_i <= 1'b0;
+
+      @(posedge clk_i);
+      exe_direct_load_next_i <= 1'b0;
+      exe_is_jump_i <= 1'b1;
+      exe_curr_addr_i <= current_branch_pc;
+      exe_next_addr_i <= current_target_pc;
+
+      @(negedge clk_i);
+      note_case(pipeline_clear_o === 1'b1) ;
+      assert (pipeline_clear_o === 1'b1) 
+      else $error("Expected flush on the 33rd jump at 0x%0h",current_branch_pc);
+
+      @(posedge clk_i);
+      exe_is_jump_i <= 1'b0;
+      exe_curr_addr_i <= '0;
+      exe_next_addr_i <= '0;
+    
+      // Verify entry 0 (0x4000_0000) was overwritten: must step +4 instead of jumping
+      btb_predict(first_branch_pc, (first_branch_pc + 32'd4));
+
+     // Verify the 33rd branch (0x4000_0080) is now cached and jumps to 0x4000_0300
+     btb_predict (current_branch_pc, current_target_pc);
+
+  endtask
+
+  // Verifies fetch-unit flow control under downstream pipeline backpressure (pipeline_ready_i = 0).
+  // Deasserts pipeline_ready_i for a configurable number of cycles, checks that icache_req_o
+  // drops to 0 and pipeline_pc_o holds its current address without advancing, and confirms
+  // that normal sequential (+4) fetching resumes once pipeline_ready_i returns to 1.
+  task automatic stall_backpressure(
+    input logic [5:0] stall_cycles
+      );
+
+    logic [XLEN-1:0] frozen_pc;
+
+    // Ensure normal fetch is active (gnt and pipeline_ready are high)
+    @(posedge clk_i);
+    icache_gnt_i <= 1'b1;
+    pipeline_ready_i <= 1'b1;
+    exe_is_jump_i <= 1'b0;
+
+    // Assert backpressure stall at posedge (PC advances one last time on this edge, then freezes) 
+    @(posedge clk_i);
+    pipeline_ready_i <= 1'b0;
+
+    // Capture the actual frozen PC once the stall is active
+    @(negedge clk_i);
+    frozen_pc = pipeline_pc_o;
+
+    
+    // Hold stall for N cycles: verify icache_req_o drops to 0 and PC remains frozen
+    repeat (stall_cycles) begin
+      @(negedge clk_i);
+      note_case(icache_req_o === 1'b0);
+      assert(icache_req_o === 1'b0)
+      else $error("Expected icache_req_o to be 0 but got %0d",icache_req_o);
+
+      note_case(pipeline_pc_o === frozen_pc);
+      assert(pipeline_pc_o === frozen_pc)
+      else $error("PC changed during stall!!! Expected: 0x%0h, Got: 0x%0h",frozen_pc, pipeline_pc_o);
+      @(posedge clk_i);
+    end
+
+    // Release stall and verify icache_req_o returns to 1 and PC resumes +4
+    pipeline_ready_i <= 1'b1;
+
+    @(negedge clk_i);
+    note_case(icache_req_o === 1'b1 && pipeline_pc_o === frozen_pc);
+    assert(icache_req_o === 1'b1 && pipeline_pc_o === frozen_pc)
+    else $error ("Expected icache_req_o = 1 at frozen PC 0x%0h before next edge", frozen_pc);
+
+    @(posedge clk_i);
+    @(negedge clk_i);
+    note_case(pipeline_pc_o === (frozen_pc + 32'd4));
+    assert(pipeline_pc_o === (frozen_pc + 32'd4))
+    else $error("PC did not resume +4 after stall! Expected 0x%0h, got 0x%0h",(frozen_pc + 32'd4), pipeline_pc_o);
+
   endtask
 
 
@@ -276,10 +425,9 @@ module adn_riscv_instr_fetch_tb;
     btb_first_not_taken(branch_pc);
     btb_first_not_taken(branch_pc);
     btb_predict(branch_pc, branch_pc+4);
-
-    //note_case(1);  // This is a PASS
-    //note_case(0);  // And this is a FAIL
-
+    btb_fifo_rollover ();
+    stall_backpressure(5);
+    
     #1000;
     $finish;
 

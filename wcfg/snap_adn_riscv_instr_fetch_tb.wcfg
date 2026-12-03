@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="snap_adn_riscv_instr_fetch_tb.wdb" id="1">
+         <top_modules>
+            <top_module name="adn_riscv_instr_fetch_tb" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="24,988 ps"></ZoomStartTime>
+      <ZoomEndTime time="25,165 ps"></ZoomEndTime>
+      <Cursor1Time time="25,033 ps"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="276"></NameColumnWidth>
+      <ValueColumnWidth column_width="116"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="3" />
+   <wvobject type="group" fp_name="group10">
+      <obj_property name="label">IO</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/clk_i">
+         <obj_property name="ElementShortName">clk_i</obj_property>
+         <obj_property name="ObjectShortName">clk_i</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/arst_ni">
+         <obj_property name="ElementShortName">arst_ni</obj_property>
+         <obj_property name="ObjectShortName">arst_ni</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/current_addr_i">
+         <obj_property name="ElementShortName">current_addr_i[31:0]</obj_property>
+         <obj_property name="ObjectShortName">current_addr_i[31:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/next_addr_i">
+         <obj_property name="ElementShortName">next_addr_i[31:0]</obj_property>
+         <obj_property name="ObjectShortName">next_addr_i[31:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/pc_i">
+         <obj_property name="ElementShortName">pc_i[31:0]</obj_property>
+         <obj_property name="ObjectShortName">pc_i[31:0]</obj_property>
+         <obj_property name="CustomSignalColor">#00FFFF</obj_property>
+         <obj_property name="UseCustomSignalColor">true</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/is_jump_i">
+         <obj_property name="ElementShortName">is_jump_i</obj_property>
+         <obj_property name="ObjectShortName">is_jump_i</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/match_found_o">
+         <obj_property name="ElementShortName">match_found_o</obj_property>
+         <obj_property name="ObjectShortName">match_found_o</obj_property>
+         <obj_property name="CustomSignalColor">#00FFFF</obj_property>
+         <obj_property name="UseCustomSignalColor">true</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/flush_o">
+         <obj_property name="ElementShortName">flush_o</obj_property>
+         <obj_property name="ObjectShortName">flush_o</obj_property>
+         <obj_property name="CustomSignalColor">#FFFF00</obj_property>
+         <obj_property name="UseCustomSignalColor">true</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/next_pc_o">
+         <obj_property name="ElementShortName">next_pc_o[31:0]</obj_property>
+         <obj_property name="ObjectShortName">next_pc_o[31:0]</obj_property>
+      </wvobject>
+   </wvobject>
+   <wvobject type="group" fp_name="group16">
+      <obj_property name="label">REGS</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/current_addr_buffer">
+         <obj_property name="ElementShortName">current_addr_buffer[0:31][31:2]</obj_property>
+         <obj_property name="ObjectShortName">current_addr_buffer[0:31][31:2]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/next_addr_buffer">
+         <obj_property name="ElementShortName">next_addr_buffer[0:31][31:2]</obj_property>
+         <obj_property name="ObjectShortName">next_addr_buffer[0:31][31:2]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/valid_buffer">
+         <obj_property name="ElementShortName">valid_buffer[31:0]</obj_property>
+         <obj_property name="ObjectShortName">valid_buffer[31:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/strength_buffer">
+         <obj_property name="ElementShortName">strength_buffer[31:0]</obj_property>
+         <obj_property name="ObjectShortName">strength_buffer[31:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/valid_strength">
+         <obj_property name="ElementShortName">valid_strength[0:31][1:0]</obj_property>
+         <obj_property name="ObjectShortName">valid_strength[0:31][1:0]</obj_property>
+      </wvobject>
+   </wvobject>
+   <wvobject type="group" fp_name="group29">
+      <obj_property name="label">MSC</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/buffer_counter">
+         <obj_property name="ElementShortName">buffer_counter[4:0]</obj_property>
+         <obj_property name="ObjectShortName">buffer_counter[4:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/write_enable">
+         <obj_property name="ElementShortName">write_enable[31:0]</obj_property>
+         <obj_property name="ObjectShortName">write_enable[31:0]</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/addr_mismatch">
+         <obj_property name="ElementShortName">addr_mismatch</obj_property>
+         <obj_property name="ObjectShortName">addr_mismatch</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/pc_addr_match">
+         <obj_property name="ElementShortName">pc_addr_match[31:0]</obj_property>
+         <obj_property name="ObjectShortName">pc_addr_match[31:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/match_index">
+         <obj_property name="ElementShortName">match_index[4:0]</obj_property>
+         <obj_property name="ObjectShortName">match_index[4:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/empty_index">
+         <obj_property name="ElementShortName">empty_index[4:0]</obj_property>
+         <obj_property name="ObjectShortName">empty_index[4:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/write_index">
+         <obj_property name="ElementShortName">write_index[4:0]</obj_property>
+         <obj_property name="ObjectShortName">write_index[4:0]</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/input_state">
+         <obj_property name="ElementShortName">input_state[1:0]</obj_property>
+         <obj_property name="ObjectShortName">input_state[1:0]</obj_property>
+         <obj_property name="CustomSignalColor">#00FFFF</obj_property>
+         <obj_property name="UseCustomSignalColor">true</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/output_state">
+         <obj_property name="ElementShortName">output_state[1:0]</obj_property>
+         <obj_property name="ObjectShortName">output_state[1:0]</obj_property>
+         <obj_property name="CustomSignalColor">#00FFFF</obj_property>
+         <obj_property name="UseCustomSignalColor">true</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/empty_found">
+         <obj_property name="ElementShortName">empty_found</obj_property>
+         <obj_property name="ObjectShortName">empty_found</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/match_found">
+         <obj_property name="ElementShortName">match_found</obj_property>
+         <obj_property name="ObjectShortName">match_found</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/adn_riscv_instr_fetch_tb/u_dut_fetch/u_adn_riscv_btb/update_table">
+         <obj_property name="ElementShortName">update_table</obj_property>
+         <obj_property name="ObjectShortName">update_table</obj_property>
+      </wvobject>
+   </wvobject>
+</wave_config>
