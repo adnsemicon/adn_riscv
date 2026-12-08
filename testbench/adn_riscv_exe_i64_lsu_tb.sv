@@ -39,7 +39,7 @@ module adn_riscv_exe_i64_lsu_tb;
   `include "vip/adn_common_tb_headers.sv"
 
   import adn_riscv_pkg::*;
-  `include "pmi/typedef.svh"
+  `include "adn_common_pmi/typedef.svh"
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS & TYPEDEFS
