@@ -12,21 +12,24 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|XLEN|int||64|Data path width|
-|EN_ZIFENCE_I|bit||1|Enable Zifencei extension|
-|EN_ZICSR|bit||1|Enable Zicsr extension|
-|EN_MATH|bit||1|Enable M-extension|
-|EN_ATOMICS|bit||1|Enable A-extension|
-|EN_FLOAT|bit||1|Enable F-extension|
-|EN_DOUBLE|bit||1|Enable D-extension|
-|decoded_instr_t|type||logic||
+|EXT_64|int||1|Data path width|
+|EXT_ZIFENCEI|bit||1|Enable Zifencei extension|
+|EXT_ZICSR|bit||1|Enable Zicsr extension|
+|EXT_M|bit||1|Enable M-extension|
+|EXT_A|bit||1|Enable A-extension|
+|EXT_F|bit||1|Enable F-extension|
+|EXT_D|bit||1|Enable D-extension|
+|addr_t|type||adn_riscv_pkg::generic_addr_t|Decoded instruction structure type|
+|encoded_instr_t|type||adn_riscv_pkg::generic_encoded_instr_t|Decoded instruction structure type|
+|decoded_instr_t|type||adn_riscv_pkg::generic_decoded_instr_t||
 
 
 ## Ports
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
-|encoded_instr_i|input|logic [31:0]||Raw 32-bit instruction|
+|pc_i|input|addr_t|||
+|encoded_instr_i|input|encoded_instr_t||Raw 32-bit instruction|
 |decoded_instr_o|output|decoded_instr_t||Decoded instruction structure|
 |found_o|output|logic||Valid instruction detected|
 
