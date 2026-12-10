@@ -1,9 +1,5 @@
 /*
 
-@foez---bhai, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
-
-@foez---bhai, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
-
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-12-10 | Foez Ahmed      | Initial version                                        |
@@ -20,7 +16,6 @@ See LICENSE file in the project root for full license information
 
 `include "adn_riscv_pkg.sv"
 
-// @foez---bhai, add comments to the parameters, ports
 module adn_riscv_core #(
     parameter  bit EXT_64       = 1,
     parameter  bit EXT_ZIFENCEI = 1,
@@ -45,8 +40,6 @@ module adn_riscv_core #(
     input logic [CODE_WIDTH-1:0] icache_data_i,
     input logic                  icache_gnt_i
 );
-
-  // @foez---bhai, add comments to the functional blocks, signals, and submodules
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS & TYPEDEFS GENERATED

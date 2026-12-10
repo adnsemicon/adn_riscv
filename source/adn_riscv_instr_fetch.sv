@@ -51,31 +51,50 @@ See LICENSE file in the project root for full license information
 `include "adn_riscv_pkg.sv"
 
 module adn_riscv_instr_fetch #(
-    parameter type addr_t = adn_riscv_pkg::generic_addr_t,           // Address type (typically 32-bit)
-    parameter type encoded_instr_t = adn_riscv_pkg::generic_encoded_instr_t, // Encoded instruction type (typically 32-bit)
-    parameter int NUM_BTB = adn_riscv_pkg::generic_NUM_BTB           // Number of entries in Branch Target Buffer
+    // Address type (typically 32-bit)
+    parameter type addr_t = adn_riscv_pkg::generic_addr_t,
+    // Encoded instruction type (typically 32-bit)
+    parameter type encoded_instr_t = adn_riscv_pkg::generic_encoded_instr_t,
+    // Number of entries in Branch Target Buffer
+    parameter int NUM_BTB = adn_riscv_pkg::generic_NUM_BTB
 ) (
-    input logic clk_i,                                               // Rising-edge clock
-    input logic arst_ni,                                             // Active-low asynchronous reset
+    // Rising-edge clock
+    input logic clk_i,
+    // Active-low asynchronous reset
+    input logic arst_ni,
 
-    input addr_t bootaddr_i,                                         // Boot address for PC initialization after reset
+    // Boot address for PC initialization after reset
+    input addr_t bootaddr_i,
 
-    output addr_t          icache_addr_o,                            // Fetch address to instruction cache
-    output logic           icache_req_o,                             // Fetch request to instruction cache
-    input  encoded_instr_t icache_data_i,                            // Encoded instruction from instruction cache
-    input  logic           icache_gnt_i,                             // Grant from instruction cache (data valid)
+    // Fetch address to instruction cache
+    output addr_t          icache_addr_o,
+    // Fetch request to instruction cache
+    output logic           icache_req_o,
+    // Encoded instruction from instruction cache
+    input  encoded_instr_t icache_data_i,
+    // Grant from instruction cache (data valid)
+    input  logic           icache_gnt_i,
 
-    input addr_t exe_curr_addr_i,                                    // Current PC from execute stage (for BTB training)
-    input addr_t exe_next_addr_i,                                    // Next PC from execute stage (branch/jump target)
-    input logic  exe_direct_load_next_i,                             // Execute stage requests direct PC load (mispredict/jump)
-    input logic  exe_is_jump_i,                                      // Execute stage indicates jump/branch instruction
+    // Current PC from execute stage (for BTB training)
+    input addr_t exe_curr_addr_i,
+    // Next PC from execute stage (branch/jump target)
+    input addr_t exe_next_addr_i,
+    // Execute stage requests direct PC load (mispredict/jump)
+    input logic  exe_direct_load_next_i,
+    // Execute stage indicates jump/branch instruction
+    input logic  exe_is_jump_i,
 
-    output addr_t          pipeline_pc_o,                            // PC of fetched instruction to decode pipeline
-    output encoded_instr_t pipeline_code_o,                          // Encoded instruction to decode pipeline
-    output logic           pipeline_valid_o,                         // Fetched instruction valid to decode pipeline
-    input  logic           pipeline_ready_i,                         // Decode pipeline ready to accept instruction
+    // PC of fetched instruction to decode pipeline
+    output addr_t          pipeline_pc_o,
+    // Encoded instruction to decode pipeline
+    output encoded_instr_t pipeline_code_o,
+    // Fetched instruction valid to decode pipeline
+    output logic           pipeline_valid_o,
+    // Decode pipeline ready to accept instruction
+    input  logic           pipeline_ready_i,
 
-    output logic pipeline_clear_o                                    // Pipeline flush signal (misprediction)
+    // Pipeline flush signal (misprediction)
+    output logic pipeline_clear_o
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -89,14 +108,14 @@ module adn_riscv_instr_fetch #(
   // INTERNAL SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  logic  i_cen;                 // Internal cache enable: asserted when cache grants data AND pipeline is ready
-  addr_t pc_o;                  // Program counter register (holds current fetch PC)
-  addr_t next_pc_o;             // Predicted next PC from BTB (speculative branch target)
-  addr_t m_mux_o;               // Mux output: next PC value selected by control signals (s1, s0)
+  logic i_cen;  // Internal cache enable: asserted when cache grants data AND pipeline is ready
+  addr_t pc_o;  // Program counter register (holds current fetch PC)
+  addr_t next_pc_o;  // Predicted next PC from BTB (speculative branch target)
+  addr_t m_mux_o;  // Mux output: next PC value selected by control signals (s1, s0)
   logic  c_mux;                 // Control mux select: 0 = use bootaddr_i (first fetch), 1 = use pc_o (subsequent fetches)
-  addr_t pc_mux;                // Selected PC for this cycle: bootaddr_i (reset) or pc_o (normal)
-  logic  s1;                    // Select bit 1: exe_direct_load_next_i (execute stage forces PC)
-  logic  s0;                    // Select bit 0: BTB match_found_o (branch predicted taken)
+  addr_t pc_mux;  // Selected PC for this cycle: bootaddr_i (reset) or pc_o (normal)
+  logic s1;  // Select bit 1: exe_direct_load_next_i (execute stage forces PC)
+  logic s0;  // Select bit 0: BTB match_found_o (branch predicted taken)
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // COMBINATIONAL ASSIGNMENTS
@@ -122,10 +141,12 @@ module adn_riscv_instr_fetch #(
   // Next-PC select logic: chooses between sequential, BTB-predicted, or execute-forced target
   always_comb begin
     m_mux_o = '0;
-    case ({s1, s0})
-      2'b00: m_mux_o = pc_mux + INSTR_SIZE;  // Sequential flow: PC + 4
-      2'b01: m_mux_o = next_pc_o;            // BTB hit: predicted branch target
-      2'b10, 2'b11: m_mux_o = exe_next_addr_i; // Execute redirect: actual jump/branch target
+    case ({
+      s1, s0
+    })
+      2'b00:        m_mux_o = pc_mux + INSTR_SIZE;  // Sequential flow: PC + 4
+      2'b01:        m_mux_o = next_pc_o;  // BTB hit: predicted branch target
+      2'b10, 2'b11: m_mux_o = exe_next_addr_i;  // Execute redirect: actual jump/branch target
     endcase
   end
 
@@ -143,13 +164,13 @@ module adn_riscv_instr_fetch #(
   ) u_adn_riscv_btb (
       .clk_i         (clk_i),
       .arst_ni       (arst_ni),
-      .current_addr_i(exe_curr_addr_i),  // PC of branch instruction (from execute)
-      .next_addr_i   (exe_next_addr_i),  // Actual target of branch (from execute)
-      .pc_i          (pc_mux),           // Current fetch PC (query)
-      .is_jump_i     (exe_is_jump_i),    // Execute indicates this was a control-flow insn
-      .match_found_o (s0),               // BTB hit: predicted taken
-      .flush_o       (pipeline_clear_o), // Misprediction detected -> flush pipeline
-      .next_pc_o     (next_pc_o)         // Predicted target address
+      .current_addr_i(exe_curr_addr_i),   // PC of branch instruction (from execute)
+      .next_addr_i   (exe_next_addr_i),   // Actual target of branch (from execute)
+      .pc_i          (pc_mux),            // Current fetch PC (query)
+      .is_jump_i     (exe_is_jump_i),     // Execute indicates this was a control-flow insn
+      .match_found_o (s0),                // BTB hit: predicted taken
+      .flush_o       (pipeline_clear_o),  // Misprediction detected -> flush pipeline
+      .next_pc_o     (next_pc_o)          // Predicted target address
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
