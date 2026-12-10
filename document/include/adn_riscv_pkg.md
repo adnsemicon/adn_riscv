@@ -11,7 +11,6 @@ _None_
 
 |Name|
 |-|
-|rv_cfg_t|
 |sideband_t|
 
 

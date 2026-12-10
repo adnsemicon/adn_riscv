@@ -14,9 +14,9 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|XLEN|int||64|Data width of the processor|
-|DATA_WIDTH|int||32||
-|NUM_BTB|int||32||
+|addr_t|type||adn_riscv_pkg::generic_addr_t||
+|data_t|type||adn_riscv_pkg::generic_data_t||
+|NUM_BTB|int||adn_riscv_pkg::generic_NUM_BTB||
 
 
 ## Ports
@@ -25,19 +25,19 @@
 |-|-|-|-|-|
 |clk_i|input|logic|||
 |arst_ni|input|logic|||
-|bootaddr_i|input|logic [XLEN-1:0]|||
-|icache_addr_o|output|logic [XLEN-1:0]|||
-|pipeline_pc_o|output|logic [XLEN-1:0]|||
-|icache_data_i|input|logic [DATA_WIDTH-1:0]|||
-|pipeline_code_o|output|logic [DATA_WIDTH-1:0]|||
+|bootaddr_i|input|addr_t|||
+|icache_addr_o|output|addr_t|||
 |icache_gnt_i|input|logic|||
+|icache_data_i|input|data_t|||
+|icache_req_o|output|logic|||
+|exe_curr_addr_i|input|addr_t|||
+|exe_next_addr_i|input|addr_t|||
+|exe_direct_load_next_i|input|logic|||
+|exe_is_jump_i|input|logic|||
+|pipeline_pc_o|output|addr_t|||
+|pipeline_code_o|output|data_t|||
 |pipeline_valid_o|output|logic|||
 |pipeline_ready_i|input|logic|||
-|icache_req_o|output|logic|||
-|exe_direct_load_next_i|input|logic|||
-|exe_next_addr_i|input|logic [XLEN-1:0]|||
-|exe_curr_addr_i|input|logic [XLEN-1:0]|||
-|exe_is_jump_i|input|logic|||
 |pipeline_clear_o|output|logic|||
 
 

@@ -14,8 +14,8 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|NUM_BTB|int||32|Number of entries in the Branch Target Buffer|
-|XLEN|int||64|Data width of the processor|
+|NUM_BTB|int||adn_riscv_pkg::generic_NUM_BTB|Number of entries in the Branch Target Buffer|
+|addr_t|type||adn_riscv_pkg::generic_addr_t|address bus type defination|
 
 
 ## Ports
@@ -24,13 +24,13 @@
 |-|-|-|-|-|
 |clk_i|input|logic||Clock input|
 |arst_ni|input|logic||Asynchronous reset input|
-|current_addr_i|input|logic [XLEN-1:0]||Current address (EXEC) input|
-|next_addr_i|input|logic [XLEN-1:0]||Next address (EXEC) input|
-|pc_i|input|logic [XLEN-1:0]||Program counter (IF) input|
+|current_addr_i|input|addr_t||Current address (EXEC) input|
+|next_addr_i|input|addr_t||Next address (EXEC) input|
+|pc_i|input|addr_t||Program counter (IF) input|
 |is_jump_i|input|logic||Is jump/branch (IF) input|
 |match_found_o|output|logic||Found match in buffer output|
 |flush_o|output|logic||Pipeline flush signal output|
-|next_pc_o|output|logic [XLEN-1:0]||Next program counter (in case of jump) output|
+|next_pc_o|output|addr_t||Next program counter (in case of jump) output|
 
 
 ## Description
