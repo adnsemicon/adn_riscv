@@ -19,12 +19,12 @@ DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 API_KEY_ENV = "NVIDIA_API_KEY"
 
-# Hard rate limit: never exceed 15 requests per minute (retries included).
-MAX_REQUESTS_PER_MINUTE = 15
+# Hard rate limit: never exceed 20 requests per minute (retries included).
+MAX_REQUESTS_PER_MINUTE = 20
 RATE_WINDOW_SECONDS = 60.0
-MIN_ALLOWED_INTERVAL = RATE_WINDOW_SECONDS / MAX_REQUESTS_PER_MINUTE  # 4.0 s
+MIN_ALLOWED_INTERVAL = RATE_WINDOW_SECONDS / MAX_REQUESTS_PER_MINUTE  # 3.0 s
 # Extra spacing to absorb network latency jitter / timer resolution so the server
-# never observes more than 15 requests in any 60 s window.
+# never observes more than 20 requests in any 60 s window.
 RATE_SAFETY_MARGIN = 0.25
 DEFAULT_MIN_INTERVAL = MIN_ALLOWED_INTERVAL
 
