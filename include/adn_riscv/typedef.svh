@@ -50,6 +50,9 @@ See LICENSE file in the project root for full license information
       default      : '0                                                                            \
     };                                                                                             \
                                                                                                    \
+    typedef logic [``__NM__``.ADDR_WIDTH-1:0] ``__NM__``_addr_t;                                   \
+    typedef logic [``__NM__``.DATA_WIDTH-1:0] ``__NM__``_data_t;                                   \
+                                                                                                   \
     typedef struct packed {                                                                        \
       rv_op_t                           op;         /* Instruction opcode */                       \
       logic [    ``__NM__``.REG_IW-1:0] rd;         /* Destination register index */               \
@@ -57,7 +60,7 @@ See LICENSE file in the project root for full license information
       logic [    ``__NM__``.REG_IW-1:0] rs2;        /* Source register 2 index */                  \
       logic [    ``__NM__``.REG_IW-1:0] rs3;        /* Source register 3 index */                  \
       logic [                     19:0] imm;        /* Immediate value */                          \
-      logic [``__NM__``.ADDR_WIDTH-1:0] pc;         /* Program counter */                          \
+      ``__NM__``_addr_t                 pc;         /* Program counter */                          \
       logic [   ``__NM__``.NUM_REG-1:0] reg_reqs;   /* Register access requests */                 \
       logic                             mem_op;     /* Memory operation flag */                    \
       logic                             blocking;   /* Blocking instruction flag */                \
@@ -69,23 +72,23 @@ See LICENSE file in the project root for full license information
       logic [    ``__NM__``.REG_IW-1:0] rs1;        /* Source register 1 index */                  \
       logic [    ``__NM__``.REG_IW-1:0] rs2;        /* Source register 2 index */                  \
       logic [    ``__NM__``.REG_IW-1:0] rs3;        /* Source register 3 index */                  \
-      logic [``__NM__``.DATA_WIDTH-1:0] imm;        /* Immediate value */                          \
-      logic [``__NM__``.ADDR_WIDTH-1:0] pc;         /* Program counter */                          \
+      ``__NM__``_data_t                 imm;        /* Immediate value */                          \
+      ``__NM__``_addr_t                 pc;         /* Program counter */                          \
     } ``__NM__``_launch_rsp_t;                                                                     \
                                                                                                    \
     typedef struct packed {                                                                        \
       rv_op_t                           op;         /* Instruction opcode */                       \
       logic [    ``__NM__``.REG_IW-1:0] rd;         /* Destination register index */               \
-      logic [``__NM__``.DATA_WIDTH-1:0] rs1;        /* Source register 1 data */                   \
-      logic [``__NM__``.DATA_WIDTH-1:0] rs2;        /* Source register 2 data */                   \
-      logic [``__NM__``.DATA_WIDTH-1:0] rs3;        /* Source register 3 data */                   \
-      logic [``__NM__``.DATA_WIDTH-1:0] imm;        /* Immediate value */                          \
-      logic [``__NM__``.ADDR_WIDTH-1:0] pc;         /* Program counter */                          \
+      ``__NM__``_data_t                 rs1;        /* Source register 1 data */                   \
+      ``__NM__``_data_t                 rs2;        /* Source register 2 data */                   \
+      ``__NM__``_data_t                 rs3;        /* Source register 3 data */                   \
+      ``__NM__``_data_t                 imm;        /* Immediate value */                          \
+      ``__NM__``_addr_t                 pc;         /* Program counter */                          \
     } ``__NM__``_exe_op_t;                                                                         \
                                                                                                    \
     typedef struct packed {                                                                        \
       logic [    ``__NM__``.REG_IW-1:0] addr;  /* Destination register index */                    \
-      logic [``__NM__``.DATA_WIDTH-1:0] data;  /* Destination register data */                     \
+      ``__NM__``_data_t                 data;  /* Destination register data */                     \
       logic                       [1:0] size;  /* Destination register size */                     \
       logic                             sign;  /* Destination register signedness */               \
     } ``__NM__``_wb_t;                                                                             \

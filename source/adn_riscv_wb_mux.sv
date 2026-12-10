@@ -24,21 +24,21 @@ See LICENSE file in the project root for full license information
 //    logic [63:0] data;
 //    logic [ 1:0] size;
 //    logic        sign;
-//  } write_back_t;
+//  } wb_t;
 
 
 module adn_riscv_wb_mux #(
-    parameter type write_back_t = logic,          // Data structure for WB request
-    parameter int NUM_REQ = 4,                    // Number of input request ports
-    parameter bit HIGH_INDEX_PRIORITY = 0         // Priority scheme: 0=Low index, 1=High index
+    parameter type wb_t                = logic,  // Data structure for WB request
+    parameter int  NUM_REQ             = 4,      // Number of input request ports
+    parameter bit  HIGH_INDEX_PRIORITY = 0       // Priority scheme: 0=Low index, 1=High index
 ) (
-    input  write_back_t [NUM_REQ-1:0] wb_i,       // Array of WB data inputs
-    input  logic        [NUM_REQ-1:0] req_i,      // Request signals for each port
-    output logic        [NUM_REQ-1:0] gnt_o,      // Grant signals for each port
+    input  wb_t  [NUM_REQ-1:0] wb_i,   // Array of WB data inputs
+    input  logic [NUM_REQ-1:0] req_i,  // Request signals for each port
+    output logic [NUM_REQ-1:0] gnt_o,  // Grant signals for each port
 
-    output logic [ 5:0] rd_addr_o,                // Selected register write address
-    output logic [63:0] rd_data_o,                // Selected sign-extended write data
-    output logic        rd_en_o                   // Write enable signal
+    output logic [ 5:0] rd_addr_o,  // Selected register write address
+    output logic [63:0] rd_data_o,  // Selected sign-extended write data
+    output logic        rd_en_o     // Write enable signal
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
