@@ -27,9 +27,9 @@
 |arst_ni|input|logic|||
 |bootaddr_i|input|addr_t|||
 |icache_addr_o|output|addr_t|||
-|icache_gnt_i|input|logic|||
-|icache_data_i|input|encoded_instr_t|||
 |icache_req_o|output|logic|||
+|icache_data_i|input|encoded_instr_t|||
+|icache_gnt_i|input|logic|||
 |exe_curr_addr_i|input|addr_t|||
 |exe_next_addr_i|input|addr_t|||
 |exe_direct_load_next_i|input|logic|||

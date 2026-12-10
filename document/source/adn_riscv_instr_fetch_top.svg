@@ -18,12 +18,12 @@
 <text x="65" y="585" dominant-baseline="hanging" text-anchor="start" font-size="20" style="fill:black;stroke:black;stroke-width:0">exe_is_jump_i</text>
 <polygon points="635,95 655,95 655,85 675,85 685,95 675,105 655,105 655,95 635,95"/>
 <text x="630" y="85" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">icache_addr_o</text>
-<polygon points="635,145 655,145 665,135 685,135 685,145 685,155 665,155 655,145 635,145"/>
-<text x="630" y="135" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">icache_gnt_i</text>
+<polygon points="635,145 655,145 655,135 675,135 685,145 675,155 655,155 655,145 635,145"/>
+<text x="630" y="135" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">icache_req_o</text>
 <polygon points="635,195 655,195 665,185 685,185 685,195 685,205 665,205 655,195 635,195"/>
 <text x="630" y="185" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">icache_data_i</text>
-<polygon points="635,245 655,245 655,235 675,235 685,245 675,255 655,255 655,245 635,245"/>
-<text x="630" y="235" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">icache_req_o</text>
+<polygon points="635,245 655,245 665,235 685,235 685,245 685,255 665,255 655,245 635,245"/>
+<text x="630" y="235" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">icache_gnt_i</text>
 <polygon points="635,345 655,345 655,335 675,335 685,345 675,355 655,355 655,345 635,345"/>
 <text x="630" y="335" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">pipeline_pc_o</text>
 <polygon points="635,395 655,395 655,385 675,385 685,395 675,405 655,405 655,395 635,395"/>

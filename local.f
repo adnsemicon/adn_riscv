@@ -9,3 +9,4 @@ ${ADN_RISCV}/testbench/adn_riscv_exe_i64_lsu_tb.sv
 ${ADN_RISCV}/testbench/adn_riscv_instr_launcher_tb.sv
 ${ADN_RISCV}/testbench/adn_riscv_instr_order_checker_tb.sv
 ${ADN_RISCV}/testbench/adn_riscv_exe_i64_alu_tb.sv
+${ADN_RISCV}/testbench/adn_riscv_core_tb.sv
