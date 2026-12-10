@@ -64,7 +64,7 @@ See LICENSE file in the project root for full license information
       ``__NM__``_ridx_t              rs1;       /* Source register 1 index */                                                                                               \
       ``__NM__``_ridx_t              rs2;       /* Source register 2 index */                                                                                               \
       ``__NM__``_ridx_t              rs3;       /* Source register 3 index */                                                                                               \
-      logic [                  19:0] imm;       /* Immediate value */                                                                                                       \
+      ``__NM__``_data_t              imm;       /* Immediate value */                                                                                                       \
       ``__NM__``_addr_t              pc;        /* Program counter */                                                                                                       \
       logic [``__NM__``_NUM_REG-1:0] reg_reqs;  /* Register access requests */                                                                                              \
       logic                          mem_op;    /* Memory operation flag */                                                                                                 \

@@ -87,6 +87,11 @@ module adn_riscv_core #(
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  local_addr_t          pipeline_pc;
+  local_encoded_instr_t pipeline_code;
+  local_decoded_instr_t decoded_instr;
+  logic                 decode_valid;
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -111,11 +116,29 @@ module adn_riscv_core #(
       .exe_next_addr_i       ('0),             // TODO FIXME
       .exe_direct_load_next_i('0),             // TODO FIXME
       .exe_is_jump_i         ('0),             // TODO FIXME
-      .pipeline_pc_o         (),               // TODO FIXME
-      .pipeline_code_o       (),               // TODO FIXME
+      .pipeline_pc_o         (pipeline_pc),
+      .pipeline_code_o       (pipeline_code),
       .pipeline_valid_o      (),               // TODO FIXME
       .pipeline_ready_i      ('1),             // TODO FIXME
       .pipeline_clear_o      ()                // TODO FIXME
+  );
+
+  adn_riscv_instr_decoder #(
+      .EXT_64         (local_EXT_64),
+      .EXT_ZIFENCEI   (local_EXT_ZIFENCEI),
+      .EXT_ZICSR      (local_EXT_ZICSR),
+      .EXT_M          (local_EXT_M),
+      .EXT_A          (local_EXT_A),
+      .EXT_F          (local_EXT_F),
+      .EXT_D          (local_EXT_D),
+      .addr_t         (local_addr_t),
+      .encoded_instr_t(local_encoded_instr_t),
+      .decoded_instr_t(local_decoded_instr_t)
+  ) u_instruction_decoder (
+      .pc_i           (pipeline_pc),
+      .encoded_instr_i(pipeline_code),
+      .decoded_instr_o(decoded_instr),
+      .found_o        (decode_valid)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -137,14 +160,6 @@ module adn_riscv_core #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // INITIAL CHECKS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-
-`ifdef SIMULATION
-  initial begin
-    if (DATA_WIDTH > 2) begin
-      $display("\033[1;33m%m DATA_WIDTH\033[0m");
-    end
-  end
-`endif  // SIMULATION
 
 endmodule
 
