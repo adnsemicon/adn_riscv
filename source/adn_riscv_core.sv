@@ -33,6 +33,7 @@ module adn_riscv_core #(
     parameter  int NUM_BTB      = 16,
     parameter  int NUM_ILP      = 8,
     parameter  int SUPER        = 0,
+    localparam int CODE_WIDTH   = 32,
     localparam int DATA_WIDTH   = ((EXT_64 || EXT_D) ? 64 : 32)
 ) (
     input logic arst_ni,
@@ -41,8 +42,8 @@ module adn_riscv_core #(
     output logic [ADDR_WIDTH-1:0] icache_addr_o,
     output logic                  icache_req_o,
 
-    input logic [32-1:0] icache_data_i,  // TODO FIX IMPORT ENCODED_INSTR_T
-    input logic          icache_gnt_i
+    input logic [CODE_WIDTH-1:0] icache_data_i,
+    input logic                  icache_gnt_i
 );
 
   // @foez---bhai, add comments to the functional blocks, signals, and submodules
