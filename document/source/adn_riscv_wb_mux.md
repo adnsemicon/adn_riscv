@@ -12,7 +12,7 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|write_back_t|type||logic|Data structure for WB request|
+|wb_t|type||logic|Data structure for WB request|
 |NUM_REQ|int||4|Number of input request ports|
 |HIGH_INDEX_PRIORITY|bit||0|Priority scheme: 0=Low index, 1=High index|
 
@@ -21,7 +21,7 @@
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
-|wb_i|input|write_back_t [NUM_REQ-1:0]||Array of WB data inputs|
+|wb_i|input|wb_t [NUM_REQ-1:0]||Array of WB data inputs|
 |req_i|input|logic [NUM_REQ-1:0]||Request signals for each port|
 |gnt_o|output|logic [NUM_REQ-1:0]||Grant signals for each port|
 |rd_addr_o|output|logic [ 5:0]||Selected register write address|
