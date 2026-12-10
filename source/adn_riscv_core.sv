@@ -74,6 +74,7 @@ module adn_riscv_core #(
   // local_ridx_t
   // local_addr_t
   // local_data_t
+  // local_encoded_instr_t
   // local_decoded_instr_t
   // local_launch_rsp_t
   // local_execution_op_t

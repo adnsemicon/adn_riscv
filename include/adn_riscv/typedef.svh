@@ -54,6 +54,8 @@ See LICENSE file in the project root for full license information
     typedef logic [``__NM__``_ADDR_WIDTH-1:0] ``__NM__``_addr_t;                                                                                                            \
     typedef logic [``__NM__``_DATA_WIDTH-1:0] ``__NM__``_data_t;                                                                                                            \
                                                                                                                                                                             \
+    typedef logic [``__NM__``_DATA_WIDTH-1:0] ``__NM__``_encoded_instr_t;                                                                                                   \
+                                                                                                                                                                            \
     typedef struct packed {                                                                                                                                                 \
       rv_op_t                        op;        /* Instruction opcode */                                                                                                    \
       ``__NM__``_ridx_t              rd;        /* Destination register index */                                                                                            \

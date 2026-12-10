@@ -243,6 +243,7 @@ package adn_riscv_pkg;
   // generic_ridx_t
   // generic_addr_t
   // generic_data_t
+  // generic_encoded_instr_t
   // generic_decoded_instr_t
   // generic_launch_rsp_t
   // generic_execution_op_t

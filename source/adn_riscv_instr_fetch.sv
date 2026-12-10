@@ -21,29 +21,29 @@ See LICENSE file in the project root for full license information
 
 // @foez---bhai, add comments to the parameters, ports
 module adn_riscv_instr_fetch #(
-    parameter type addr_t  = adn_riscv_pkg::generic_addr_t,
-    parameter type data_t  = adn_riscv_pkg::generic_data_t,
-    parameter int  NUM_BTB = adn_riscv_pkg::generic_NUM_BTB
+    parameter type addr_t = adn_riscv_pkg::generic_addr_t,
+    parameter type encoded_instr_t = adn_riscv_pkg::generic_encoded_instr_t,
+    parameter int NUM_BTB = adn_riscv_pkg::generic_NUM_BTB
 ) (
     input logic clk_i,
     input logic arst_ni,
 
     input addr_t bootaddr_i,
 
-    output addr_t icache_addr_o,
-    input  logic  icache_gnt_i,
-    input  data_t icache_data_i,
-    output logic  icache_req_o,
+    output addr_t          icache_addr_o,
+    input  logic           icache_gnt_i,
+    input  encoded_instr_t icache_data_i,
+    output logic           icache_req_o,
 
     input addr_t exe_curr_addr_i,
     input addr_t exe_next_addr_i,
     input logic  exe_direct_load_next_i,
     input logic  exe_is_jump_i,
 
-    output addr_t pipeline_pc_o,
-    output data_t pipeline_code_o,
-    output logic  pipeline_valid_o,
-    input  logic  pipeline_ready_i,
+    output addr_t          pipeline_pc_o,
+    output encoded_instr_t pipeline_code_o,
+    output logic           pipeline_valid_o,
+    input  logic           pipeline_ready_i,
 
     output logic pipeline_clear_o
 
