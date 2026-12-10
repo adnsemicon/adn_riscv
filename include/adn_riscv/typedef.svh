@@ -27,28 +27,68 @@ See LICENSE file in the project root for full license information
 `ifndef __GUARD_ADN_RISCV_TYPEDEF_SVH__
 `define __GUARD_ADN_RISCV_TYPEDEF_SVH__ 0
 
-  // Macro to define a decoded instruction structure based on architecture parameters
-  `define ADN_RISCV_T(__NM__, __CLOG2_NUM_REGS__, __XLEN__)                                        \
+  `define ALL_RV_DEFS(__NM__, __EXT_64__, __EXT_ZIFENCEI__, __EXT_ZICSR__, __EXT_M__, __EXT_A__, __EXT_F__, __EXT_D__, __ADDR_WIDTH__, __NUM_BTB__, __NUM_ILP__, __SUPER__) \
+                                                                                                   \
+    localparam rv_cfg_t ``__NM__`` = '{                                                            \
+      ext_64       : ``__EXT_64__``,                                                               \
+      ext_zifencei : ``__EXT_ZIFENCEI__``,                                                         \
+      ext_zicsr    : ``__EXT_ZICSR__``,                                                            \
+      ext_m        : ``__EXT_M__``,                                                                \
+      ext_a        : ``__EXT_A__``,                                                                \
+      ext_f        : (``__EXT_F__`` || ``__EXT_D__``),                                             \
+      ext_d        : ``__EXT_D__``,                                                                \
+      ADDR_WIDTH   : ``__ADDR_WIDTH__``,                                                           \
+      DATA_WIDTH   : ((``__EXT_64__`` || ``__EXT_D__``) ? 64 : 32),                                \
+      NUM_BTB      : ``__NUM_BTB__``,                                                              \
+      NUM_ILP      : ``__NUM_ILP__``,                                                              \
+      XLEN         : (``__EXT_64__`` ? 64 : 32),                                                   \
+      FLEN         : (``__EXT_D__`` ? 64 : (``__EXT_F__`` ? 32 : 0)),                              \
+      NUM_REG      :       (32 + (32 * (``__EXT_F__`` || ``__EXT_D__``))),                         \
+      REG_IW       : $clog2(32 + (32 * (``__EXT_F__`` || ``__EXT_D__``))),                         \
+      NUM_RD       : (1 + ``__SUPER__``),                                                          \
+      NUM_RS       : ((1 + ``__SUPER__``) * (2 + (``__EXT_F__`` || ``__EXT_D__``))),               \
+      default      : '0                                                                            \
+    };                                                                                             \
                                                                                                    \
     typedef struct packed {                                                                        \
-      rv_op_t                                 op;         /* Instruction opcode */                 \
-      logic [     ``__CLOG2_NUM_REGS__``-1:0] rd;         /* Destination register index */         \
-      logic [     ``__CLOG2_NUM_REGS__``-1:0] rs1;        /* Source register 1 index */            \
-      logic [     ``__CLOG2_NUM_REGS__``-1:0] rs2;        /* Source register 2 index */            \
-      logic [     ``__CLOG2_NUM_REGS__``-1:0] rs3;        /* Source register 3 index */            \
-      logic [                           31:0] imm;        /* Immediate value */                    \
-      logic [               ``__XLEN__``-1:0] pc;         /* Program counter */                    \
-      logic [2**(``__CLOG2_NUM_REGS__``)-1:0] reg_reqs;   /* Register access requests */           \
-      logic                                   mem_op;     /* Memory operation flag */              \
-      logic                                   blocking;   /* Blocking instruction flag */          \
+      rv_op_t                           op;         /* Instruction opcode */                       \
+      logic [    ``__NM__``.REG_IW-1:0] rd;         /* Destination register index */               \
+      logic [    ``__NM__``.REG_IW-1:0] rs1;        /* Source register 1 index */                  \
+      logic [    ``__NM__``.REG_IW-1:0] rs2;        /* Source register 2 index */                  \
+      logic [    ``__NM__``.REG_IW-1:0] rs3;        /* Source register 3 index */                  \
+      logic [                     19:0] imm;        /* Immediate value */                          \
+      logic [``__NM__``.ADDR_WIDTH-1:0] pc;         /* Program counter */                          \
+      logic [   ``__NM__``.NUM_REG-1:0] reg_reqs;   /* Register access requests */                 \
+      logic                             mem_op;     /* Memory operation flag */                    \
+      logic                             blocking;   /* Blocking instruction flag */                \
     } ``__NM__``_decoded_instr_t;                                                                  \
                                                                                                    \
     typedef struct packed {                                                                        \
-      logic [``__CLOG2_NUM_REGS__``-1:0] addr;  /* Destination register index */                   \
-      logic [          ``__XLEN__``-1:0] data;  /* Destination register data */                    \
-      logic                        [1:0] size;  /* Destination register size */                    \
-      logic                              sign;  /* Destination register signedness */              \
-    } ``__NM__``_write_back_t;                                                                     \
+      rv_op_t                           op;         /* Instruction opcode */                       \
+      logic [    ``__NM__``.REG_IW-1:0] rd;         /* Destination register index */               \
+      logic [    ``__NM__``.REG_IW-1:0] rs1;        /* Source register 1 index */                  \
+      logic [    ``__NM__``.REG_IW-1:0] rs2;        /* Source register 2 index */                  \
+      logic [    ``__NM__``.REG_IW-1:0] rs3;        /* Source register 3 index */                  \
+      logic [``__NM__``.DATA_WIDTH-1:0] imm;        /* Immediate value */                          \
+      logic [``__NM__``.ADDR_WIDTH-1:0] pc;         /* Program counter */                          \
+    } ``__NM__``_launch_rsp_t;                                                                     \
+                                                                                                   \
+    typedef struct packed {                                                                        \
+      rv_op_t                           op;         /* Instruction opcode */                       \
+      logic [    ``__NM__``.REG_IW-1:0] rd;         /* Destination register index */               \
+      logic [``__NM__``.DATA_WIDTH-1:0] rs1;        /* Source register 1 data */                   \
+      logic [``__NM__``.DATA_WIDTH-1:0] rs2;        /* Source register 2 data */                   \
+      logic [``__NM__``.DATA_WIDTH-1:0] rs3;        /* Source register 3 data */                   \
+      logic [``__NM__``.DATA_WIDTH-1:0] imm;        /* Immediate value */                          \
+      logic [``__NM__``.ADDR_WIDTH-1:0] pc;         /* Program counter */                          \
+    } ``__NM__``_exe_op_t;                                                                         \
+                                                                                                   \
+    typedef struct packed {                                                                        \
+      logic [    ``__NM__``.REG_IW-1:0] addr;  /* Destination register index */                    \
+      logic [``__NM__``.DATA_WIDTH-1:0] data;  /* Destination register data */                     \
+      logic                       [1:0] size;  /* Destination register size */                     \
+      logic                             sign;  /* Destination register signedness */               \
+    } ``__NM__``_wb_t;                                                                             \
 
 
 `endif

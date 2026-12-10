@@ -57,11 +57,11 @@ module adn_riscv_instr_launcher_tb;
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  localparam int NR          = 8;   // number of tracked registers (kept small & directed-test friendly)
-  localparam int CLOG2_NR    = 3;   // $clog2(NR): rd/rs index width. 2**CLOG2_NR must equal NR
-  localparam int XLEN        = 32;  // register / pc width
-  localparam int NOS         = 3;   // number of pipeline stages -> NOS+1 = 4 total buffer slots
-  localparam int CLK_PERIOD  = 10;  // ns
+  localparam int NR          = 32;           // number of tracked registers (kept small & directed-test friendly)
+  localparam int CLOG2_NR    = $clog2(NR);   // $clog2(NR): rd/rs index width. 2**CLOG2_NR must equal NR
+  localparam int XLEN        = 32;           // register / pc width
+  localparam int NOS         = 8;            // number of pipeline stages -> NOS+1 = 4 total buffer slots
+  localparam int CLK_PERIOD  = 10;           // ns
 
   localparam int N_RAND = 40;  // number of transactions driven in the randomized regression (TC_010)
   localparam int HANDSHAKE_TIMEOUT = 200;  // cycles - defensive guard so one stuck DUT can't hang the whole run
@@ -76,7 +76,7 @@ module adn_riscv_instr_launcher_tb;
   // The launcher only reads .blocking/.rd/.reg_reqs/.mem_op; the rest ride along untouched.
   // There is no scoreboard `id` field in the real struct, so we tag each instruction by its
   // unique `pc` value instead (see make_instr / the monitor).
-  `ADN_RISCV_T(adn, CLOG2_NR, XLEN)
+  `ALL_RV_DEFS(adn, (XLEN > 32), 0, 0, 0, 0, 0, 0, 32, 8, NOS, 0)
   typedef adn_decoded_instr_t instr_t;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
