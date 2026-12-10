@@ -1182,13 +1182,13 @@
                                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 330px; margin-left: 1340px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; background-color: #ffffff; ">
                                             <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#000000, #ededed); line-height: 1.2; pointer-events: all; background-color: var(--ge-adaptive-bg, #ffffff); white-space: nowrap; ">
-                                                exe_op_t
+                                                execution_op_t
                                             </div>
                                         </div>
                                     </div>
                                 </foreignObject>
                                 <text x="1340" y="333" fill="#000000" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(0, 0, 0), rgb(237, 237, 237));">
-                                    exe_op_t
+                                    execution_op_t
                                 </text>
                             </switch>
                         </g>

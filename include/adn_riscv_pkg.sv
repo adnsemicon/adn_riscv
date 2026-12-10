@@ -1,32 +1,13 @@
 `ifndef __GUARD_ADN_RISCV_PKG_SV__
 `define __GUARD_ADN_RISCV_PKG_SV__ 0
 
+`include "adn_riscv/typedef.svh"
+
 package adn_riscv_pkg;
 
   // DAYA, PATA LAGAW
   // rv_op_t
   // sideband_t
-
-  typedef struct packed {
-    bit ext_64;
-    bit ext_zifencei;
-    bit ext_zicsr;
-    bit ext_m;
-    bit ext_a;
-    bit ext_f;
-    bit ext_d;
-    int ADDR_WIDTH;
-    int DATA_WIDTH;
-    int NUM_BTB;
-    int NUM_ILP;
-    int XLEN;
-    int FLEN;
-    int NUM_REG;
-    int REG_IW;
-    int NUM_RD;
-    int NUM_RS;
-    //----------------
-  } rv_cfg_t;
 
   // RISC-V operation enumeration
   typedef enum logic [7:0] {
@@ -239,6 +220,33 @@ package adn_riscv_pkg;
     logic doubleword;
     amo_op_t op;
   } sideband_t;
+
+  `ALL_RV_DEFS(generic, 1, 1, 1, 1, 1, 1, 1, 32, 16, 8, 0)
+  // generic_EXT_64
+  // generic_EXT_ZIFENCEI
+  // generic_EXT_ZICSR
+  // generic_EXT_M
+  // generic_EXT_A
+  // generic_EXT_F
+  // generic_EXT_D
+  // generic_ADDR_WIDTH
+  // generic_NUM_BTB
+  // generic_NUM_ILP
+  // generic_SUPER
+  // generic_DATA_WIDTH
+  // generic_XLEN
+  // generic_FLEN
+  // generic_NUM_REG
+  // generic_REG_IW
+  // generic_NUM_RD
+  // generic_NUM_RS
+  // generic_ridx_t
+  // generic_addr_t
+  // generic_data_t
+  // generic_decoded_instr_t
+  // generic_launch_rsp_t
+  // generic_execution_op_t
+  // generic_wb_t
 
 endpackage
 

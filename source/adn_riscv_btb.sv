@@ -19,37 +19,35 @@ See LICENSE file in the project root for full license information
 
 */
 
+`include "adn_riscv_pkg.sv"
+
 module adn_riscv_btb #(
-    parameter int NUM_BTB = 32, // Number of entries in the Branch Target Buffer
-    parameter int XLEN    = 64  // Data width of the processor
+    // Number of entries in the Branch Target Buffer
+    parameter int  NUM_BTB = adn_riscv_pkg::generic_NUM_BTB,
+    // @foez-bhai, add commnets here for addr_t
+    parameter type addr_t  = adn_riscv_pkg::generic_addr_t
 ) (
     input logic clk_i,   // Clock input
     input logic arst_ni, // Asynchronous reset input
 
-    input logic [XLEN-1:0] current_addr_i,  // Current address (EXEC) input
-    input logic [XLEN-1:0] next_addr_i,     // Next address (EXEC) input
-    input logic [XLEN-1:0] pc_i,            // Program counter (IF) input
-    input logic            is_jump_i,       // Is jump/branch (IF) input
+    input addr_t current_addr_i,  // Current address (EXEC) input
+    input addr_t next_addr_i,     // Next address (EXEC) input
+    input addr_t pc_i,            // Program counter (IF) input
+    input logic  is_jump_i,       // Is jump/branch (IF) input
 
-    output logic            match_found_o,  // Found match in buffer output
-    output logic            flush_o,        // Pipeline flush signal output
-    output logic [XLEN-1:0] next_pc_o       // Next program counter (in case of jump) output
+    output logic  match_found_o,  // Found match in buffer output
+    output logic  flush_o,        // Pipeline flush signal output
+    output addr_t next_pc_o       // Next program counter (in case of jump) output
 );
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // TYPEDEFS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  typedef logic [XLEN-1:2] reduced_addr_t;  // Reduced address type (excluding last 2 bits)
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Buffer to store current addresses
-  reduced_addr_t current_addr_buffer[NUM_BTB];
+  addr_t current_addr_buffer[NUM_BTB];
   // Buffer to store next addresses
-  reduced_addr_t next_addr_buffer[NUM_BTB];
+  addr_t next_addr_buffer[NUM_BTB];
   // Valid bits for buffer entries
   logic [NUM_BTB-1:0] valid_buffer;
   // Strength bits for buffer entries
@@ -91,14 +89,14 @@ module adn_riscv_btb #(
 
   // Check for matches between program counter and current addresses in buffer
   for (genvar i = 0; i < NUM_BTB; i++) begin : g_pc_addr_match
-    always_comb pc_addr_match[i] = valid_buffer[i] & (pc_i[XLEN-1:2] == current_addr_buffer[i]);
+    always_comb pc_addr_match[i] = valid_buffer[i] & (pc_i == current_addr_buffer[i]);
   end
 
   // Output match_found signal if a match is found or table is updated
   always_comb match_found_o = match_found | flush_o;
 
   // Output next program counter based on table update or buffer content
-  always_comb next_pc_o = flush_o ? next_addr_i : {next_addr_buffer[match_index], 2'b00};
+  always_comb next_pc_o = flush_o ? next_addr_i : next_addr_buffer[match_index];
 
   // Check if next address is not equal to current address + 4
   always_comb addr_mismatch = (current_addr_i + 4 != next_addr_i);
@@ -167,13 +165,13 @@ module adn_riscv_btb #(
   for (genvar i = 0; i < NUM_BTB; i++) begin : g_regs
     always @(posedge clk_i) begin
       if (write_enable[i]) begin
-        current_addr_buffer[i] <= current_addr_i[XLEN-1:2];
+        current_addr_buffer[i] <= current_addr_i;
       end
     end
 
     always @(posedge clk_i) begin
       if (write_enable[i]) begin
-        next_addr_buffer[i] <= next_addr_i[XLEN-1:2];
+        next_addr_buffer[i] <= next_addr_i;
       end
     end
 
