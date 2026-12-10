@@ -76,7 +76,7 @@ module adn_riscv_instr_fetch_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   adn_riscv_instr_fetch #(
       .addr_t (logic [XLEN-1:0]),
-      .data_t (logic [DATA_WIDTH-1:0]),
+      .encoded_instr_t (logic [DATA_WIDTH-1:0]),
       .NUM_BTB(NUM_BTB)
   ) u_dut_fetch (
       .clk_i                 (clk_i),
