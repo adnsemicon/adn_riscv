@@ -41,25 +41,25 @@ module adn_riscv_wb_mux_tb;
     logic [63:0] data;
     logic [1:0]  size;
     logic        sign;
-  } write_back_t;
+  } wb_t;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  logic                      clk;
-  logic                      rst_n;
+  logic               clk;
+  logic               rst_n;
 
-  write_back_t [NUM_REQ-1:0] wb_i;
-  logic        [NUM_REQ-1:0] req_i;
-  logic        [NUM_REQ-1:0] gnt_o;
-  logic        [        5:0] rd_addr_o;
-  logic        [       63:0] rd_data_o;
-  logic                      rd_en_o;
+  wb_t  [NUM_REQ-1:0] wb_i;
+  logic [NUM_REQ-1:0] req_i;
+  logic [NUM_REQ-1:0] gnt_o;
+  logic [        5:0] rd_addr_o;
+  logic [       63:0] rd_data_o;
+  logic               rd_en_o;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  bit                        is_clk_edge_aligned;
+  bit                 is_clk_edge_aligned;
 
   typedef struct {
     logic [NUM_REQ-1:0] exp_gnt;
@@ -74,7 +74,7 @@ module adn_riscv_wb_mux_tb;
   // RTLS
   //////////////////////////////////////////////////////////////////////////////////////////////////
   adn_riscv_wb_mux #(
-      .write_back_t       (write_back_t),
+      .wb_t               (wb_t),
       .NUM_REQ            (NUM_REQ),
       .HIGH_INDEX_PRIORITY(HIGH_INDEX_PRIORITY)
   ) u_dut (
@@ -115,7 +115,7 @@ module adn_riscv_wb_mux_tb;
     return result;
   endfunction
 
-  function automatic exp_wb_t compute_expected(input write_back_t [NUM_REQ-1:0] wbs,
+  function automatic exp_wb_t compute_expected(input wb_t [NUM_REQ-1:0] wbs,
                                                input logic [NUM_REQ-1:0] reqs);
     exp_wb_t exp;
     int winner;
@@ -173,8 +173,7 @@ module adn_riscv_wb_mux_tb;
     repeat (5) @(posedge clk);
   endtask
 
-  task automatic send_cycle_stimulus(input write_back_t [NUM_REQ-1:0] wbs,
-                                     input logic [NUM_REQ-1:0] reqs);
+  task automatic send_cycle_stimulus(input wb_t [NUM_REQ-1:0] wbs, input logic [NUM_REQ-1:0] reqs);
     exp_wb_t exp;
     exp = compute_expected(wbs, reqs);
     exp_fifo.push_back(exp);
@@ -255,8 +254,8 @@ module adn_riscv_wb_mux_tb;
   endtask
 
   task automatic run_tc_prio_01();
-    write_back_t [NUM_REQ-1:0] test_wbs;
-    logic        [NUM_REQ-1:0] test_reqs;
+    wb_t  [NUM_REQ-1:0] test_wbs;
+    logic [NUM_REQ-1:0] test_reqs;
 
     apply_reset();
 
@@ -278,8 +277,8 @@ module adn_riscv_wb_mux_tb;
   endtask
 
   task automatic run_tc_prio_02();
-    write_back_t [NUM_REQ-1:0] test_wbs;
-    logic        [NUM_REQ-1:0] test_reqs;
+    wb_t  [NUM_REQ-1:0] test_wbs;
+    logic [NUM_REQ-1:0] test_reqs;
 
     apply_reset();
 
@@ -311,8 +310,8 @@ module adn_riscv_wb_mux_tb;
   endtask
 
   task automatic run_tc_sign_01();
-    write_back_t [NUM_REQ-1:0] test_wbs;
-    logic        [NUM_REQ-1:0] test_reqs;
+    wb_t  [NUM_REQ-1:0] test_wbs;
+    logic [NUM_REQ-1:0] test_reqs;
 
     apply_reset();
 
@@ -356,8 +355,8 @@ module adn_riscv_wb_mux_tb;
   endtask
 
   task automatic run_tc_b2b_01();
-    write_back_t [NUM_REQ-1:0] test_wbs;
-    logic        [NUM_REQ-1:0] test_reqs;
+    wb_t  [NUM_REQ-1:0] test_wbs;
+    logic [NUM_REQ-1:0] test_reqs;
 
     apply_reset();
 
