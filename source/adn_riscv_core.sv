@@ -41,8 +41,8 @@ module adn_riscv_core #(
     output logic [ADDR_WIDTH-1:0] icache_addr_o,
     output logic                  icache_req_o,
 
-    input logic [DATA_WIDTH-1:0] icache_data_i,
-    input logic                  icache_gnt_i
+    input logic [32-1:0] icache_data_i,  // TODO FIX IMPORT ENCODED_INSTR_T
+    input logic          icache_gnt_i
 );
 
   // @foez---bhai, add comments to the functional blocks, signals, and submodules
@@ -50,6 +50,8 @@ module adn_riscv_core #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS & TYPEDEFS GENERATED
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  import adn_riscv_pkg::*;
 
   `ALL_RV_DEFS(local, EXT_64, EXT_ZIFENCEI, EXT_ZICSR, EXT_M, EXT_A, EXT_F, EXT_D, ADDR_WIDTH,
                NUM_BTB, NUM_ILP, SUPER)
@@ -91,6 +93,29 @@ module adn_riscv_core #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  adn_riscv_instr_fetch #(
+      .addr_t         (local_addr_t),
+      .encoded_instr_t(local_encoded_instr_t),
+      .NUM_BTB        (local_NUM_BTB)
+  ) u_instruction_fetch (
+      .clk_i                 (clk_i),
+      .arst_ni               (arst_ni),
+      .bootaddr_i            ('h40000000),     // TODO FIXME
+      .icache_addr_o         (icache_addr_o),
+      .icache_req_o          (icache_req_o),
+      .icache_data_i         (icache_data_i),
+      .icache_gnt_i          (icache_gnt_i),
+      .exe_curr_addr_i       ('0),             // TODO FIXME
+      .exe_next_addr_i       ('0),             // TODO FIXME
+      .exe_direct_load_next_i('0),             // TODO FIXME
+      .exe_is_jump_i         ('0),             // TODO FIXME
+      .pipeline_pc_o         (),               // TODO FIXME
+      .pipeline_code_o       (),               // TODO FIXME
+      .pipeline_valid_o      (),               // TODO FIXME
+      .pipeline_ready_i      ('1),             // TODO FIXME
+      .pipeline_clear_o      ()                // TODO FIXME
+  );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS

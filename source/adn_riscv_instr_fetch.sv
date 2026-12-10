@@ -31,9 +31,9 @@ module adn_riscv_instr_fetch #(
     input addr_t bootaddr_i,
 
     output addr_t          icache_addr_o,
-    input  logic           icache_gnt_i,
-    input  encoded_instr_t icache_data_i,
     output logic           icache_req_o,
+    input  encoded_instr_t icache_data_i,
+    input  logic           icache_gnt_i,
 
     input addr_t exe_curr_addr_i,
     input addr_t exe_next_addr_i,

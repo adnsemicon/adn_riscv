@@ -27,6 +27,8 @@ See LICENSE file in the project root for full license information
 `ifndef __GUARD_ADN_RISCV_TYPEDEF_SVH__
 `define __GUARD_ADN_RISCV_TYPEDEF_SVH__ 0
 
+  `include "adn_riscv_pkg.sv"
+
   `define ALL_RV_DEFS(__NM__, __EXT_64__, __EXT_ZIFENCEI__, __EXT_ZICSR__, __EXT_M__, __EXT_A__, __EXT_F__, __EXT_D__, __ADDR_WIDTH__, __NUM_BTB__, __NUM_ILP__, __SUPER__) \
                                                                                                                                                                             \
     localparam bit ``__NM__``_EXT_64       = ``__EXT_64__``;                                                                                                                \
