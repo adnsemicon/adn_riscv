@@ -23,6 +23,7 @@
 |NUM_BTB|int||16||
 |NUM_ILP|int||8||
 |SUPER|int||0||
+|CODE_WIDTH|int||32||
 |DATA_WIDTH|int||((EXT_64 \|\| EXT_D) ? 64 : 32)||
 
 
@@ -34,7 +35,7 @@
 |clk_i|input|logic|||
 |icache_addr_o|output|logic [ADDR_WIDTH-1:0]|||
 |icache_req_o|output|logic|||
-|icache_data_i|input|logic [32-1:0]||TODO FIX IMPORT ENCODED_INSTR_T|
+|icache_data_i|input|logic [CODE_WIDTH-1:0]|||
 |icache_gnt_i|input|logic|||
 
 
