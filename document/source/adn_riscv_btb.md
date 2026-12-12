@@ -43,8 +43,7 @@ This module is utilized in the instruction fetch stage of a RISC-V pipeline. Whe
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-08-29 | Foez Ahmed | Initial version                                        |
-| 1.0      | 2026-08-29 | Foez Ahmed | Stable release                                         |
+| 0.1      | 2026-08-29 | Foez Ahmed      | Initial version                                        |
+| 1.0      | 2026-08-29 | Foez Ahmed      | Stable release                                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
-// Rick: Morty, you spelled LICENSE wrong. It's L-I-C-E-N-S-E. Not L-I-C-E-E-N-S-E. *burp* Get it together.
