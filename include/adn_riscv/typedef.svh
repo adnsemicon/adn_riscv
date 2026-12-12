@@ -1,11 +1,24 @@
 /*
 
 # Purpose
-This file provides a macro `ALL_RV_DEFS` that generates parameterized type definitions and local parameters for a RISC-V processor core. It configures ISA extensions (RV64, Zifencei, Zicsr, M, A, F, D), address width, BTB/ILP entries, supervisor mode, and derives data widths, register counts, and instruction structure types for decode, launch, execution, and writeback stages.
-
+This file provides a macro `ALL_RV_DEFS` that generates parameterized type definitions and local
+parameters for a RISC-V processor core. It configures ISA extensions (RV64, Zifencei, Zicsr, M, A,
+F, D), address width, BTB/ILP entries, supervisor mode, and derives data widths, register counts,
+and instruction structure types for decode, launch, execution, and writeback stages.
 
 # Use Case
-The `ALL_RV_DEFS` macro generates a complete set of parameterized type definitions and local parameters for a RISC-V processor core configuration. It accepts 12 arguments: a name prefix (`__NM__`), boolean flags for ISA extensions (RV64, Zifencei, Zicsr, M, A, F, D), address width (`__ADDR_WIDTH__`), number of BTB entries (`__NUM_BTB__`), number of ILP entries (`__NUM_ILP__`), and supervisor mode enable (`__SUPER__`). The macro defines local parameters for each extension, derives data width (`_DATA_WIDTH`), XLEN, FLEN, register count (`_NUM_REG`), register index width (`_REG_IW`), number of read ports (`_NUM_RS`), and write ports (`_NUM_RD`). It also declares typedefs for register index (`_ridx_t`), address (`_addr_t`), data (`_data_t`), encoded instruction (`_encoded_instr_t`), and packed structures for decoded instruction (`_decoded_instr_t`), launch response (`_launch_rsp_t`), execution operands (`_execution_op_t`), and writeback (`_wb_t`). This macro should be invoked once per core instance to establish consistent type definitions across the design.
+The `ALL_RV_DEFS` macro generates a complete set of parameterized type definitions and local
+parameters for a RISC-V processor core configuration. It accepts 12 arguments: a name prefix
+(`__NM__`), boolean flags for ISA extensions (RV64, Zifencei, Zicsr, M, A, F, D), address width
+(`__ADDR_WIDTH__`), number of BTB entries (`__NUM_BTB__`), number of ILP entries (`__NUM_ILP__`),
+and supervisor mode enable (`__SUPER__`). The macro defines local parameters for each extension,
+derives data width (`_DATA_WIDTH`), XLEN, FLEN, register count (`_NUM_REG`), register index width
+(`_REG_IW`), number of read ports (`_NUM_RS`), and write ports (`_NUM_RD`). It also declares
+typedefs for register index (`_ridx_t`), address (`_addr_t`), data (`_data_t`), encoded instruction
+(`_encoded_instr_t`), and packed structures for decoded instruction (`_decoded_instr_t`), launch
+response (`_launch_rsp_t`), execution operands (`_execution_op_t`), and writeback (`_wb_t`). This
+macro should be invoked once per core instance to establish consistent type definitions across the
+design.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -109,7 +122,7 @@ See LICENSE file in the project root for full license information
       ``__NM__``_data_t data;  /* Destination register data */                                                                                                              \
       logic       [1:0] size;  /* Destination register size */                                                                                                              \
       logic             sign;  /* Destination register signedness */                                                                                                        \
-    } ``__NM__``_wb_t;  // Rick: Nice typo, Morty. 'desination'? Are you *burp* trying to invent a new word for 'destination' but got distracted by a shiny object? Fix it.
-// Morty: Hey Rick, you misspelled 'destination' as 'desination' in your own roast. *burp* The irony is thicker than a neutron star's crust.
+    } ``__NM__``_wb_t;                                                                                                                                                      \
+
 
 `endif
