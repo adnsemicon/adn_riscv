@@ -1,20 +1,17 @@
 /*
 
 # Purpose
-This file defines the core SystemVerilog data types, structures, and macros used throughout the
-ADN-RISCV architecture to ensure consistent data representation and type safety across the design.
+@foez-bhai, describe the purpose of this file
+
 
 # Use Case
-This header file serves as the central repository for global type definitions and parameterized
-macros within the ADN-RISCV project. By centralizing these definitions, it enforces strict type
-consistency across different modules, prevents signal width mismatches, and simplifies the
-instantiation of complex instruction structures. It is intended to be included in all design units
-that require access to the architecture's standard data types and instruction formats.
+@foez-bhai, describe the usage of this macro
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-08-24 | Foez Ahmed      | Initial version                                        |
 | 1.0      | 2026-08-24 | Foez Ahmed      | Stable release                                         |
+| 2.0      | 2026-12-12 | Foez Ahmed      | More flexible type definitions                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_riscv
@@ -29,6 +26,7 @@ See LICENSE file in the project root for full license information
 
   `include "adn_riscv_pkg.sv"
 
+  // @foez-bhai, describe the macro here
   `define ALL_RV_DEFS(__NM__, __EXT_64__, __EXT_ZIFENCEI__, __EXT_ZICSR__, __EXT_M__, __EXT_A__, __EXT_F__, __EXT_D__, __ADDR_WIDTH__, __NUM_BTB__, __NUM_ILP__, __SUPER__) \
                                                                                                                                                                             \
     localparam bit ``__NM__``_EXT_64       = ``__EXT_64__``;                                                                                                                \
