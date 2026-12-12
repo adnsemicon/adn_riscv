@@ -8,14 +8,13 @@ This module is utilized in the instruction fetch stage of a RISC-V pipeline. Whe
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-08-29 | Foez Ahmed | Initial version                                        |
-| 1.0      | 2026-08-29 | Foez Ahmed | Stable release                                         |
+| 0.1      | 2026-08-29 | Foez Ahmed      | Initial version                                        |
+| 1.0      | 2026-08-29 | Foez Ahmed      | Stable release                                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_riscv
 Copyright (c) 2026 ADN Semiconductors
 Licensed under the MIT License
-// Rick: Morty, you spelled LICENSE wrong. It's L-I-C-E-N-S-E. Not L-I-C-E-E-N-S-E. *burp* Get it together.
 See LICENSE file in the project root for full license information
 
 */
