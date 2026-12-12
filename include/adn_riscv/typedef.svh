@@ -14,11 +14,11 @@ parameters for a RISC-V processor core configuration. It accepts 12 arguments: a
 and supervisor mode enable (`__SUPER__`). The macro defines local parameters for each extension,
 derives data width (`_DATA_WIDTH`), XLEN, FLEN, register count (`_NUM_REG`), register index width
 (`_REG_IW`), number of read ports (`_NUM_RS`), and write ports (`_NUM_RD`). It also declares
-typedefs for register index (`_ridx_t`), address (`_addr_t`), data (`_data_t`), encoded instruction
-(`_encoded_instr_t`), and packed structures for decoded instruction (`_decoded_instr_t`), launch
-response (`_launch_rsp_t`), execution operands (`_execution_op_t`), and writeback (`_wb_t`). This
-macro should be invoked once per core instance to establish consistent type definitions across the
-design.
+typedefs for register index (`_ridx_t`), address (`_addr_t`), data (`_data_t`), register locks
+(`_locks_t`)encoded instruction (`_encoded_instr_t`), and packed structures for decoded instruction
+(`_decoded_instr_t`), launch response (`_launch_rsp_t`), execution operands (`_execution_op_t`), and
+writeback (`_wb_t`). This macro should be invoked once per core instance to establish consistent
+type definitions across the design.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -54,7 +54,7 @@ See LICENSE file in the project root for full license information
   //   __NUM_ILP__      - Number of ILP entries
   //   __SUPER__        - Enable supervisor mode
   // Defines localparams for each extension, derived widths (DATA_WIDTH, XLEN, FLEN, NUM_REG, REG_IW, NUM_RD, NUM_RS),
-  // and typedefs: _ridx_t, _addr_t, _data_t, _encoded_instr_t, _decoded_instr_t, _launch_rsp_t, _execution_op_t, _wb_t.
+  // and typedefs: _ridx_t, _addr_t, _data_t, _locks_t, _encoded_instr_t, _decoded_instr_t, _launch_rsp_t, _execution_op_t, _wb_t.
   `define ALL_RV_DEFS(__NM__, __EXT_64__, __EXT_ZIFENCEI__, __EXT_ZICSR__, __EXT_M__, __EXT_A__, __EXT_F__, __EXT_D__, __ADDR_WIDTH__, __NUM_BTB__, __NUM_ILP__, __SUPER__) \
                                                                                                                                                                             \
     localparam bit ``__NM__``_EXT_64       = ``__EXT_64__``;                                                                                                                \
@@ -78,23 +78,24 @@ See LICENSE file in the project root for full license information
     localparam int ``__NM__``_NUM_RD       = (1 + ``__SUPER__``);                                                                                                           \
     localparam int ``__NM__``_NUM_RS       = ((1 + ``__SUPER__``) * (2 + ``__NM__``_EXT_F));                                                                                \
                                                                                                                                                                             \
-    typedef logic [``__NM__``_REG_IW-1:0]     ``__NM__``_ridx_t;                                                                                                            \
+    typedef logic [    ``__NM__``_REG_IW-1:0] ``__NM__``_ridx_t;                                                                                                            \
     typedef logic [``__NM__``_ADDR_WIDTH-1:0] ``__NM__``_addr_t;                                                                                                            \
     typedef logic [``__NM__``_DATA_WIDTH-1:0] ``__NM__``_data_t;                                                                                                            \
+    typedef logic [   ``__NM__``_NUM_REG-1:0] ``__NM__``_locks_t;                                                                                                           \
                                                                                                                                                                             \
-    typedef logic [``__NM__``_DATA_WIDTH-1:0] ``__NM__``_encoded_instr_t;                                                                                                   \
+    typedef logic [31:0] ``__NM__``_encoded_instr_t;                                                                                                                        \
                                                                                                                                                                             \
     typedef struct packed {                                                                                                                                                 \
-      rv_op_t                        op;        /* Instruction opcode */                                                                                                    \
-      ``__NM__``_ridx_t              rd;        /* Destination register index */                                                                                            \
-      ``__NM__``_ridx_t              rs1;       /* Source register 1 index */                                                                                               \
-      ``__NM__``_ridx_t              rs2;       /* Source register 2 index */                                                                                               \
-      ``__NM__``_ridx_t              rs3;       /* Source register 3 index */                                                                                               \
-      ``__NM__``_data_t              imm;       /* Immediate value */                                                                                                       \
-      ``__NM__``_addr_t              pc;        /* Program counter */                                                                                                       \
-      logic [``__NM__``_NUM_REG-1:0] reg_reqs;  /* Register access requests */                                                                                              \
-      logic                          mem_op;    /* Memory operation flag */                                                                                                 \
-      logic                          blocking;  /* Blocking instruction flag */                                                                                             \
+      rv_op_t             op;        /* Instruction opcode */                                                                                                               \
+      ``__NM__``_ridx_t   rd;        /* Destination register index */                                                                                                       \
+      ``__NM__``_ridx_t   rs1;       /* Source register 1 index */                                                                                                          \
+      ``__NM__``_ridx_t   rs2;       /* Source register 2 index */                                                                                                          \
+      ``__NM__``_ridx_t   rs3;       /* Source register 3 index */                                                                                                          \
+      ``__NM__``_data_t   imm;       /* Immediate value */                                                                                                                  \
+      ``__NM__``_addr_t   pc;        /* Program counter */                                                                                                                  \
+      ``__NM__``_locks_t  reg_reqs;  /* Register access requests */                                                                                                         \
+      logic               mem_op;    /* Memory operation flag */                                                                                                            \
+      logic               blocking;  /* Blocking instruction flag */                                                                                                        \
     } ``__NM__``_decoded_instr_t;                                                                                                                                           \
                                                                                                                                                                             \
     typedef struct packed {                                                                                                                                                 \

@@ -50,18 +50,18 @@ module adn_riscv_instr_launcher_tb;
   `include "vip/adn_common_tb_headers.sv"
 
   // real architecture types: rv_op_t (opcode enum) and the ADN_RISCV_T struct macro
-   import adn_riscv_pkg::*;
+  import adn_riscv_pkg::*;
   `include "adn_riscv/typedef.svh"
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  localparam int NR          = 32;           // number of tracked registers (kept small & directed-test friendly)
-  localparam int CLOG2_NR    = $clog2(NR);   // $clog2(NR): rd/rs index width. 2**CLOG2_NR must equal NR
-  localparam int XLEN        = 32;           // register / pc width
-  localparam int NOS         = 8;            // number of pipeline stages -> NOS+1 = 4 total buffer slots
-  localparam int CLK_PERIOD  = 10;           // ns
+  localparam int NR = 32;  // number of tracked registers (kept small & directed-test friendly)
+  localparam int CLOG2_NR = $clog2(NR);  // $clog2(NR): rd/rs index width. 2**CLOG2_NR must equal NR
+  localparam int XLEN = 32;  // register / pc width
+  localparam int NOS = 8;  // number of pipeline stages -> NOS+1 = 4 total buffer slots
+  localparam int CLK_PERIOD = 10;  // ns
 
   localparam int N_RAND = 40;  // number of transactions driven in the randomized regression (TC_010)
   localparam int HANDSHAKE_TIMEOUT = 200;  // cycles - defensive guard so one stuck DUT can't hang the whole run
@@ -88,50 +88,53 @@ module adn_riscv_instr_launcher_tb;
   logic clear_i;
 
   instr_t instr_in_i;
-  logic   instr_in_valid_i;
-  logic   instr_in_ready_o;
+  logic instr_in_valid_i;
+  logic instr_in_ready_o;
 
   logic [NR-1:0] locks_i;
 
   instr_t instr_out_o;
-  logic   instr_out_valid_o;
-  logic   instr_out_ready_i;
+  logic instr_out_valid_o;
+  logic instr_out_ready_i;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // scoreboard bookkeeping shared by all test tasks
-  byte    g_injected_id_q[$];
-  byte    g_launched_id_q[$];
+  byte g_injected_id_q[$];
+  byte g_launched_id_q[$];
 
-  bit     resident   [256];
-  instr_t info       [256];
-  bit     data_ok    [256];  // set by the monitor: did instr_out_o match what was injected for this id
-  int     inject_idx [256];
-  int     g_inject_counter;
+  bit resident[256];
+  instr_t info[256];
+  bit data_ok[256];  // set by the monitor: did instr_out_o match what was injected for this id
+  int inject_idx[256];
+  int g_inject_counter;
 
-  int     g_hazard_violations;
+  int g_hazard_violations;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // RTLS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_instr_launcher #(
+      .NUM_REG(NR),
+      .NUM_ILP(NOS),
       .decoded_instr_t(instr_t),
-      .NR             (NR),
-      .NOS            (NOS)
+      .launch_rsp_t(adn_launch_rsp_t),
+      .addr_t(logic [$clog2(NR)-1:0]),
+      .locks_t(logic [NR-1:0])
   ) u_dut (
-      .arst_ni          (arst_ni),
-      .clk_i            (clk_i),
-      .clear_i          (clear_i),
-      .instr_in_i       (instr_in_i),
-      .instr_in_valid_i (instr_in_valid_i),
-      .instr_in_ready_o (instr_in_ready_o),
-      .locks_i          (locks_i),
-      .instr_out_o      (instr_out_o),
-      .instr_out_valid_o(instr_out_valid_o),
-      .instr_out_ready_i(instr_out_ready_i)
+      .arst_ni              (arst_ni),
+      .clk_i                (clk_i),
+      .clear_i              (clear_i),
+      .decoded_instr_i      (instr_in_i),
+      .decoded_instr_valid_i(instr_in_valid_i),
+      .decoded_instr_ready_o(instr_in_ready_o),
+      .locks_i              (locks_i),
+      .launch_rsp_o         (instr_out_o),
+      .launch_rsp_valid_o   (instr_out_valid_o),
+      .launch_rsp_ready_i   (instr_out_ready_i)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -142,15 +145,15 @@ module adn_riscv_instr_launcher_tb;
   // field (the real struct has no id). op/rs*/imm are set to benign, non-x values so the
   // whole struct is fully defined and data-integrity compares are meaningful.
   function automatic instr_t make_instr(input byte id, input bit blocking,
-                                         input logic [CLOG2_NR-1:0] rd,
-                                         input logic [NR-1:0] reg_reqs, input bit mem_op);
-    make_instr           = '0;
-    make_instr.op        = ADD;              // arbitrary valid opcode
-    make_instr.pc        = id;               // <-- scoreboard tag lives here
-    make_instr.blocking  = blocking;
-    make_instr.rd        = rd;
-    make_instr.reg_reqs   = reg_reqs;
-    make_instr.mem_op    = mem_op;
+                                        input logic [CLOG2_NR-1:0] rd,
+                                        input logic [NR-1:0] reg_reqs, input bit mem_op);
+    make_instr          = '0;
+    make_instr.op       = ADD;  // arbitrary valid opcode
+    make_instr.pc       = id;  // <-- scoreboard tag lives here
+    make_instr.blocking = blocking;
+    make_instr.rd       = rd;
+    make_instr.reg_reqs = reg_reqs;
+    make_instr.mem_op   = mem_op;
   endfunction
 
   // scoreboard tag = the pc field we stamped in make_instr
@@ -170,12 +173,12 @@ module adn_riscv_instr_launcher_tb;
   endtask
 
   task automatic apply_reset();
-    arst_ni            = 1'b0;
-    clear_i             = 1'b0;
-    instr_in_valid_i    = 1'b0;
-    instr_in_i          = '0;
-    instr_out_ready_i   = 1'b0;
-    locks_i             = '0;
+    arst_ni           = 1'b0;
+    clear_i           = 1'b0;
+    instr_in_valid_i  = 1'b0;
+    instr_in_i        = '0;
+    instr_out_ready_i = 1'b0;
+    locks_i           = '0;
     g_injected_id_q.delete();
     g_launched_id_q.delete();
     g_inject_counter    = 0;
@@ -211,10 +214,11 @@ module adn_riscv_instr_launcher_tb;
     while (!instr_in_ready_o) begin
       c++;
       if (c > HANDSHAKE_TIMEOUT) begin
-        $display("[%0t] ERROR: drive_instr id=%0d timed out waiting for instr_in_ready_o", $time, tag(t));
+        $display("[%0t] ERROR: drive_instr id=%0d timed out waiting for instr_in_ready_o", $time,
+                 tag(t));
         check("drive_instr_handshake_timeout", 1'b0);
         instr_in_valid_i <= 1'b0;
-        resident[tag(t)]   = 1'b0;  // never actually made it in - undo the bookkeeping
+        resident[tag(t)] = 1'b0;  // never actually made it in - undo the bookkeeping
         return;
       end
       tick();
@@ -273,15 +277,16 @@ module adn_riscv_instr_launcher_tb;
     forever begin
       tick();
       if (arst_ni && instr_out_valid_o && instr_out_ready_i) begin
-        y             = instr_out_o;
+        y               = instr_out_o;
         data_ok[tag(y)] = (instr_out_o === info[tag(y)]);
         g_launched_id_q.push_back(byte'(tag(y)));
         for (int x = 0; x < 256; x++) begin
           if (resident[x] && (inject_idx[x] < inject_idx[tag(y)])) begin
             if (info[x].blocking || y.reg_reqs[info[x].rd]) begin
               g_hazard_violations++;
-              $display("[%0t] HAZARD VIOLATION: id=%0d launched while older resident id=%0d (blocking=%0b rd=%0d) still in-flight",
-                        $time, tag(y), x, info[x].blocking, info[x].rd);
+              $display(
+                  "[%0t] HAZARD VIOLATION: id=%0d launched while older resident id=%0d (blocking=%0b rd=%0d) still in-flight",
+                  $time, tag(y), x, info[x].blocking, info[x].rd);
             end
           end
         end
@@ -372,8 +377,7 @@ module adn_riscv_instr_launcher_tb;
       end
     endcase
 
-    if (debug)
-      $display("hazard violations observed across whole run: %0d", g_hazard_violations);
+    if (debug) $display("hazard violations observed across whole run: %0d", g_hazard_violations);
 
     #100ns;
     $finish;

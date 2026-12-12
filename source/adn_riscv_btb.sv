@@ -24,7 +24,7 @@ See LICENSE file in the project root for full license information
 module adn_riscv_btb #(
     // Number of entries in the Branch Target Buffer
     parameter int  NUM_BTB = adn_riscv_pkg::generic_NUM_BTB,
-    // address bus type defination
+    // @foez-bhai, add missing comments here
     parameter type addr_t  = adn_riscv_pkg::generic_addr_t
 ) (
     input logic clk_i,   // Clock input
