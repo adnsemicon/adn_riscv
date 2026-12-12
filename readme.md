@@ -59,6 +59,7 @@
 ## INCLUDE
 [`adn_riscv_pkg.sv`](document/include/adn_riscv_pkg.md)
 [`adn_riscv/typedef.svh`](document/include/adn_riscv/typedef.md)
+[`vip/riscv_decode.sv`](document/include/vip/riscv_decode.md)
 
 [`adn_common_pmi/assign.svh`](https://github.com/adnsemicon/adn_common/blob/main/document/include/adn_common_pmi/assign.md)
 [`adn_common_pmi/typedef.svh`](https://github.com/adnsemicon/adn_common/blob/main/document/include/adn_common_pmi/typedef.md)
