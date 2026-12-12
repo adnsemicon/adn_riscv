@@ -20,9 +20,8 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_riscv_instr_order_checker #(
-    // @foez-bhai, add missing comments here
+    // Address type for register indices (e.g., 5-bit for 32 registers)
     parameter type addr_t  = adn_riscv_pkg::generic_addr_t,
-    // @foez-bhai, add missing comments here
     parameter type locks_t = adn_riscv_pkg::generic_locks_t
 ) (
     input logic   pl_valid_i,  // Pipeline stage valid signal

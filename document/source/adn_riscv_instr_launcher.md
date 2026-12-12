@@ -12,9 +12,12 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|decoded_instr_t|type||logic|Data type for the decoded instruction|
-|NR|int||32|Number of registers to track for dependencies|
-|NOS|int||8|Number of pipeline stages|
+|NUM_REG|int||adn_riscv_pkg::generic_NUM_REG|Number of registers to track for dependencies|
+|NUM_ILP|int||adn_riscv_pkg::generic_NUM_ILP|Number of pipeline stages|
+|decoded_instr_t|type||adn_riscv_pkg::generic_decoded_instr_t|Type for decoded instruction bundle|
+|launch_rsp_t|type||adn_riscv_pkg::generic_launch_rsp_t|Type for launch response bundle|
+|addr_t|type||adn_riscv_pkg::generic_addr_t|Type for register address|
+|locks_t|type||adn_riscv_pkg::generic_locks_t|Type for register lock status bundle|
 
 
 ## Ports
@@ -24,13 +27,13 @@
 |arst_ni|input|logic||Asynchronous reset, active low|
 |clk_i|input|logic||Clock input|
 |clear_i|input|logic||Synchronous clear signal|
-|instr_in_i|input|decoded_instr_t||Incoming decoded instruction|
-|instr_in_valid_i|input|logic||Valid signal for incoming instruction|
-|instr_in_ready_o|output|logic||Ready signal for incoming instruction|
-|locks_i|input|logic [NR-1:0]||Input lock signals for registers from regfile|
-|instr_out_o|output|decoded_instr_t||Outgoing decoded instruction|
-|instr_out_valid_o|output|logic||Valid signal for outgoing instruction|
-|instr_out_ready_i|input|logic||Ready signal for outgoing instruction|
+|decoded_instr_i|input|decoded_instr_t||Incoming decoded instruction|
+|decoded_instr_valid_i|input|logic||Valid signal for incoming instruction|
+|decoded_instr_ready_o|output|logic||Ready signal for incoming instruction|
+|locks_i|input|locks_t||Input lock signals for registers from regfile|
+|launch_rsp_o|output|launch_rsp_t||Outgoing decoded instruction|
+|launch_rsp_valid_o|output|logic||Valid signal for outgoing instruction|
+|launch_rsp_ready_i|input|logic||Ready signal for outgoing instruction|
 
 
 ## Description

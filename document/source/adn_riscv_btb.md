@@ -15,7 +15,7 @@
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
 |NUM_BTB|int||adn_riscv_pkg::generic_NUM_BTB|Number of entries in the Branch Target Buffer|
-|addr_t|type||adn_riscv_pkg::generic_addr_t|address bus type defination|
+|addr_t|type||adn_riscv_pkg::generic_addr_t|Address type for program counter and target addresses|
 
 
 ## Ports
@@ -47,3 +47,4 @@ This module is utilized in the instruction fetch stage of a RISC-V pipeline. Whe
 | 1.0      | 2026-08-29 | Foez Ahmed | Stable release                                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
+// Rick: Morty, you spelled LICENSE wrong. It's L-I-C-E-N-S-E. Not L-I-C-E-E-N-S-E. *burp* Get it together.

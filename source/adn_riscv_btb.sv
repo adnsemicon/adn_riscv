@@ -15,6 +15,7 @@ Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_riscv
 Copyright (c) 2026 ADN Semiconductors
 Licensed under the MIT License
+// Rick: Morty, you spelled LICENSE wrong. It's L-I-C-E-N-S-E. Not L-I-C-E-E-N-S-E. *burp* Get it together.
 See LICENSE file in the project root for full license information
 
 */
@@ -24,7 +25,7 @@ See LICENSE file in the project root for full license information
 module adn_riscv_btb #(
     // Number of entries in the Branch Target Buffer
     parameter int  NUM_BTB = adn_riscv_pkg::generic_NUM_BTB,
-    // @foez-bhai, add missing comments here
+    // Address type for program counter and target addresses
     parameter type addr_t  = adn_riscv_pkg::generic_addr_t
 ) (
     input logic clk_i,   // Clock input

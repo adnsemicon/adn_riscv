@@ -28,13 +28,13 @@ module adn_riscv_instr_launcher #(
     parameter int NUM_REG = adn_riscv_pkg::generic_NUM_REG,
     // Number of pipeline stages
     parameter int NUM_ILP = adn_riscv_pkg::generic_NUM_ILP,
-    // @foez-bhai, add missing comments here
+    // Type for decoded instruction bundle
     parameter type decoded_instr_t = adn_riscv_pkg::generic_decoded_instr_t,
-    // @foez-bhai, add missing comments here
+    // Type for launch response bundle
     parameter type launch_rsp_t = adn_riscv_pkg::generic_launch_rsp_t,
-    // @foez-bhai, add missing comments here
+    // Type for register address
     parameter type addr_t = adn_riscv_pkg::generic_addr_t,
-    // @foez-bhai, add missing comments here
+    // Type for register lock status bundle
     parameter type locks_t = adn_riscv_pkg::generic_locks_t
 ) (
     input logic arst_ni,  // Asynchronous reset, active low

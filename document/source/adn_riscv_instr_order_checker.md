@@ -12,7 +12,8 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|NR|int||32|Number of registers to track|
+|addr_t|type||adn_riscv_pkg::generic_addr_t|Address type for register indices (e.g., 5-bit for 32 registers)|
+|locks_t|type||adn_riscv_pkg::generic_locks_t||
 
 
 ## Ports
@@ -20,12 +21,12 @@
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
 |pl_valid_i|input|logic|||
-|rd_i|input|logic [$clog2(NR)-1:0]||Destination register index|
+|rd_i|input|addr_t||Destination register index|
 |blocking_i|input|logic||Signal to force stall all registers|
-|reg_req_i|input|logic [ NR-1:0]||Register request mask|
+|reg_req_i|input|locks_t||Register request mask|
 |mem_op_i|input|logic||Memory operation flag|
-|locks_i|input|logic [NR-1:0]|||
-|locks_o|output|logic [NR-1:0]||Updated register lock status|
+|locks_i|input|locks_t|||
+|locks_o|output|locks_t||Updated register lock status|
 |mem_busy_i|input|logic|||
 |mem_busy_o|output|logic||Memory busy status output|
 |arb_req_o|output|logic||Arbitration request output|
