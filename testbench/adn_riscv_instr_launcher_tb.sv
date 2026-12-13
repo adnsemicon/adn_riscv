@@ -118,11 +118,10 @@ module adn_riscv_instr_launcher_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_instr_launcher #(
-      .NUM_REG(NR),
       .NUM_ILP(NOS),
       .decoded_instr_t(instr_t),
       .launch_rsp_t(adn_launch_rsp_t),
-      .addr_t(logic [$clog2(NR)-1:0]),
+      .ridx_t(logic [$clog2(NR)-1:0]),
       .locks_t(logic [NR-1:0])
   ) u_dut (
       .arst_ni              (arst_ni),

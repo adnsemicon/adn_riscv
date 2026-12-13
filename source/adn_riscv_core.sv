@@ -74,18 +74,18 @@ module adn_riscv_core #(
   // local_encoded_instr_t
   // local_decoded_instr_t
   // local_launch_rsp_t
-  // local_execution_op_t
+  // local_exe_task_t
   // local_wb_t
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  addr_t                bootaddr;
+  local_addr_t          bootaddr;
 
-  addr_t                exe_curr_addr;
-  addr_t                exe_next_addr;
-  addr_t                exe_direct_load_next;
+  local_addr_t          exe_curr_addr;
+  local_addr_t          exe_next_addr;
+  logic                 exe_direct_load_next;
   logic                 exe_is_jump;
 
   local_addr_t          pipeline_pc;
@@ -98,6 +98,25 @@ module adn_riscv_core #(
   local_decoded_instr_t decoded_instr;
   logic                 decode_valid;
 
+  local_locks_t         locks;
+
+  local_launch_rsp_t    launch_rsp;
+
+  local_exe_task_t      exe_task;
+  logic                 exe_task_valid;  // TODO FIXME
+  logic                 exe_task_ready;  // TODO FIXME
+
+
+  local_addr_t          rf_rs_addr_i                  [local_NUM_RS];
+  local_data_t          rf_rs_data_o                  [local_NUM_RS];
+
+  local_addr_t          rf_rd_addr_i                  [local_NUM_RD];  // TODO FIXME
+  local_data_t          rf_rd_data_i                  [local_NUM_RD];  // TODO FIXME
+  logic                 rf_rd_we_i                    [local_NUM_RD];  // TODO FIXME
+
+  local_addr_t          rf_rl_addr_i                  [local_NUM_RD];  // TODO FIXME
+  logic                 rf_rl_en_i                    [local_NUM_RD];  // TODO FIXME
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -108,6 +127,20 @@ module adn_riscv_core #(
   assign exe_next_addr = '0;  // TODO FIXME
   assign exe_direct_load_next = '0;  // TODO FIXME
   assign exe_is_jump = '0;  // TODO FIXME
+
+  always_comb begin
+    rf_rs_addr_i[0] = launch_rsp.rs1;
+    rf_rs_addr_i[1] = launch_rsp.rs2;
+    rf_rs_addr_i[2] = launch_rsp.rs3;
+
+    exe_task.op = launch_rsp.op;
+    exe_task.rd = launch_rsp.rd;
+    exe_task.rs1 = rf_rs_data_o[0];
+    exe_task.rs2 = rf_rs_data_o[1];
+    exe_task.rs3 = rf_rs_data_o[2];
+    exe_task.imm = launch_rsp.imm;
+    exe_task.pc = launch_rsp.pc;
+  end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
@@ -154,27 +187,50 @@ module adn_riscv_core #(
       .found_o        (decode_valid)
   );
 
-  adn_riscv_instr_launcher#(
-      .NUM_REG        (local_NUM_REG),
+  adn_riscv_instr_launcher #(
       .NUM_ILP        (local_NUM_ILP),
       .decoded_instr_t(local_decoded_instr_t),
       .launch_rsp_t   (local_launch_rsp_t),
-      .addr_t         (local_addr_t),
+      .ridx_t         (local_ridx_t),
       .locks_t        (local_locks_t)
-  ) (
+  ) u_instr_launcher (
       .arst_ni(arst_ni),
-      .clk_i(clk_i),
+      .clk_i  (clk_i),
       .clear_i(pipeline_clear),
 
       .decoded_instr_i(decoded_instr),
       .decoded_instr_valid_i(pipeline_valid),
       .decoded_instr_ready_o(pipeline_ready),
 
-      .locks_i(),  // TODO FIXME input locks_t locks_i,
+      .locks_i(locks),
 
-      .launch_rsp_o(),  // TODO FIXME output launch_rsp_t launch_rsp_o,
-      .launch_rsp_valid_o(),  // TODO FIXME output logic        launch_rsp_valid_o,
-      .launch_rsp_ready_i()  // TODO FIXME input  logic         launch_rsp_ready_i,
+      .launch_rsp_o(launch_rsp),
+      .launch_rsp_valid_o(exe_task_valid),
+      .launch_rsp_ready_i(exe_task_ready)
+  );
+
+  adn_riscv_regfile #(
+      .NUM_RD    (local_NUM_RD),
+      .NUM_RS    (local_NUM_RS),
+      .NUM_REG   (local_NUM_REG),
+      .DATA_WIDTH(local_DATA_WIDTH),
+      .NUM_ZERO  (1),
+      .OUTPUT_PL (0),
+      .LOCKS_EN  (1),
+      .addr_t    (local_addr_t),
+      .data_t    (local_data_t),
+      .locks_t   (local_locks_t)
+  ) u_regfile (
+      .arst_ni(arst_ni),
+      .clk_i(clk_i),
+      .rs_addr_i(rf_rs_addr_i),
+      .rs_data_o(rf_rs_data_o),
+      .rd_addr_i(rf_rd_addr_i),
+      .rd_data_i(rf_rd_data_i),
+      .rd_we_i(rf_rd_we_i),
+      .rl_addr_i(rf_rl_addr_i),
+      .rl_en_i(rf_rl_en_i),
+      .locks_o(locks)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

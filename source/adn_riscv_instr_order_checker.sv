@@ -21,11 +21,11 @@ See LICENSE file in the project root for full license information
 
 module adn_riscv_instr_order_checker #(
     // Address type for register indices (e.g., 5-bit for 32 registers)
-    parameter type addr_t  = adn_riscv_pkg::generic_addr_t,
+    parameter type ridx_t  = adn_riscv_pkg::generic_ridx_t,
     parameter type locks_t = adn_riscv_pkg::generic_locks_t
 ) (
     input logic   pl_valid_i,  // Pipeline stage valid signal
-    input addr_t  rd_i,        // Destination register index
+    input ridx_t  rd_i,        // Destination register index
     input logic   blocking_i,  // Signal to force stall all registers
     input locks_t reg_req_i,   // Register request mask
     input logic   mem_op_i,    // Memory operation flag

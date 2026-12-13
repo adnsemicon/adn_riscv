@@ -247,7 +247,7 @@ package adn_riscv_pkg;
   // generic_encoded_instr_t
   // generic_decoded_instr_t
   // generic_launch_rsp_t
-  // generic_execution_op_t
+  // generic_exe_task_t
   // generic_wb_t
 
 endpackage

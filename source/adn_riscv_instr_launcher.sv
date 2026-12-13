@@ -24,8 +24,6 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_riscv_instr_launcher #(
-    // Number of registers to track for dependencies
-    parameter int NUM_REG = adn_riscv_pkg::generic_NUM_REG,
     // Number of pipeline stages
     parameter int NUM_ILP = adn_riscv_pkg::generic_NUM_ILP,
     // Type for decoded instruction bundle
@@ -33,7 +31,7 @@ module adn_riscv_instr_launcher #(
     // Type for launch response bundle
     parameter type launch_rsp_t = adn_riscv_pkg::generic_launch_rsp_t,
     // Type for register address
-    parameter type addr_t = adn_riscv_pkg::generic_addr_t,
+    parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
     // Type for register lock status bundle
     parameter type locks_t = adn_riscv_pkg::generic_locks_t
 ) (
@@ -149,7 +147,7 @@ module adn_riscv_instr_launcher #(
   // Generate dependency checkers for each pipeline stage
   for (genvar i = 0; i < NUM_ILP + 1; i++) begin : g_checkers
     adn_riscv_instr_order_checker #(
-        .addr_t (addr_t),
+        .ridx_t (ridx_t),
         .locks_t(locks_t)
     ) u_order_checker (
         .pl_valid_i(pl_outs_valid[i]),
@@ -170,9 +168,11 @@ module adn_riscv_instr_launcher #(
       .NUM_REQ            (NUM_ILP + 1),
       .HIGH_INDEX_PRIORITY(0)
   ) u_fixed_priority_arbiter (
-      .allow_req_i(launch_rsp_ready_i),
-      .req_i      (arb_req),
-      .gnt_o      (arb_gnt)
+      .allow_req_i (launch_rsp_ready_i),
+      .req_i       (arb_req),
+      .gnt_o       (arb_gnt),
+      .addr_o      (),
+      .addr_valid_o()
   );
 
   // Encoder for determining the granted request index

@@ -103,7 +103,7 @@ module adn_riscv_instr_order_checker_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_instr_order_checker #(
-      .addr_t (logic [$clog2(NR)-1:0]),
+      .ridx_t (logic [$clog2(NR)-1:0]),
       .locks_t(logic [NR-1:0])
   ) u_dut (
       .pl_valid_i(pl_valid),
