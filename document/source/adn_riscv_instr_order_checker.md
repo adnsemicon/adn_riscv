@@ -12,7 +12,7 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|addr_t|type||adn_riscv_pkg::generic_addr_t|Address type for register indices (e.g., 5-bit for 32 registers)|
+|ridx_t|type||adn_riscv_pkg::generic_ridx_t|Address type for register indices (e.g., 5-bit for 32 registers)|
 |locks_t|type||adn_riscv_pkg::generic_locks_t||
 
 
@@ -21,7 +21,7 @@
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
 |pl_valid_i|input|logic|||
-|rd_i|input|addr_t||Destination register index|
+|rd_i|input|ridx_t||Destination register index|
 |blocking_i|input|logic||Signal to force stall all registers|
 |reg_req_i|input|locks_t||Register request mask|
 |mem_op_i|input|logic||Memory operation flag|

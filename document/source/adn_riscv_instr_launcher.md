@@ -12,11 +12,10 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|NUM_REG|int||adn_riscv_pkg::generic_NUM_REG|Number of registers to track for dependencies|
 |NUM_ILP|int||adn_riscv_pkg::generic_NUM_ILP|Number of pipeline stages|
 |decoded_instr_t|type||adn_riscv_pkg::generic_decoded_instr_t|Type for decoded instruction bundle|
 |launch_rsp_t|type||adn_riscv_pkg::generic_launch_rsp_t|Type for launch response bundle|
-|addr_t|type||adn_riscv_pkg::generic_addr_t|Type for register address|
+|ridx_t|type||adn_riscv_pkg::generic_ridx_t|Type for register address|
 |locks_t|type||adn_riscv_pkg::generic_locks_t|Type for register lock status bundle|
 
 

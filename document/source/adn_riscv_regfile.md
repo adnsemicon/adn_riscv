@@ -12,13 +12,16 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|NUM_RD|int||1|Number of write ports|
-|NUM_RS|int||2|Number of read ports|
-|NUM_REG|int||32|Number of registers in the file|
-|DATA_WIDTH|int||64|Width of each register in bits|
-|NUM_ZERO|int||1|Number of hardwired zero registers|
-|OUTPUT_PL|bit||0|Enable output pipelining|
-|LOCKS_EN|bit||1|Enable register locking mechanism|
+|NUM_RD|int||adn_riscv_pkg::generic_NUM_RD||
+|NUM_RS|int||adn_riscv_pkg::generic_NUM_RS||
+|NUM_REG|int||adn_riscv_pkg::generic_NUM_REG||
+|DATA_WIDTH|int||adn_riscv_pkg::generic_DATA_WIDTH||
+|NUM_ZERO|int||1||
+|OUTPUT_PL|bit||0||
+|LOCKS_EN|bit||1||
+|addr_t|type||adn_riscv_pkg::generic_addr_t||
+|data_t|type||adn_riscv_pkg::generic_data_t||
+|locks_t|type||adn_riscv_pkg::generic_locks_t||
 
 
 ## Ports
@@ -27,14 +30,14 @@
 |-|-|-|-|-|
 |arst_ni|input|logic||Asynchronous reset, active low|
 |clk_i|input|logic||System clock|
-|rs_addr_i|input|logic [$clog2(NUM_REG)-1:0]|[NUM_RS]|Read source addresses|
-|rs_data_o|output|logic [ DATA_WIDTH-1:0]|[NUM_RS]|Read source data outputs|
-|rd_addr_i|input|logic [$clog2(NUM_REG)-1:0]|[NUM_RD]|Write destination addresses|
-|rd_data_i|input|logic [ DATA_WIDTH-1:0]|[NUM_RD]|Write destination data inputs|
+|rs_addr_i|input|addr_t|[NUM_RS]|Read source addresses|
+|rs_data_o|output|data_t|[NUM_RS]|Read source data outputs|
+|rd_addr_i|input|addr_t|[NUM_RD]|Write destination addresses|
+|rd_data_i|input|data_t|[NUM_RD]|Write destination data inputs|
 |rd_we_i|input|logic|[NUM_RD]|Write enable signals|
-|rl_addr_i|input|logic [$clog2(NUM_REG)-1:0]|[NUM_RD]|Register lock addresses|
+|rl_addr_i|input|addr_t|[NUM_RD]|Register lock addresses|
 |rl_en_i|input|logic|[NUM_RD]|Register lock enable signals|
-|locks_o|output|logic [ NUM_REG-1:0]||Current lock status vector|
+|locks_o|output|locks_t||Current lock status vector|
 
 
 ## Description
