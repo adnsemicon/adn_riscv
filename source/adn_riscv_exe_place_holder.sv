@@ -231,6 +231,13 @@ module adn_riscv_exe_place_holder
   // SUBMODULES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  always_ff @(posedge clk_i) begin
+    if (is_my_task & am_i_ready) begin
+      $error("\033[1;31mI DON'D KNOW WHAD DO DO WIDH: %s\033[0m", op_i.name);
+    end
+  end
+
+
   adn_common_pipeline_multi_stage #(
       .DATA_WIDTH($bits(wb_o.ridx)),
       .STAGES(4)
