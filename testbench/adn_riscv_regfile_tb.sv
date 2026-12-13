@@ -37,7 +37,7 @@ See LICENSE file in the project root for full license information
 
 */
 
-module adn_riscv_reg_file_tb;
+module adn_riscv_regfile_tb;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // IMPORTS
@@ -66,13 +66,16 @@ module adn_riscv_reg_file_tb;
 
   logic clk;
   logic arst_n;
-  logic [AW-1:0] rs_addr_i[NUM_RS];
-  logic [DATA_WIDTH-1:0] rs_data_o[NUM_RS];
-  logic [AW-1:0] rd_addr_i[NUM_RD];
-  logic [DATA_WIDTH-1:0] rd_data_i[NUM_RD];
-  logic rd_we_i[NUM_RD];
-  logic [AW-1:0] rl_addr_i[NUM_RD];
-  logic rl_en_i[NUM_RD];
+
+  logic [NUM_RS-1:0][AW-1:0] rs_addr_i;
+  logic [NUM_RS-1:0][DATA_WIDTH-1:0] rs_data_o;
+
+  logic [NUM_RD-1:0][AW-1:0] rd_addr_i;
+  logic [NUM_RD-1:0][DATA_WIDTH-1:0] rd_data_i;
+  logic [NUM_RD-1:0] rd_we_i;
+
+  logic [NUM_RD-1:0][AW-1:0] rl_addr_i;
+  logic [NUM_RD-1:0] rl_en_i;
   logic [NUM_REG-1:0] locks_o;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -99,7 +102,7 @@ module adn_riscv_reg_file_tb;
       .NUM_ZERO  (NUM_ZERO),
       .OUTPUT_PL (OUTPUT_PL),
       .LOCKS_EN  (LOCKS_EN),
-      .addr_t    (logic [$clog2(NUM_REG)-1:0]),
+      .ridx_t    (logic [$clog2(NUM_REG)-1:0]),
       .data_t    (logic [DATA_WIDTH-1:0]),
       .locks_t   (logic [NUM_REG-1:0])
   ) dut (

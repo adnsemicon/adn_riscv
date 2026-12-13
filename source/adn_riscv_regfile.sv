@@ -39,23 +39,23 @@ module adn_riscv_regfile #(
     parameter int  NUM_ZERO   = 1,
     parameter bit  OUTPUT_PL  = 0,
     parameter bit  LOCKS_EN   = 1,
-    parameter type addr_t     = adn_riscv_pkg::generic_addr_t,
+    parameter type ridx_t     = adn_riscv_pkg::generic_ridx_t,
     parameter type data_t     = adn_riscv_pkg::generic_data_t,
     parameter type locks_t    = adn_riscv_pkg::generic_locks_t
 ) (
     input logic arst_ni,  // Asynchronous reset, active low
     input logic clk_i,    // System clock
 
-    input  addr_t rs_addr_i[NUM_RS],  // Read source addresses
-    output data_t rs_data_o[NUM_RS],  // Read source data outputs
+    input  ridx_t [NUM_RS-1:0] rs_addr_i,  // Read source addresses
+    output data_t [NUM_RS-1:0] rs_data_o,  // Read source data outputs
 
-    input addr_t rd_addr_i[NUM_RD],  // Write destination addresses
-    input data_t rd_data_i[NUM_RD],  // Write destination data inputs
-    input logic  rd_we_i  [NUM_RD],  // Write enable signals
+    input ridx_t [NUM_RD-1:0] rd_addr_i,  // Write destination addresses
+    input data_t [NUM_RD-1:0] rd_data_i,  // Write destination data inputs
+    input logic  [NUM_RD-1:0] rd_we_i,    // Write enable signals
 
-    input  addr_t  rl_addr_i[NUM_RD],  // Register lock addresses
-    input  logic   rl_en_i  [NUM_RD],  // Register lock enable signals
-    output locks_t locks_o             // Current lock status vector
+    input  ridx_t  [NUM_RD-1:0] rl_addr_i,  // Register lock addresses
+    input  logic   [NUM_RD-1:0] rl_en_i,    // Register lock enable signals
+    output locks_t              locks_o     // Current lock status vector
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
