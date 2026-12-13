@@ -31,8 +31,8 @@ end
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
 initial begin
-  mem['h40000000] = '{code: 'h20000117, inst: "AUIPC"};
-  mem['h40000004] = '{code: 'h00010113, inst: "ADDI"};
+  mem['h40000000] = '{code: 'h02F70733, inst: "MUL"};
+  mem['h40000004] = '{code: 'h20000117, inst: "AUIPC"};
   mem['h40000008] = '{code: 'h3200F073, inst: "CSRRC"};
   mem['h4000000C] = '{code: 'h024000EF, inst: "JAL"};
   mem['h40000010] = '{code: 'h078000EF, inst: "JAL"};
@@ -1132,7 +1132,7 @@ initial begin
   mem['h40001128] = '{code: 'h04F75E63, inst: "BGE"};
   mem['h4000112C] = '{code: 'hFD442703, inst: "LW"};
   mem['h40001130] = '{code: 'hFE842783, inst: "LW"};
-  mem['h40001134] = '{code: 'h02F70733, inst: "MUL"};
+  mem['h40001134] = '{code: 'h00010113, inst: "ADDI"};
   mem['h40001138] = '{code: 'hFE042783, inst: "LW"};
   mem['h4000113C] = '{code: 'h00F707B3, inst: "ADD"};
   mem['h40001140] = '{code: 'hFEF42423, inst: "SW"};
