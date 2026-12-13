@@ -13,7 +13,6 @@
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
 |NUM_REQ|int||4||
-|HIGH_INDEX_PRIORITY|bit||0||
 |wb_t|type||adn_riscv_pkg::generic_wb_t||
 |ridx_t|type||adn_riscv_pkg::generic_ridx_t||
 |data_t|type||adn_riscv_pkg::generic_data_t||

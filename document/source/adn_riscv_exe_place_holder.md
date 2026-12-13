@@ -31,8 +31,8 @@
 |rs3_i|input|data_t|||
 |imm_i|input|data_t|||
 |pc_i|input|addr_t|||
-|task_valid_i|input|valid|||
-|task_ready_o|output|valid|||
+|task_valid_i|input|logic|||
+|task_ready_o|output|logic|||
 |wb_o|output|wb_t|||
 |wb_valid_o|output|logic|||
 |wb_ready_i|input|logic|||
