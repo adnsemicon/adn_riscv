@@ -141,7 +141,7 @@ module adn_riscv_core_tb;
     #100ns @(posedge clk_i);
     u_dut.exe_task_ready <= '1;  // TODO REMOVE
 
-    // note_case(1);  // This is a PASS
+    note_case(1);  // This is a PASS
     // note_case(0);  // And this is a FAIL
 
     #1us;
