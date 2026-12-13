@@ -75,28 +75,41 @@ module adn_riscv_exe_m64_mult_tb;
   // DUT
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  adn_riscv_exe_m64_mult dut (
-      .clk_i      (clk_i),
-      .arst_ni    (arst_ni),
+  // Translate the per-operation strobes driven by the tests into the decoded op_i bus
+  adn_riscv_pkg::rv_op_t op_i;
 
-      .MUL_i      (MUL_i),
-      .MULH_i     (MULH_i),
-      .MULHSU_i   (MULHSU_i),
-      .MULHU_i    (MULHU_i),
-      .MULW_i     (MULW_i),
+  always_comb begin
+    if (MUL_i) op_i = adn_riscv_pkg::MUL;
+    else if (MULH_i) op_i = adn_riscv_pkg::MULH;
+    else if (MULHSU_i) op_i = adn_riscv_pkg::MULHSU;
+    else if (MULHU_i) op_i = adn_riscv_pkg::MULHU;
+    else if (MULW_i) op_i = adn_riscv_pkg::MULW;
+    else op_i = adn_riscv_pkg::INVALID_INSTRUCTION;
+  end
 
-      .rs1_i      (rs1_i),
-      .rs2_i      (rs2_i),
-      .rd_i       (rd_i),
-      .valid_i    (valid_i),
-      .ready_o    (ready_o),
+  adn_riscv_pkg::generic_wb_t wb_o;
 
-      .wr_data_o  (wr_data_o),
-      .wr_size_o  (wr_size_o),
-      .wr_addr_o  (wr_addr_o),
-      .valid_o    (valid_o),
-      .ready_i    (ready_i)
+  adn_riscv_exe_m64_mult #(
+      .EXT_64(1)
+  ) dut (
+      .arst_ni     (arst_ni),
+      .clk_i       (clk_i),
+
+      .op_i        (op_i),
+      .rd_i        (rd_i),
+      .rs1_i       (rs1_i),
+      .rs2_i       (rs2_i),
+      .task_valid_i(valid_i),
+      .task_ready_o(ready_o),
+
+      .wb_o        (wb_o),
+      .wb_valid_o  (valid_o),
+      .wb_ready_i  (ready_i)
   );
+
+  assign wr_data_o = wb_o.data;
+  assign wr_size_o = wb_o.size;
+  assign wr_addr_o = wb_o.ridx;
 
   /////////////////////////////////////////////////////////////////////////////////////////////////
   // CLOCK
@@ -341,12 +354,10 @@ module adn_riscv_exe_m64_mult_tb;
 
       valid_i = 1'b1;
 
-      // Wait until the DUT accepts the transaction.
-      while (!ready_o) begin
+      // Wait for a rising edge where the DUT accepts the transaction.
+      do begin
         @(posedge clk_i);
-      end
-
-      @(posedge clk_i);
+      end while (!ready_o);
 
       @(negedge clk_i);
 
@@ -409,17 +420,19 @@ module adn_riscv_exe_m64_mult_tb;
       result = (
           (expected_compare_data === expected_data) &&
           (wr_addr_o === expected_rd) &&
-          (wr_size_o === expected_size)
+          (wr_size_o === expected_size) &&
+          (wb_o.sign === 1'b1)
       );
     
       if (result) begin
       
         $display(
-            "PASS: %-35s | DATA=%h | RD=%0d | SIZE=%b",
+            "PASS: %-35s | DATA=%h | RD=%0d | SIZE=%b | SIGN=%b",
             case_name,
             expected_compare_data,
             wr_addr_o,
-            wr_size_o
+            wr_size_o,
+            wb_o.sign
         );
       
       end
@@ -427,14 +440,15 @@ module adn_riscv_exe_m64_mult_tb;
       else begin
       
         $display(
-            "FAIL: %-35s | DATA=%h (exp=%h) | RD=%0d (exp=%0d) | SIZE=%b (exp=%b)",
+            "FAIL: %-35s | DATA=%h (exp=%h) | RD=%0d (exp=%0d) | SIZE=%b (exp=%b) | SIGN=%b (exp=1)",
             case_name,
             expected_compare_data,
             expected_data,
             wr_addr_o,
             expected_rd,
             wr_size_o,
-            expected_size
+            expected_size,
+            wb_o.sign
         );
       
       end
@@ -944,6 +958,7 @@ module adn_riscv_exe_m64_mult_tb;
             wr_data_o,
             wr_addr_o
         );
+        note_case(1'b1);
 
       end
 
@@ -955,6 +970,7 @@ module adn_riscv_exe_m64_mult_tb;
             wr_addr_o,
             valid_o
         );
+        note_case(1'b0);
 
       end
 
@@ -967,7 +983,7 @@ module adn_riscv_exe_m64_mult_tb;
 
     #1;
 
-    if (!valid_o || ready_i) begin
+    if (!valid_o) begin
       $display("PASS: TEST 9: BACKPRESSURE RELEASE");
       note_case(1'b1);
     end
@@ -1199,8 +1215,6 @@ module adn_riscv_exe_m64_mult_tb;
   initial begin
 
     // Initialize DUT inputs.
-    clk_i = 1'b0;
-
     arst_ni = 1'b0;
 
     MUL_i    = 1'b0;

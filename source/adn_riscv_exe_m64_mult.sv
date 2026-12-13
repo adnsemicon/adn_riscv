@@ -10,6 +10,7 @@ This module is designed to be integrated into the execution stage of a 64-bit RI
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-09-01 | Foez Ahmed      | Initial version                                        |
 | 1.0      | 2026-09-01 | Foez Ahmed      | Stable release                                         |
+| 2.0      | 2026-09-01 | Foez Ahmed      | Familiar structure                                     |
 
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_riscv
@@ -19,295 +20,300 @@ See LICENSE file in the project root for full license information
 
 */
 
-module adn_riscv_exe_m64_mult (
-    input logic clk_i,          // Clock input
-    input logic arst_ni,        // Asynchronous reset, active low
-    
-    input  logic        MUL_i,      // Multiply operation signal
-    input  logic        MULH_i,     // Multiply high operation signal
-    input  logic        MULHSU_i,   // Multiply high signed-unsigned operation signal
-    input  logic        MULHU_i,    // Multiply high unsigned operation signal
-    input  logic        MULW_i,     // Multiply word operation signal
-    input  logic [63:0] rs1_i,      // Source register 1 input
-    input  logic [63:0] rs2_i,      // Source register 2 input
-    input  logic [5:0]  rd_i,       // Destination register input
-    input  logic        valid_i,    // Valid input signal
-    output logic        ready_o,    // Ready output signal
-    
-    output logic [63:0] wr_data_o,  // Write data output
-    output logic [ 1:0] wr_size_o,  // Write size output
-    output logic [ 5:0] wr_addr_o,  // Write address output
-    output logic        valid_o,    // Valid output signal
-    input  logic        ready_i     // Ready input signal
+module adn_riscv_exe_m64_mult
+  import adn_riscv_pkg::*;
+#(
+    // 0: RV32M (XLEN=32), 1: RV64M (XLEN=64, adds MULW)
+    parameter bit  EXT_64 = adn_riscv_pkg::generic_EXT_64,
+    parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
+    parameter type data_t = adn_riscv_pkg::generic_data_t,
+    parameter type addr_t = adn_riscv_pkg::generic_addr_t,
+    parameter type wb_t   = adn_riscv_pkg::generic_wb_t
+) (
+    input logic arst_ni,  // Asynchronous reset, active low
+    input logic clk_i,    // Clock input
+
+    input  rv_op_t op_i,          // Decoded operation
+    input  ridx_t  rd_i,          // Destination register index
+    input  data_t  rs1_i,         // Source operand 1 (multiplicand)
+    input  data_t  rs2_i,         // Source operand 2 (multiplier)
+    input  logic   task_valid_i,  // Task valid
+    output logic   task_ready_o,  // Task accepted (only for ops owned by this module)
+
+    output wb_t  wb_o,        // Writeback (data/ridx/size/sign)
+    output logic wb_valid_o,  // Writeback valid
+    input  logic wb_ready_i   // Writeback ready
 );
-    
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  //-SIGNALS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // Pipeline handshake signals
-  logic q0_valid; // Valid signal for stage 0 
-  logic q0_ready; // Ready signal for stage 0
-
-  logic q0_q1_valid; // Valid signal between stage 0 and 1
-  logic q0_q1_ready; // Ready signal between stage 0 and 1
-
-  logic q1_q2_valid; // Valid signal between stage 1 and 2
-  logic q1_q2_ready; // Ready signal between stage 1 and 2
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  //        _            _ _                       ___
-  //  _ __ (_)_ __   ___| (_)_ __   ___      __ _ / _ \
-  // | '_ \| | '_ \ / _ \ | | '_ \ / _ \    / _` | | | |
-  // | |_) | | |_) |  __/ | | | | |  __/   | (_| | |_| |
-  // | .__/|_| .__/ \___|_|_|_| |_|\___|    \__, |\___/
-  // |_|     |_|                               |_|
-  //
+  // LOCALPARAMS GENERATED
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  ////////////////////////////////////////////////
-  // FUNC IDENTIFY
-  ////////////////////////////////////////////////
+  localparam int XLEN = EXT_64 ? 64 : 32;  // Operand width
+  localparam int NIB = XLEN / 4;  // Number of radix-16 digits in the multiplier
+  localparam int GRP = NIB / 4;  // Number of 4-digit groups summed in stage 1
+  localparam int PW = XLEN + 4;  // Partial product width (multiplicand x 4-bit digit)
+  localparam int GW = XLEN + 16;  // Group sum width (4 digits => +12 shift)
+  localparam int RW = 2 * XLEN;  // Full product width
 
-  // Check if any multiplication operation is active
-  logic this_module;
-  assign this_module = MUL_i | MULH_i | MULHSU_i | MULHU_i | MULW_i;
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // SIGNALS
+  //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  ////////////////////////////////////////////////
-  // INITIAL VALID READY
-  ////////////////////////////////////////////////
+  logic q0_valid, q0_ready;  // Input -> stage 0 handshake
+  logic q0_q1_valid, q0_q1_ready;  // Stage 0 -> stage 1 handshake
+  logic q1_q2_valid, q1_q2_ready;  // Stage 1 -> stage 2 handshake
 
-  // Control logic for input handshake
-  assign q0_valid = this_module & valid_i;
-  assign ready_o = this_module & q0_ready;
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // PIPELINE Q0 : OPERAND CONDITIONING & PARTIAL PRODUCT PRECOMPUTE
+  //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  ////////////////////////////////////////////////
-  // MULTIPLIER, MULTIPLICAND, NEGATIVE, WORD, RD
-  ////////////////////////////////////////////////
-
-  // Operands and control flags for multiplication
-  logic [63:0] multiplier;
-  logic [63:0] multiplicand;
-  logic        negative;
-
+  // Operation decode
+  logic is_mul, is_mulh, is_mulhsu, is_mulhu, is_mulw;
   always_comb begin
-    multiplier   = rs2_i;
-    multiplicand = rs1_i;
-    negative     = '0;
-
-    // Handle word-sized multiplication sign extension
-    if (MULW_i) begin
-      multiplier   = {{32{rs2_i[31]}}, rs2_i[31:0]};
-      multiplicand = {{32{rs1_i[31]}}, rs1_i[31:0]};
-    end
-
-    // Determine sign for signed multiplication
-    if (MUL_i | MULH_i | MULW_i) begin
-      negative = multiplier[63] ^ multiplicand[63];
-      if (multiplier[63]) multiplier = ~multiplier + 1;
-      if (multiplicand[63]) multiplicand = ~multiplicand + 1;
-    end else if (MULHSU_i) begin
-      negative = multiplicand[63];
-      if (multiplicand[63]) multiplicand = ~multiplicand + 1;
-    end
-
+    is_mul    = (op_i == MUL);
+    is_mulh   = (op_i == MULH);
+    is_mulhsu = (op_i == MULHSU);
+    is_mulhu  = (op_i == MULHU);
+    is_mulw   = EXT_64 && (op_i == MULW);
   end
 
-  // Flags for operation type
+  logic this_module;
+  always_comb this_module = is_mul | is_mulh | is_mulhsu | is_mulhu | is_mulw;
+
+  // Input handshake
+  always_comb q0_valid = this_module & task_valid_i;
+  always_comb task_ready_o = this_module & q0_ready;
+
+  // Operands converted to magnitude + sign
+  logic [XLEN-1:0] multiplier;
+  logic [XLEN-1:0] multiplicand;
+  logic            negative;
+
+  always_comb begin
+    multiplier   = rs2_i[XLEN-1:0];
+    multiplicand = rs1_i[XLEN-1:0];
+    negative     = '0;
+
+    // MULW: operate on sign-extended lower words (only exists for RV64)
+    if (is_mulw) begin
+      multiplier   = XLEN'($signed(rs2_i[31:0]));
+      multiplicand = XLEN'($signed(rs1_i[31:0]));
+    end
+
+    if (is_mul | is_mulh | is_mulw) begin
+      negative = multiplier[XLEN-1] ^ multiplicand[XLEN-1];
+      if (multiplier[XLEN-1]) multiplier = ~multiplier + 1;
+      if (multiplicand[XLEN-1]) multiplicand = ~multiplicand + 1;
+    end else if (is_mulhsu) begin
+      negative = multiplicand[XLEN-1];
+      if (multiplicand[XLEN-1]) multiplicand = ~multiplicand + 1;
+    end
+  end
+
+  // Select upper half of the product
   logic upper;
-  always_comb upper = MULH_i | MULHSU_i | MULHU_i;
+  always_comb upper = is_mulh | is_mulhsu | is_mulhu;
 
+  // Word-size result (MULW)
   logic word;
-  always_comb word = MULW_i;
+  always_comb word = is_mulw;
 
-  // Precomputed partial products
-  logic [67:0] res_0001;
-  logic [67:0] res_0011;
-  logic [67:0] res_0111;
-  logic [67:0] res_0101;
-  logic [67:0] res_1001;
-  logic [67:0] res_1011;
-  logic [67:0] res_1101;
-  logic [67:0] res_1111;
+  // Precomputed odd multiples of the multiplicand (even ones derived by shifting)
+  logic [PW-1:0] res_0001, res_0011, res_0101, res_0111;
+  logic [PW-1:0] res_1001, res_1011, res_1101, res_1111;
 
-  always_comb res_0001 = multiplicand;
-  always_comb res_0011 = {res_0001, 1'b0} + res_0001;
-  always_comb res_0111 = {res_0001, 2'b0} + res_0011;
-  always_comb res_0101 = {res_0001, 2'b0} + res_0001;
-  always_comb res_1001 = {res_0001, 3'b0} + res_0001;
-  always_comb res_1011 = {res_0001, 1'b0} + res_1001;
-  always_comb res_1101 = {res_0001, 2'b0} + res_1001;
-  always_comb res_1111 = {res_0011, 2'b0} + res_0011;
+  always_comb begin
+    res_0001 = PW'(multiplicand);
+    res_0011 = {res_0001, 1'b0} + res_0001;
+    res_0111 = {res_0001, 2'b0} + res_0011;
+    res_0101 = {res_0001, 2'b0} + res_0001;
+    res_1001 = {res_0001, 3'b0} + res_0001;
+    res_1011 = {res_0001, 1'b0} + res_1001;
+    res_1101 = {res_0001, 2'b0} + res_1001;
+    res_1111 = {res_0011, 2'b0} + res_0011;
+  end
 
-  // Pipeline stage 0 registers
-  logic [5:0]  rd_q0;
-  logic        word_q0;
-  logic        upper_q0;
-  logic        negative_q0;
-  logic [67:0] res_0001_q0;
-  logic [67:0] res_0011_q0;
-  logic [67:0] res_0111_q0;
-  logic [67:0] res_0101_q0;
-  logic [67:0] res_1001_q0;
-  logic [67:0] res_1011_q0;
-  logic [67:0] res_1101_q0;
-  logic [67:0] res_1111_q0;
-  logic [63:0] multiplier_q0;
+  ridx_t rd_q0;
+  logic word_q0, upper_q0, negative_q0;
+  logic [PW-1:0] res_0001_q0, res_0011_q0, res_0101_q0, res_0111_q0;
+  logic [PW-1:0] res_1001_q0, res_1011_q0, res_1101_q0, res_1111_q0;
+  logic [XLEN-1:0] multiplier_q0;
 
-  // Stage 0 pipeline register
   adn_common_pipeline #(
-      .DATA_WIDTH($bits({rd_q0, word_q0, upper_q0, negative_q0,
-                res_0001_q0, res_0011_q0, res_0111_q0, res_0101_q0,
-                res_1001_q0, res_1011_q0, res_1101_q0, res_1111_q0,
-                multiplier_q0}))
+      .DATA_WIDTH($bits(
+          {
+            rd_q0,
+            word_q0,
+            upper_q0,
+            negative_q0,
+            res_0001_q0,
+            res_0011_q0,
+            res_0101_q0,
+            res_0111_q0,
+            res_1001_q0,
+            res_1011_q0,
+            res_1101_q0,
+            res_1111_q0,
+            multiplier_q0
+          }
+      ))
   ) u_q0 (
       .arst_ni(arst_ni),
-      .clk_i(clk_i),
+      .clk_i  (clk_i),
       .clear_i('0),
 
-      .data_in_i({rd_i, word, upper, negative,
-                  res_0001, res_0011, res_0111, res_0101,
-                  res_1001, res_1011, res_1101, res_1111,
-                  multiplier}),
-      .data_in_valid_i(q0_valid), .data_in_ready_o(q0_ready),
+      .data_in_i({
+        rd_i,
+        word,
+        upper,
+        negative,
+        res_0001,
+        res_0011,
+        res_0101,
+        res_0111,
+        res_1001,
+        res_1011,
+        res_1101,
+        res_1111,
+        multiplier
+      }),
+      .data_in_valid_i(q0_valid),
+      .data_in_ready_o(q0_ready),
 
-      .data_out_o({rd_q0, word_q0, upper_q0, negative_q0,
-                  res_0001_q0, res_0011_q0, res_0111_q0, res_0101_q0,
-                  res_1001_q0, res_1011_q0, res_1101_q0, res_1111_q0,
-                  multiplier_q0}),
-      .data_out_valid_o(q0_q1_valid), .data_out_ready_i(q0_q1_ready)
+      .data_out_o({
+        rd_q0,
+        word_q0,
+        upper_q0,
+        negative_q0,
+        res_0001_q0,
+        res_0011_q0,
+        res_0101_q0,
+        res_0111_q0,
+        res_1001_q0,
+        res_1011_q0,
+        res_1101_q0,
+        res_1111_q0,
+        multiplier_q0
+      }),
+      .data_out_valid_o(q0_q1_valid),
+      .data_out_ready_i(q0_q1_ready)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  //        _            _ _                      _
-  //  _ __ (_)_ __   ___| (_)_ __   ___      __ _/ |
-  // | '_ \| | '_ \ / _ \ | | '_ \ / _ \    / _` | |
-  // | |_) | | |_) |  __/ | | | | |  __/   | (_| | |
-  // | .__/|_| .__/ \___|_|_|_| |_|\___|    \__, |_|
-  // |_|     |_|                               |_|
-  //
+  // PIPELINE Q1 : DIGIT SELECTION & GROUP SUMMATION
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Crossbar and extension logic for partial product selection
-  logic [15:0][67:0] ext68_res;
-  logic [15:0][67:0] xbar_out;
+  // All 16 multiples of the multiplicand
+  logic [15:0][PW-1:0] mult_tbl;
+  logic [NIB-1:0][PW-1:0] xbar_out;
 
-  always_comb ext68_res['b0000] = '0;
-  always_comb ext68_res['b0001] = res_0001_q0;
-  always_comb ext68_res['b0010] = {res_0001_q0, 1'b0};
-  always_comb ext68_res['b0011] = res_0011_q0;
-  always_comb ext68_res['b0100] = {res_0001_q0, 2'b0};
-  always_comb ext68_res['b0101] = res_0101_q0;
-  always_comb ext68_res['b0110] = {res_0011_q0, 1'b0};
-  always_comb ext68_res['b0111] = res_0111_q0;
-  always_comb ext68_res['b1000] = {res_0001_q0, 3'b0};
-  always_comb ext68_res['b1001] = res_1001_q0;
-  always_comb ext68_res['b1010] = {res_0101_q0, 1'b0};
-  always_comb ext68_res['b1011] = res_1011_q0;
-  always_comb ext68_res['b1100] = {res_0011_q0, 2'b0};
-  always_comb ext68_res['b1101] = res_1101_q0;
-  always_comb ext68_res['b1110] = {res_0111_q0, 1'b0};
-  always_comb ext68_res['b1111] = res_1111_q0;
+  always_comb begin
+    mult_tbl['b0000] = '0;
+    mult_tbl['b0001] = res_0001_q0;
+    mult_tbl['b0010] = {res_0001_q0, 1'b0};
+    mult_tbl['b0011] = res_0011_q0;
+    mult_tbl['b0100] = {res_0001_q0, 2'b0};
+    mult_tbl['b0101] = res_0101_q0;
+    mult_tbl['b0110] = {res_0011_q0, 1'b0};
+    mult_tbl['b0111] = res_0111_q0;
+    mult_tbl['b1000] = {res_0001_q0, 3'b0};
+    mult_tbl['b1001] = res_1001_q0;
+    mult_tbl['b1010] = {res_0101_q0, 1'b0};
+    mult_tbl['b1011] = res_1011_q0;
+    mult_tbl['b1100] = {res_0011_q0, 2'b0};
+    mult_tbl['b1101] = res_1101_q0;
+    mult_tbl['b1110] = {res_0111_q0, 1'b0};
+    mult_tbl['b1111] = res_1111_q0;
+  end
 
-  // Crossbar submodule to select partial products
+  // Each multiplier digit selects its partial product
   adn_common_xbar #(
       .NUM_INPUTS (16),
-      .NUM_OUTPUTS(16),
-      .DATA_WIDTH(68)
+      .NUM_OUTPUTS(NIB),
+      .DATA_WIDTH (PW)
   ) u_xbar (
-      .in_i(ext68_res),
+      .in_i (mult_tbl),
       .out_o(xbar_out),
       .sel_i(multiplier_q0)
   );
 
-  logic [15:0][79:0] ext80;
+  // Sum every 4 consecutive digit products
+  logic [GRP-1:0][GW-1:0] grp_sum;
 
   always_comb begin
-    for (int i = 0; i < 16; i++) begin
-      ext80[i] = xbar_out[i];
+    for (int i = 0; i < GRP; i++) begin
+      grp_sum[i] = (GW'(xbar_out[4*i+3]) << 12) + (GW'(xbar_out[4*i+2]) << 8)
+                 + (GW'(xbar_out[4*i+1]) << 4) + GW'(xbar_out[4*i]);
     end
   end
 
-  // Summation of partial products
-  logic [3:0][79:0] res80;
+  ridx_t rd_q1;
+  logic word_q1, upper_q1, negative_q1;
+  logic [GRP-1:0][GW-1:0] grp_sum_q1;
 
-  always_comb begin
-    for (int i = 0; i < 4; i++) begin
-      res80[i] =   {ext80[4*i+3],12'b0} + {ext80[4*i+2],8'b0} + {ext80[4*i+1],4'b0} + ext80[4*i];
-    end
-  end
-
-  // Pipeline stage 1 registers
-  logic [5:0]       rd_q1;
-  logic             word_q1;
-  logic             upper_q1;
-  logic             negative_q1;
-  logic [3:0][79:0] res80_q1;
-
-  // Stage 1 pipeline register
   adn_common_pipeline #(
-      .DATA_WIDTH($bits({rd_q1, word_q1, upper_q1, negative_q1, res80_q1}))
+      .DATA_WIDTH($bits({rd_q1, word_q1, upper_q1, negative_q1, grp_sum_q1}))
   ) u_q1 (
       .arst_ni(arst_ni),
-      .clk_i(clk_i),
+      .clk_i  (clk_i),
       .clear_i('0),
 
-      .data_in_i({rd_q0, word_q0, upper_q0, negative_q0, res80}),
-      .data_in_valid_i(q0_q1_valid), .data_in_ready_o(q0_q1_ready),
+      .data_in_i({rd_q0, word_q0, upper_q0, negative_q0, grp_sum}),
+      .data_in_valid_i(q0_q1_valid),
+      .data_in_ready_o(q0_q1_ready),
 
-      .data_out_o({rd_q1, word_q1, upper_q1, negative_q1, res80_q1}),
-      .data_out_valid_o(q1_q2_valid), .data_out_ready_i(q1_q2_ready)
+      .data_out_o({rd_q1, word_q1, upper_q1, negative_q1, grp_sum_q1}),
+      .data_out_valid_o(q1_q2_valid),
+      .data_out_ready_i(q1_q2_ready)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  //        _            _ _                      ____
-  //  _ __ (_)_ __   ___| (_)_ __   ___      __ _|___ \
-  // | '_ \| | '_ \ / _ \ | | '_ \ / _ \    / _` | __) |
-  // | |_) | | |_) |  __/ | | | | |  __/   | (_| |/ __/
-  // | .__/|_| .__/ \___|_|_|_| |_|\___|    \__, |_____|
-  // |_|     |_|                               |_|
-  //
+  // PIPELINE Q2 : FINAL ACCUMULATION, SIGN FIX & HALF SELECT
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Final accumulation and result formatting
-  logic [3:0][127:0] res128;
-  logic [127:0] final_sum;
-  logic [127:0] semi_final_res;
-  logic [63:0] final_res;
+  logic [  RW-1:0] final_sum;
+  logic [  RW-1:0] signed_res;
+  logic [XLEN-1:0] final_res;
 
   always_comb begin
-    for (int i = 0; i < 4; i++) begin
-      res128[i] = res80_q1[i];
-    end
+    final_sum = '0;
+    for (int i = 0; i < GRP; i++) final_sum += RW'(grp_sum_q1[i]) << (16 * i);
   end
 
-  // Final summation logic
-  always_comb final_sum = {res128[3], 48'b0} + {res128[2], 32'b0} + {res128[1], 16'b0} + res128[0];
+  always_comb signed_res = negative_q1 ? ~final_sum + 1 : final_sum;
 
-  // Apply sign correction
-  always_comb semi_final_res = negative_q1 ? ~final_sum + 1 : final_sum;
+  always_comb final_res = upper_q1 ? signed_res[RW-1:XLEN] : signed_res[XLEN-1:0];
 
-  // Select high or low part of result
-  always_comb final_res = upper_q1 ? semi_final_res[127:64] : semi_final_res[63:0];
+  // Writeback size: 2=word, 3=double. Extension to XLEN is done outside.
+  logic [1:0] size_q1;
+  always_comb size_q1 = (EXT_64 && !word_q1) ? 2'd3 : 2'd2;
 
-  logic word_q2;
+  logic  [XLEN-1:0] wb_data;
+  ridx_t            wb_ridx;
+  logic  [     1:0] wb_size;
 
-  // Stage 2 pipeline register (Output stage)
   adn_common_pipeline #(
-      .DATA_WIDTH($bits({wr_data_o, word_q2, wr_addr_o}))
+      .DATA_WIDTH($bits({wb_data, wb_size, wb_ridx}))
   ) u_q2 (
       .arst_ni(arst_ni),
-      .clk_i(clk_i),
+      .clk_i  (clk_i),
       .clear_i('0),
 
-      .data_in_i({final_res, word_q1, rd_q1}),
-      .data_in_valid_i(q1_q2_valid), .data_in_ready_o(q1_q2_ready),
+      .data_in_i({final_res, size_q1, rd_q1}),
+      .data_in_valid_i(q1_q2_valid),
+      .data_in_ready_o(q1_q2_ready),
 
-      .data_out_o({wr_data_o, word_q2, wr_addr_o}),
-      .data_out_valid_o(valid_o), .data_out_ready_i(ready_i)
+      .data_out_o({wb_data, wb_size, wb_ridx}),
+      .data_out_valid_o(wb_valid_o),
+      .data_out_ready_i(wb_ready_i)
   );
 
-  // Set write size based on word operation
-  always_comb wr_size_o = word_q2 ? 2'b10 : 2'b11;
+  always_comb begin
+    wb_o.data = data_t'(wb_data);
+    wb_o.ridx = wb_ridx;
+    wb_o.size = wb_size;
+    wb_o.sign = 1'b1;  // Sign-extend (MULW result is sign-extended to 64)
+  end
 
 endmodule
