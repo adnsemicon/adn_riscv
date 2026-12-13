@@ -14,7 +14,7 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|EXT_64|bit||adn_riscv_pkg::generic_EXT_64|0: RV32M (XLEN=32), 1: RV64M (XLEN=64, adds MULW)|
+|EXT_64|bit||adn_riscv_pkg::generic_EXT_64||
 |ridx_t|type||adn_riscv_pkg::generic_ridx_t||
 |data_t|type||adn_riscv_pkg::generic_data_t||
 |addr_t|type||adn_riscv_pkg::generic_addr_t||
