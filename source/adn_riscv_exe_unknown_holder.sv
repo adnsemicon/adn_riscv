@@ -20,7 +20,7 @@ See LICENSE file in the project root for full license information
 `include "adn_riscv_pkg.sv"
 
 // @#nemotron, add comments to the parameters, ports
-module adn_riscv_exe_place_holder
+module adn_riscv_exe_unknown_holder
   import adn_riscv_pkg::*;
 #(
     parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
@@ -125,10 +125,10 @@ module adn_riscv_exe_place_holder
     CSRRW, CSRRS, CSRRC, CSRRWI, CSRRSI, CSRRCI,
 
     // RV32M
-    MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU,
+    DIV, DIVU, REM, REMU,
 
     // RV64M
-    MULW, DIVW, DIVUW, REMW, REMUW,
+    DIVW, DIVUW, REMW, REMUW,
 
     // RV32A
     LR_W,

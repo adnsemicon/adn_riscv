@@ -23,7 +23,6 @@ See LICENSE file in the project root for full license information
 module adn_riscv_exe_m64_mult
   import adn_riscv_pkg::*;
 #(
-    // 0: RV32M (XLEN=32), 1: RV64M (XLEN=64, adds MULW)
     parameter bit  EXT_64 = adn_riscv_pkg::generic_EXT_64,
     parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
     parameter type data_t = adn_riscv_pkg::generic_data_t,

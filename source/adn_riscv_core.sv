@@ -87,8 +87,12 @@ module adn_riscv_core #(
   //                                                   //
   ///////////////////////////////////////////////////////
 
+  // TODO PARAMETERIZE
+
   localparam int EXE_UNKNOWN_HANDLER_IDX = 0;
-  localparam int NUM_EXECUTION_UNITS = 1;
+  localparam int EXE_MATH_MULT_IDX       = 1;
+
+  localparam int NUM_EXECUTION_UNITS = 2;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
@@ -252,12 +256,12 @@ module adn_riscv_core #(
       .rd_en_o(rf_rd_we_i)
   );
 
-  adn_riscv_exe_place_holder #(
+  adn_riscv_exe_unknown_holder #(
       .ridx_t(local_ridx_t),
       .data_t(local_data_t),
       .addr_t(local_addr_t),
       .wb_t  (local_wb_t)
-  ) u_exe_0_unknown_handler (
+  ) u_exe_unknown_handler (
       .arst_ni(arst_ni),
       .clk_i  (clk_i),
 
@@ -276,6 +280,31 @@ module adn_riscv_core #(
       .wb_valid_o(eu_wb_req_valid[EXE_UNKNOWN_HANDLER_IDX]),
       .wb_ready_i(eu_wb_req_ready[EXE_UNKNOWN_HANDLER_IDX])
   );
+
+  if (local_EXT_M) begin
+    adn_riscv_exe_m64_mult #(
+        .EXT_64(local_EXT_64),
+        .ridx_t(local_ridx_t),
+        .data_t(local_data_t),
+        .addr_t(local_addr_t),
+        .wb_t  (local_wb_t)
+    ) u_exe_math_mult (
+        .arst_ni(arst_ni),
+        .clk_i  (clk_i),
+
+        .task_valid_i(exe_task_valid),
+
+        .op_i (exe_task.op),
+        .rd_i (exe_task.rd),
+        .rs1_i(exe_task.rs1),
+        .rs2_i(exe_task.rs2),
+
+        .task_ready_o(eu_ready[EXE_MATH_MULT_IDX]),
+        .wb_o(eu_wb_req[EXE_MATH_MULT_IDX]),
+        .wb_valid_o(eu_wb_req_valid[EXE_MATH_MULT_IDX]),
+        .wb_ready_i(eu_wb_req_ready[EXE_MATH_MULT_IDX])
+    );
+  end
 
 endmodule
 
