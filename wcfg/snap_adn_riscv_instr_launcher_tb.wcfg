@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="snap_adn_riscv_instr_launcher_tb.wdb" id="1">
+         <top_modules>
+            <top_module name="adn_riscv_instr_launcher_tb" />
+            <top_module name="adn_riscv_pkg" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="113.666 ns"></ZoomEndTime>
+      <Cursor1Time time="113.665 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="330"></NameColumnWidth>
+      <ValueColumnWidth column_width="140"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="10" />
+   <wvobject type="logic" fp_name="/adn_riscv_instr_launcher_tb/u_dut/arst_ni">
+      <obj_property name="ElementShortName">arst_ni</obj_property>
+      <obj_property name="ObjectShortName">arst_ni</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_instr_launcher_tb/u_dut/clk_i">
+      <obj_property name="ElementShortName">clk_i</obj_property>
+      <obj_property name="ObjectShortName">clk_i</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_instr_launcher_tb/u_dut/clear_i">
+      <obj_property name="ElementShortName">clear_i</obj_property>
+      <obj_property name="ObjectShortName">clear_i</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_instr_launcher_tb/u_dut/decoded_instr_i">
+      <obj_property name="ElementShortName">decoded_instr_i</obj_property>
+      <obj_property name="ObjectShortName">decoded_instr_i</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_instr_launcher_tb/u_dut/decoded_instr_valid_i">
+      <obj_property name="ElementShortName">decoded_instr_valid_i</obj_property>
+      <obj_property name="ObjectShortName">decoded_instr_valid_i</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_instr_launcher_tb/u_dut/decoded_instr_ready_o">
+      <obj_property name="ElementShortName">decoded_instr_ready_o</obj_property>
+      <obj_property name="ObjectShortName">decoded_instr_ready_o</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_instr_launcher_tb/u_dut/locks_i">
+      <obj_property name="ElementShortName">locks_i[31:0]</obj_property>
+      <obj_property name="ObjectShortName">locks_i[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_instr_launcher_tb/u_dut/launch_rsp_o">
+      <obj_property name="ElementShortName">launch_rsp_o</obj_property>
+      <obj_property name="ObjectShortName">launch_rsp_o</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_instr_launcher_tb/u_dut/launch_rsp_valid_o">
+      <obj_property name="ElementShortName">launch_rsp_valid_o</obj_property>
+      <obj_property name="ObjectShortName">launch_rsp_valid_o</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_instr_launcher_tb/u_dut/launch_rsp_ready_i">
+      <obj_property name="ElementShortName">launch_rsp_ready_i</obj_property>
+      <obj_property name="ObjectShortName">launch_rsp_ready_i</obj_property>
+   </wvobject>
+</wave_config>

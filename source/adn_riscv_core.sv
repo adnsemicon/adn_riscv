@@ -193,13 +193,11 @@ module adn_riscv_core #(
   );
 
   adn_riscv_regfile #(
+      .NUM_ZERO  (1),
       .NUM_RD    (local_NUM_RD),
       .NUM_RS    (local_NUM_RS),
       .NUM_REG   (local_NUM_REG),
       .DATA_WIDTH(local_DATA_WIDTH),
-      .NUM_ZERO  (1),
-      .OUTPUT_PL (0),
-      .LOCKS_EN  (1),
       .ridx_t    (local_ridx_t),
       .data_t    (local_data_t),
       .locks_t   (local_locks_t)

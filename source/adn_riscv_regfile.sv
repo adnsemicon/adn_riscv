@@ -32,13 +32,11 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_riscv_regfile #(
+    parameter int  NUM_ZERO   = 1,
     parameter int  NUM_RD     = adn_riscv_pkg::generic_NUM_RD,
     parameter int  NUM_RS     = adn_riscv_pkg::generic_NUM_RS,
     parameter int  NUM_REG    = adn_riscv_pkg::generic_NUM_REG,
     parameter int  DATA_WIDTH = adn_riscv_pkg::generic_DATA_WIDTH,
-    parameter int  NUM_ZERO   = 1,
-    parameter bit  OUTPUT_PL  = 0,
-    parameter bit  LOCKS_EN   = 1,
     parameter type ridx_t     = adn_riscv_pkg::generic_ridx_t,
     parameter type data_t     = adn_riscv_pkg::generic_data_t,
     parameter type locks_t    = adn_riscv_pkg::generic_locks_t
@@ -65,19 +63,14 @@ module adn_riscv_regfile #(
   logic [NUM_REG-1:0][DATA_WIDTH-1:0] regs;  // Register file storage array
   logic [NUM_REG-1:0][DATA_WIDTH-1:0] regs_next;  // Next state for register file
 
-  if (LOCKS_EN) begin : gen_locks
-    logic [NUM_REG-1:0] r;  // Current lock status register
-    logic [NUM_REG-1:0] w;  // Next lock status logic
-  end
+  logic [NUM_REG-1:0] locks;  // Current lock status register
+  logic [NUM_REG-1:0] locks_next;  // Next lock status logic
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  if (OUTPUT_PL)  // Read port logic without forwarding
-    always_comb foreach (rs_data_o[i]) rs_data_o[i] = regs[rs_addr_i[i]];
-  else  // Read port logic with forwarding support
-    always_comb foreach (rs_data_o[i]) rs_data_o[i] = regs_next[rs_addr_i[i]];
+  always_comb foreach (rs_data_o[i]) rs_data_o[i] = regs_next[rs_addr_i[i]];
 
   // Write port logic for register updates
   always_comb begin
@@ -93,30 +86,28 @@ module adn_riscv_regfile #(
   end
 
   // Register locking logic
-  if (LOCKS_EN) begin
-    always_comb begin
+  always_comb begin
 
-      gen_locks.w = gen_locks.r;
+    locks_next = locks;
 
-      // Clear lock on write-back
-      foreach (rd_data_i[i]) begin
-        for (int j = NUM_ZERO; j < NUM_REG; j++) begin
-          if ((j == rd_addr_i[i]) && rd_we_i[i]) begin
-            gen_locks.w[j] = '0;
-          end
+    // Clear lock on write-back
+    foreach (rd_data_i[i]) begin
+      for (int j = NUM_ZERO; j < NUM_REG; j++) begin
+        if ((j == rd_addr_i[i]) && rd_we_i[i]) begin
+          locks_next[j] = '0;
         end
       end
-
-      // Set lock on request
-      foreach (rl_addr_i[i]) begin
-        for (int j = NUM_ZERO; j < NUM_REG; j++) begin
-          if ((j == rl_addr_i[i]) && rl_en_i[i]) begin
-            gen_locks.w[j] = '1;
-          end
-        end
-      end
-
     end
+
+    // Set lock on request
+    foreach (rl_addr_i[i]) begin
+      for (int j = NUM_ZERO; j < NUM_REG; j++) begin
+        if ((j == rl_addr_i[i]) && rl_en_i[i]) begin
+          locks_next[j] = '1;
+        end
+      end
+    end
+
   end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -129,22 +120,14 @@ module adn_riscv_regfile #(
     else regs <= regs_next;
   end
 
-  // Lock status state update: Synchronizes the pending lock vector (w) to the 
-  // architectural lock register (r) on the rising clock edge, or resets to 
-  // zero on asynchronous reset. Provides either registered or combinatorial 
-  // output based on the OUTPUT_PL configuration.
-  if (LOCKS_EN) begin
-    // Update the architectural lock register on clock edge or reset
-    always_ff @(posedge clk_i or negedge arst_ni) begin
-      if (~arst_ni) gen_locks.r <= '0;
-      else gen_locks.r <= gen_locks.w;
-    end
-    // Select between registered (pipelined) or combinatorial (forwarded) lock status
-    if (OUTPUT_PL) always_comb locks_o = gen_locks.r;
-    else always_comb locks_o = gen_locks.w;
-  end else begin
-    // If locking is disabled, drive lock output to zero
-    always_comb locks_o = '0;
+  // Update the architectural lock register on clock edge or reset
+  always_ff @(posedge clk_i or negedge arst_ni) begin
+    if (~arst_ni) locks <= '0;
+    else locks <= locks_next;
   end
+
+  // Select between registered (pipelined) or combinatorial (forwarded) lock status
+  always_comb locks_o = locks; // TODO FIX, this is lagging behind
+  // always_comb locks_o = locks_next;
 
 endmodule

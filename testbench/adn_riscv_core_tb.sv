@@ -107,16 +107,15 @@ module adn_riscv_core_tb;
 
     clk_i <= '0;
     arst_ni <= '0;
-    
 
     // TODO SATARMATA REMOVE
 
-    u_dut.bootaddr = 'h40000000;
-    
-    u_dut.exe_curr_addr = '0;
-    u_dut.exe_next_addr = '0;
-    u_dut.exe_direct_load_next = '0;
-    u_dut.exe_is_jump = '0;
+    u_dut.bootaddr <= 'h40000000;
+
+    u_dut.exe_curr_addr <= '0;
+    u_dut.exe_next_addr <= '0;
+    u_dut.exe_direct_load_next <= '0;
+    u_dut.exe_is_jump <= '0;
 
     u_dut.exe_task_valid <= '0;
     u_dut.exe_task_ready <= '0;
@@ -129,7 +128,7 @@ module adn_riscv_core_tb;
     arst_ni <= '1;
 
     #100ns;
-    
+
     fork
       forever begin
         clk_i <= '1;
@@ -138,8 +137,8 @@ module adn_riscv_core_tb;
         #5ns;
       end
     join_none
-    
-    #100ns @ (posedge clk_i);
+
+    #100ns @(posedge clk_i);
     u_dut.exe_task_ready <= '1;  // TODO REMOVE
 
     // note_case(1);  // This is a PASS

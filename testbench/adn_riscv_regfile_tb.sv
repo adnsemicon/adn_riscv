@@ -95,13 +95,11 @@ module adn_riscv_regfile_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_regfile #(
+      .NUM_ZERO  (NUM_ZERO),
       .NUM_RD    (NUM_RD),
       .NUM_RS    (NUM_RS),
       .NUM_REG   (NUM_REG),
       .DATA_WIDTH(DATA_WIDTH),
-      .NUM_ZERO  (NUM_ZERO),
-      .OUTPUT_PL (OUTPUT_PL),
-      .LOCKS_EN  (LOCKS_EN),
       .ridx_t    (logic [$clog2(NUM_REG)-1:0]),
       .data_t    (logic [DATA_WIDTH-1:0]),
       .locks_t   (logic [NUM_REG-1:0])

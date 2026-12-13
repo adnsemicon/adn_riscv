@@ -60,7 +60,7 @@ module adn_riscv_instr_launcher_tb;
   localparam int NR = 32;  // number of tracked registers (kept small & directed-test friendly)
   localparam int CLOG2_NR = $clog2(NR);  // $clog2(NR): rd/rs index width. 2**CLOG2_NR must equal NR
   localparam int XLEN = 32;  // register / pc width
-  localparam int NOS = 8;  // number of pipeline stages -> NOS+1 = 4 total buffer slots
+  localparam int NOS = 3;  // number of pipeline stages -> NOS+1 = 4 total buffer slots
   localparam int CLK_PERIOD = 10;  // ns
 
   localparam int N_RAND = 40;  // number of transactions driven in the randomized regression (TC_010)
