@@ -12,30 +12,30 @@
 
 ## Parameters
 
-_None_
+|Name|Type|Dimension|Default|Description|
+|-|-|-|-|-|
+|EXT_64|bit||adn_riscv_pkg::generic_EXT_64|0: RV32M (XLEN=32), 1: RV64M (XLEN=64, adds MULW)|
+|ridx_t|type||adn_riscv_pkg::generic_ridx_t||
+|data_t|type||adn_riscv_pkg::generic_data_t||
+|addr_t|type||adn_riscv_pkg::generic_addr_t||
+|wb_t|type||adn_riscv_pkg::generic_wb_t||
 
 
 ## Ports
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
-|clk_i|input|logic||Clock input|
 |arst_ni|input|logic||Asynchronous reset, active low|
-|MUL_i|input|logic||Multiply operation signal|
-|MULH_i|input|logic||Multiply high operation signal|
-|MULHSU_i|input|logic||Multiply high signed-unsigned operation signal|
-|MULHU_i|input|logic||Multiply high unsigned operation signal|
-|MULW_i|input|logic||Multiply word operation signal|
-|rs1_i|input|logic [63:0]||Source register 1 input|
-|rs2_i|input|logic [63:0]||Source register 2 input|
-|rd_i|input|logic [5:0]||Destination register input|
-|valid_i|input|logic||Valid input signal|
-|ready_o|output|logic||Ready output signal|
-|wr_data_o|output|logic [63:0]||Write data output|
-|wr_size_o|output|logic [ 1:0]||Write size output|
-|wr_addr_o|output|logic [ 5:0]||Write address output|
-|valid_o|output|logic||Valid output signal|
-|ready_i|input|logic||Ready input signal|
+|clk_i|input|logic||Clock input|
+|op_i|input|rv_op_t||Decoded operation|
+|rd_i|input|ridx_t||Destination register index|
+|rs1_i|input|data_t||Source operand 1 (multiplicand)|
+|rs2_i|input|data_t||Source operand 2 (multiplier)|
+|task_valid_i|input|logic||Task valid|
+|task_ready_o|output|logic||Task accepted (only for ops owned by this module)|
+|wb_o|output|wb_t||Writeback (data/ridx/size/sign)|
+|wb_valid_o|output|logic||Writeback valid|
+|wb_ready_i|input|logic||Writeback ready|
 
 
 ## Description
@@ -50,5 +50,6 @@ This module is designed to be integrated into the execution stage of a 64-bit RI
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-09-01 | Foez Ahmed      | Initial version                                        |
 | 1.0      | 2026-09-01 | Foez Ahmed      | Stable release                                         |
+| 2.0      | 2026-09-01 | Foez Ahmed      | Familiar structure                                     |
 
 Author : Foez Ahmed (foez.official@gmail.com)
