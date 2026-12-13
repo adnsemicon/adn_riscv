@@ -12,11 +12,13 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|NUM_ZERO|int||1||
 |NUM_RD|int||adn_riscv_pkg::generic_NUM_RD||
 |NUM_RS|int||adn_riscv_pkg::generic_NUM_RS||
 |NUM_REG|int||adn_riscv_pkg::generic_NUM_REG||
 |DATA_WIDTH|int||adn_riscv_pkg::generic_DATA_WIDTH||
+|NUM_ZERO|int||1||
+|OUTPUT_PL|bit||0||
+|LOCKS_EN|bit||1||
 |ridx_t|type||adn_riscv_pkg::generic_ridx_t||
 |data_t|type||adn_riscv_pkg::generic_data_t||
 |locks_t|type||adn_riscv_pkg::generic_locks_t||
