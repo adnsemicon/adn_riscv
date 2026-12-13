@@ -231,9 +231,10 @@ module adn_riscv_exe_place_holder
   // SUBMODULES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  adn_common_pipeline #(
-      .DATA_WIDTH($bits(wb_o.ridx))
-  ) u_pipeline_final (
+  adn_common_pipeline_multi_stage #(
+      .DATA_WIDTH($bits(wb_o.ridx)),
+      .STAGES(4)
+  ) u_pipeline (
       .arst_ni         (arst_ni),
       .clk_i           (clk_i),
       .clear_i         ('0),
