@@ -439,6 +439,10 @@ module adn_riscv_instr_decoder
 
     end
 
+    for (int i = 32; i < $bits(decoded_instr_o.imm); i++) begin
+      decoded_instr_o.imm[i] = decoded_instr_o.imm[31];
+    end
+
   end
 
   `undef INSTR_USAGE

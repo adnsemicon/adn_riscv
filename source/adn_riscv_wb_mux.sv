@@ -1,7 +1,7 @@
 /*
 
 ### Purpose
-This module functions as a Write-Back (WB) multiplexer for the ADN-RISC-V core. It aggregates multiple write-back requests from various pipeline stages or functional units, arbitrates between them based on a fixed priority scheme, and routes the selected data and address to the register file write port, including necessary sign-extension logic.
+This module functions as a Write-Back (WB) multiplexer for the ADN-RISC-V core. It aggregates multiple write-back requests from various pipeline stages or functional units, arbitrates between them based on a fixed priority scheme, and routes the selected data and index to the register file write port, including necessary sign-extension logic.
 
 ### Use Case
 The `adn_riscv_wb_mux` is utilized at the final stage of the pipeline where multiple execution units (e.g., ALU, Load-Store Unit, Multiplier) attempt to write results back to the register file simultaneously. It ensures that only one valid result is committed per cycle based on the configured priority, preventing structural hazards and ensuring data integrity during the write-back phase.
@@ -19,26 +19,20 @@ See LICENSE file in the project root for full license information
 
 */
 
-//  typedef struct packed {
-//    logic [ 5:0] addr;
-//    logic [63:0] data;
-//    logic [ 1:0] size;
-//    logic        sign;
-//  } wb_t;
-
-
 module adn_riscv_wb_mux #(
-    parameter type wb_t                = logic,  // Data structure for WB request
-    parameter int  NUM_REQ             = 4,      // Number of input request ports
-    parameter bit  HIGH_INDEX_PRIORITY = 0       // Priority scheme: 0=Low index, 1=High index
+    parameter int NUM_REQ = 4,
+    parameter bit HIGH_INDEX_PRIORITY = 0,
+    parameter type wb_t = adn_riscv_pkg::generic_wb_t,
+    parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
+    parameter type data_t = adn_riscv_pkg::generic_data_t
 ) (
     input  wb_t  [NUM_REQ-1:0] wb_i,   // Array of WB data inputs
     input  logic [NUM_REQ-1:0] req_i,  // Request signals for each port
     output logic [NUM_REQ-1:0] gnt_o,  // Grant signals for each port
 
-    output logic [ 5:0] rd_addr_o,  // Selected register write address
-    output logic [63:0] rd_data_o,  // Selected sign-extended write data
-    output logic        rd_en_o     // Write enable signal
+    output ridx_t rd_ridx_o,  // Selected register write index
+    output data_t rd_data_o,  // Selected sign-extended write data
+    output logic  rd_en_o     // Write enable signal
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -52,12 +46,12 @@ module adn_riscv_wb_mux #(
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Route the address from the selected port to the output
-  always_comb rd_addr_o = wb_i[port_idx].addr;
+  // Route the index from the selected port to the output
+  always_comb rd_ridx_o = wb_i[port_idx].ridx;
 
   // Functional block: Sign-extension logic based on data size and sign bit
   always_comb begin
-    logic [63:0] data;
+    data_t data;
     data = wb_i[port_idx].data;
     case ({
       wb_i[port_idx].size, wb_i[port_idx].sign

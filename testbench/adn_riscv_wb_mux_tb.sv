@@ -35,9 +35,9 @@ module adn_riscv_wb_mux_tb;
   localparam int NUM_REQ = 4;
   localparam bit HIGH_INDEX_PRIORITY = 1'b0;
 
-  // Packed structure matching DUT's internal member accesses: .addr, .data, .size, .sign
+  // Packed structure matching DUT's internal member accesses: .ridx, .data, .size, .sign
   typedef struct packed {
-    logic [5:0]  addr;
+    logic [5:0]  ridx;
     logic [63:0] data;
     logic [1:0]  size;
     logic        sign;
@@ -52,7 +52,7 @@ module adn_riscv_wb_mux_tb;
   wb_t  [NUM_REQ-1:0] wb_i;
   logic [NUM_REQ-1:0] req_i;
   logic [NUM_REQ-1:0] gnt_o;
-  logic [        5:0] rd_addr_o;
+  logic [        5:0] rd_ridx_o;
   logic [       63:0] rd_data_o;
   logic               rd_en_o;
 
@@ -63,7 +63,7 @@ module adn_riscv_wb_mux_tb;
 
   typedef struct {
     logic [NUM_REQ-1:0] exp_gnt;
-    logic [5:0]         exp_rd_addr;
+    logic [5:0]         exp_rd_ridx;
     logic [63:0]        exp_rd_data;
     logic               exp_rd_en;
   } exp_wb_t;
@@ -73,15 +73,18 @@ module adn_riscv_wb_mux_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // RTLS
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
   adn_riscv_wb_mux #(
-      .wb_t               (wb_t),
       .NUM_REQ            (NUM_REQ),
-      .HIGH_INDEX_PRIORITY(HIGH_INDEX_PRIORITY)
+      .HIGH_INDEX_PRIORITY(HIGH_INDEX_PRIORITY),
+      .wb_t               (wb_t),
+      .ridx_t             (logic [5:0]),
+      .data_t             (logic [63:0])
   ) u_dut (
       .wb_i     (wb_i),
       .req_i    (req_i),
       .gnt_o    (gnt_o),
-      .rd_addr_o(rd_addr_o),
+      .rd_ridx_o(rd_ridx_o),
       .rd_data_o(rd_data_o),
       .rd_en_o  (rd_en_o)
   );
@@ -144,11 +147,11 @@ module adn_riscv_wb_mux_tb;
     end
 
     if (found) begin
-      exp.exp_rd_addr = wbs[winner].addr;
+      exp.exp_rd_ridx = wbs[winner].ridx;
       exp.exp_rd_en   = 1'b1;
       exp.exp_rd_data = sign_extend_model(wbs[winner].data, wbs[winner].size, wbs[winner].sign);
     end else begin
-      exp.exp_rd_addr = '0;
+      exp.exp_rd_ridx = '0;
       exp.exp_rd_en   = 1'b0;
       exp.exp_rd_data = '0;
     end
@@ -210,21 +213,21 @@ module adn_riscv_wb_mux_tb;
                      rd_en_o, exp.exp_rd_en, $realtime);
           end
 
-          // Address and Data verification when transaction is active
+          // index and Data verification when transaction is active
           if (exp.exp_rd_en) begin
-            if (rd_addr_o === exp.exp_rd_addr) begin
+            if (rd_ridx_o === exp.exp_rd_ridx) begin
               note_case(1);
             end else begin
               note_case(0);
-              $display("[%s] [FAIL] Selected address mismatch! Got: 0x%02x, Exp: 0x%02x [%0t]",
-                       test_name, rd_addr_o, exp.exp_rd_addr, $realtime);
+              $display("[%s] [FAIL] Selected ridxess mismatch! Got: 0x%02x, Exp: 0x%02x [%0t]",
+                       test_name, rd_ridx_o, exp.exp_rd_ridx, $realtime);
             end
 
             if (rd_data_o === exp.exp_rd_data) begin
               note_case(1);
               if (debug) begin
-                $display("[%s] [PASS] Mux output match! Addr: 0x%02x, Data: 0x%016x [%0t]",
-                         test_name, rd_addr_o, rd_data_o, $realtime);
+                $display("[%s] [PASS] Mux output match! ridx: 0x%02x, Data: 0x%016x [%0t]",
+                         test_name, rd_ridx_o, rd_data_o, $realtime);
               end
             end else begin
               note_case(0);
@@ -263,7 +266,7 @@ module adn_riscv_wb_mux_tb;
       test_wbs         = '0;
       test_reqs        = '0;
 
-      test_wbs[i].addr = 6'(i + 1);
+      test_wbs[i].ridx = 6'(i + 1);
       test_wbs[i].data = 64'h1000_2000_3000_4000 | (64'(i) << 32);
       test_wbs[i].size = 2'b11;  // 64-bit doubleword
       test_wbs[i].sign = 1'b0;
@@ -283,7 +286,7 @@ module adn_riscv_wb_mux_tb;
     apply_reset();
 
     for (int i = 0; i < NUM_REQ; i++) begin
-      test_wbs[i].addr = 6'(i + 10);
+      test_wbs[i].ridx = 6'(i + 10);
       test_wbs[i].data = 64'hAAAA_BBBB_CCCC_DDD0 | 64'(i);
       test_wbs[i].size = 2'b11;
       test_wbs[i].sign = 1'b0;
@@ -318,7 +321,7 @@ module adn_riscv_wb_mux_tb;
     test_wbs         = '0;
     test_reqs        = '0;
     test_reqs[0]     = 1'b1;
-    test_wbs[0].addr = 6'd22;
+    test_wbs[0].ridx = 6'd22;
 
     // 8-bit negative sign extension: 0x9F -> 0xFFFF_FFFF_FFFF_FF9F
     test_wbs[0].data = 64'h0000_0000_0000_009F;
@@ -365,7 +368,7 @@ module adn_riscv_wb_mux_tb;
       test_reqs = '0;
 
       for (int i = 0; i < NUM_REQ; i++) begin
-        test_wbs[i].addr = 6'(cycle * 4 + i);
+        test_wbs[i].ridx = 6'(cycle * 4 + i);
         test_wbs[i].data = 64'h4444_0000_0000_0000 | (64'(cycle) << 16) | 64'(i);
         test_wbs[i].size = 2'b11;
         test_wbs[i].sign = 1'b0;

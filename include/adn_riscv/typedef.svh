@@ -119,7 +119,7 @@ See LICENSE file in the project root for full license information
     } ``__NM__``_exe_task_t;                                                                                                                                                \
                                                                                                                                                                             \
     typedef struct packed {                                                                                                                                                 \
-      ``__NM__``_ridx_t addr;  /* Destination register index */                                                                                                             \
+      ``__NM__``_ridx_t ridx;  /* Destination register index */                                                                                                             \
       ``__NM__``_data_t data;  /* Destination register data */                                                                                                              \
       logic       [1:0] size;  /* Destination register size */                                                                                                              \
       logic             sign;  /* Destination register signedness */                                                                                                        \
