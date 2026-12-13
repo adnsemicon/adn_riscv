@@ -19,7 +19,7 @@
 |NUM_ZERO|int||1||
 |OUTPUT_PL|bit||0||
 |LOCKS_EN|bit||1||
-|addr_t|type||adn_riscv_pkg::generic_addr_t||
+|ridx_t|type||adn_riscv_pkg::generic_ridx_t||
 |data_t|type||adn_riscv_pkg::generic_data_t||
 |locks_t|type||adn_riscv_pkg::generic_locks_t||
 
@@ -30,13 +30,13 @@
 |-|-|-|-|-|
 |arst_ni|input|logic||Asynchronous reset, active low|
 |clk_i|input|logic||System clock|
-|rs_addr_i|input|addr_t|[NUM_RS]|Read source addresses|
-|rs_data_o|output|data_t|[NUM_RS]|Read source data outputs|
-|rd_addr_i|input|addr_t|[NUM_RD]|Write destination addresses|
-|rd_data_i|input|data_t|[NUM_RD]|Write destination data inputs|
-|rd_we_i|input|logic|[NUM_RD]|Write enable signals|
-|rl_addr_i|input|addr_t|[NUM_RD]|Register lock addresses|
-|rl_en_i|input|logic|[NUM_RD]|Register lock enable signals|
+|rs_addr_i|input|ridx_t [NUM_RS-1:0]||Read source addresses|
+|rs_data_o|output|data_t [NUM_RS-1:0]||Read source data outputs|
+|rd_addr_i|input|ridx_t [NUM_RD-1:0]||Write destination addresses|
+|rd_data_i|input|data_t [NUM_RD-1:0]||Write destination data inputs|
+|rd_we_i|input|logic [NUM_RD-1:0]||Write enable signals|
+|rl_addr_i|input|ridx_t [NUM_RD-1:0]||Register lock addresses|
+|rl_en_i|input|logic [NUM_RD-1:0]||Register lock enable signals|
 |locks_o|output|locks_t||Current lock status vector|
 
 
