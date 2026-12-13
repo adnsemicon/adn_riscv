@@ -32,27 +32,30 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_riscv_regfile #(
-    parameter int NUM_RD     = 1,   // Number of write ports
-    parameter int NUM_RS     = 2,   // Number of read ports
-    parameter int NUM_REG    = 32,  // Number of registers in the file
-    parameter int DATA_WIDTH = 64,  // Width of each register in bits
-    parameter int NUM_ZERO   = 1,   // Number of hardwired zero registers
-    parameter bit OUTPUT_PL  = 0,   // Enable output pipelining
-    parameter bit LOCKS_EN   = 1    // Enable register locking mechanism
+    parameter int  NUM_RD     = adn_riscv_pkg::generic_NUM_RD,
+    parameter int  NUM_RS     = adn_riscv_pkg::generic_NUM_RS,
+    parameter int  NUM_REG    = adn_riscv_pkg::generic_NUM_REG,
+    parameter int  DATA_WIDTH = adn_riscv_pkg::generic_DATA_WIDTH,
+    parameter int  NUM_ZERO   = 1,
+    parameter bit  OUTPUT_PL  = 0,
+    parameter bit  LOCKS_EN   = 1,
+    parameter type addr_t     = adn_riscv_pkg::generic_addr_t,
+    parameter type data_t     = adn_riscv_pkg::generic_data_t,
+    parameter type locks_t    = adn_riscv_pkg::generic_locks_t
 ) (
     input logic arst_ni,  // Asynchronous reset, active low
     input logic clk_i,    // System clock
 
-    input  logic [$clog2(NUM_REG)-1:0] rs_addr_i[NUM_RS],  // Read source addresses
-    output logic [     DATA_WIDTH-1:0] rs_data_o[NUM_RS],  // Read source data outputs
+    input  addr_t rs_addr_i[NUM_RS],  // Read source addresses
+    output data_t rs_data_o[NUM_RS],  // Read source data outputs
 
-    input logic [$clog2(NUM_REG)-1:0] rd_addr_i[NUM_RD],  // Write destination addresses
-    input logic [     DATA_WIDTH-1:0] rd_data_i[NUM_RD],  // Write destination data inputs
-    input logic                       rd_we_i  [NUM_RD],  // Write enable signals
+    input addr_t rd_addr_i[NUM_RD],  // Write destination addresses
+    input data_t rd_data_i[NUM_RD],  // Write destination data inputs
+    input logic  rd_we_i  [NUM_RD],  // Write enable signals
 
-    input  logic [$clog2(NUM_REG)-1:0] rl_addr_i[NUM_RD],  // Register lock addresses
-    input  logic                       rl_en_i  [NUM_RD],  // Register lock enable signals
-    output logic [        NUM_REG-1:0] locks_o             // Current lock status vector
+    input  addr_t  rl_addr_i[NUM_RD],  // Register lock addresses
+    input  logic   rl_en_i  [NUM_RD],  // Register lock enable signals
+    output locks_t locks_o             // Current lock status vector
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

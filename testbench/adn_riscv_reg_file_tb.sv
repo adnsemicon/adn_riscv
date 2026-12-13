@@ -50,30 +50,30 @@ module adn_riscv_reg_file_tb;
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  localparam int  NUM_RD     = 2;
-  localparam int  NUM_RS     = 2;
-  localparam int  NUM_REG    = 32;
-  localparam int  DATA_WIDTH = 64;
-  localparam int  NUM_ZERO   = 1;
-  localparam bit  OUTPUT_PL  = 0;
-  localparam bit  LOCKS_EN   = 1;
-  localparam int  AW         = (NUM_REG > 1) ? $clog2(NUM_REG) : 1;
-  localparam time CLKPeriod  = 10ns;
+  localparam int NUM_RD = 2;
+  localparam int NUM_RS = 2;
+  localparam int NUM_REG = 32;
+  localparam int DATA_WIDTH = 64;
+  localparam int NUM_ZERO = 1;
+  localparam bit OUTPUT_PL = 0;
+  localparam bit LOCKS_EN = 1;
+  localparam int AW = (NUM_REG > 1) ? $clog2(NUM_REG) : 1;
+  localparam time CLKPeriod = 10ns;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  logic                  clk;
-  logic                  arst_n;
-  logic [AW-1:0]         rs_addr_i [NUM_RS];
-  logic [DATA_WIDTH-1:0] rs_data_o [NUM_RS];
-  logic [AW-1:0]         rd_addr_i [NUM_RD];
-  logic [DATA_WIDTH-1:0] rd_data_i [NUM_RD];
-  logic                  rd_we_i   [NUM_RD];
-  logic [AW-1:0]         rl_addr_i [NUM_RD];
-  logic                  rl_en_i   [NUM_RD];
-  logic [NUM_REG-1:0]    locks_o;
+  logic clk;
+  logic arst_n;
+  logic [AW-1:0] rs_addr_i[NUM_RS];
+  logic [DATA_WIDTH-1:0] rs_data_o[NUM_RS];
+  logic [AW-1:0] rd_addr_i[NUM_RD];
+  logic [DATA_WIDTH-1:0] rd_data_i[NUM_RD];
+  logic rd_we_i[NUM_RD];
+  logic [AW-1:0] rl_addr_i[NUM_RD];
+  logic rl_en_i[NUM_RD];
+  logic [NUM_REG-1:0] locks_o;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
@@ -84,32 +84,35 @@ module adn_riscv_reg_file_tb;
   // Reference / shadow model: mirrors the DUT's committed architectural state.
   // The continuous checker (see METHODS) folds in any writes/locks currently
   // asserted on top of this to reproduce the DUT's combinational forwarding.
-  logic [DATA_WIDTH-1:0] shadow_regs  [NUM_REG];
-  logic [NUM_REG-1:0]    shadow_locks;
+  logic [DATA_WIDTH-1:0] shadow_regs[NUM_REG];
+  logic [NUM_REG-1:0] shadow_locks;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // RTLS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_regfile #(
-    .NUM_RD     (NUM_RD),
-    .NUM_RS     (NUM_RS),
-    .NUM_REG    (NUM_REG),
-    .DATA_WIDTH (DATA_WIDTH),
-    .NUM_ZERO   (NUM_ZERO),
-    .OUTPUT_PL  (OUTPUT_PL),
-    .LOCKS_EN   (LOCKS_EN)
+      .NUM_RD    (NUM_RD),
+      .NUM_RS    (NUM_RS),
+      .NUM_REG   (NUM_REG),
+      .DATA_WIDTH(DATA_WIDTH),
+      .NUM_ZERO  (NUM_ZERO),
+      .OUTPUT_PL (OUTPUT_PL),
+      .LOCKS_EN  (LOCKS_EN),
+      .addr_t    (logic [$clog2(NUM_REG)-1:0]),
+      .data_t    (logic [DATA_WIDTH-1:0]),
+      .locks_t   (logic [NUM_REG-1:0])
   ) dut (
-    .arst_ni   (arst_n),
-    .clk_i     (clk),
-    .rs_addr_i (rs_addr_i),
-    .rs_data_o (rs_data_o),
-    .rd_addr_i (rd_addr_i),
-    .rd_data_i (rd_data_i),
-    .rd_we_i   (rd_we_i),
-    .rl_addr_i (rl_addr_i),
-    .rl_en_i   (rl_en_i),
-    .locks_o   (locks_o)
+      .arst_ni  (arst_n),
+      .clk_i    (clk),
+      .rs_addr_i(rs_addr_i),
+      .rs_data_o(rs_data_o),
+      .rd_addr_i(rd_addr_i),
+      .rd_data_i(rd_data_i),
+      .rd_we_i  (rd_we_i),
+      .rl_addr_i(rl_addr_i),
+      .rl_en_i  (rl_en_i),
+      .locks_o  (locks_o)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -168,7 +171,8 @@ module adn_riscv_reg_file_tb;
 
   // Set one write port's inputs without advancing the clock (for same-cycle
   // multi-port scenarios); pair with advance_clk() once all ports are set
-  task automatic set_write(input int idx, input int addr, input logic [DATA_WIDTH-1:0] data, input bit en);
+  task automatic set_write(input int idx, input int addr, input logic [DATA_WIDTH-1:0] data,
+                           input bit en);
     wait_drive_window();
     rd_addr_i[idx] <= addr[AW-1:0];
     rd_data_i[idx] <= data;
@@ -190,7 +194,8 @@ module adn_riscv_reg_file_tb;
   endtask
 
   // Convenience wrappers: drive a single port and advance one cycle
-  task automatic drive_write(input int idx, input int addr, input logic [DATA_WIDTH-1:0] data, input bit en);
+  task automatic drive_write(input int idx, input int addr, input logic [DATA_WIDTH-1:0] data,
+                             input bit en);
     set_write(idx, addr, data, en);
     advance_clk();
   endtask
@@ -216,8 +221,7 @@ module adn_riscv_reg_file_tb;
     logic [DATA_WIDTH-1:0] val;
     val = (addr < NUM_ZERO) ? '0 : shadow_regs[addr];
     if (addr >= NUM_ZERO) begin
-      for (int i = 0; i < NUM_RD; i++)
-        if (rd_we_i[i] && (rd_addr_i[i] == addr)) val = rd_data_i[i];
+      for (int i = 0; i < NUM_RD; i++) if (rd_we_i[i] && (rd_addr_i[i] == addr)) val = rd_data_i[i];
     end
     return val;
   endfunction
@@ -229,10 +233,8 @@ module adn_riscv_reg_file_tb;
     logic val;
     val = shadow_locks[addr];
     if (addr >= NUM_ZERO) begin
-      for (int i = 0; i < NUM_RD; i++)
-        if (rd_we_i[i] && (rd_addr_i[i] == addr)) val = 1'b0;
-      for (int i = 0; i < NUM_RD; i++)
-        if (rl_en_i[i] && (rl_addr_i[i] == addr)) val = 1'b1;
+      for (int i = 0; i < NUM_RD; i++) if (rd_we_i[i] && (rd_addr_i[i] == addr)) val = 1'b0;
+      for (int i = 0; i < NUM_RD; i++) if (rl_en_i[i] && (rl_addr_i[i] == addr)) val = 1'b1;
     end
     return val;
   endfunction
@@ -286,22 +288,24 @@ module adn_riscv_reg_file_tb;
   // Individual TC tasks only need to drive stimulus - no manual checks.
   task automatic start_checking();
     fork
-      forever @(posedge clk or negedge arst_n) begin
+      forever
+      @(posedge clk or negedge arst_n) begin
         if (~arst_n) begin
           foreach (shadow_regs[i]) shadow_regs[i] <= '0;
           shadow_locks <= '0;
         end else begin
           for (int i = 0; i < NUM_RD; i++)
-            if (rd_we_i[i] && (rd_addr_i[i] >= NUM_ZERO)) shadow_regs[rd_addr_i[i]] <= rd_data_i[i];
+          if (rd_we_i[i] && (rd_addr_i[i] >= NUM_ZERO)) shadow_regs[rd_addr_i[i]] <= rd_data_i[i];
 
           for (int i = 0; i < NUM_RD; i++)
-            if (rd_we_i[i] && (rd_addr_i[i] >= NUM_ZERO)) shadow_locks[rd_addr_i[i]] <= 1'b0;
+          if (rd_we_i[i] && (rd_addr_i[i] >= NUM_ZERO)) shadow_locks[rd_addr_i[i]] <= 1'b0;
           for (int i = 0; i < NUM_RD; i++)
-            if (rl_en_i[i] && (rl_addr_i[i] >= NUM_ZERO)) shadow_locks[rl_addr_i[i]] <= 1'b1;
+          if (rl_en_i[i] && (rl_addr_i[i] >= NUM_ZERO)) shadow_locks[rl_addr_i[i]] <= 1'b1;
         end
       end
 
-      forever @(rs_addr_i[0], rs_addr_i[1],
+      forever
+      @(rs_addr_i[0], rs_addr_i[1],
                 rd_addr_i[0], rd_addr_i[1], rd_data_i[0], rd_data_i[1], rd_we_i[0], rd_we_i[1],
                 rl_addr_i[0], rl_addr_i[1], rl_en_i[0], rl_en_i[1]) begin
         if (arst_n) begin
@@ -519,24 +523,24 @@ module adn_riscv_reg_file_tb;
     start_checking();
 
     case (test_name)
-      "TC_RST_01"   :  run_tc_rst_01();
-      "TC_RST_02"   :  run_tc_rst_02();
-      "TC_RST_03"   :  run_tc_rst_03();
-      "TC_BASIC_01" :  run_tc_basic_01();
-      "TC_BASIC_02" :  run_tc_basic_02();
-      "TC_ZERO_01"  :  run_tc_zero_01();
-      "TC_LOCK_01"  :  run_tc_lock_01();
-      "TC_LOCK_02"  :  run_tc_lock_02();
-      "TC_LOCK_03"  :  run_tc_lock_03();
-      "TC_LOCK_04"  :  run_tc_lock_04();
-      "TC_COL_01"   :  run_tc_col_01();
-      "TC_GATE_01"  :  run_tc_gate_01();
-      "TC_BOUND_01" :  run_tc_bound_01();
-      "TC_STR_01"   :  run_tc_str_01();
-      "TC_STR_02"   :  run_tc_str_02();
-      "TC_ROB_01"   :  run_tc_rob_01();
-      "TC_RAND_01"  :  run_tc_rand_01();
-      "TC_ALL"      :  run_tc_all();
+      "TC_RST_01":   run_tc_rst_01();
+      "TC_RST_02":   run_tc_rst_02();
+      "TC_RST_03":   run_tc_rst_03();
+      "TC_BASIC_01": run_tc_basic_01();
+      "TC_BASIC_02": run_tc_basic_02();
+      "TC_ZERO_01":  run_tc_zero_01();
+      "TC_LOCK_01":  run_tc_lock_01();
+      "TC_LOCK_02":  run_tc_lock_02();
+      "TC_LOCK_03":  run_tc_lock_03();
+      "TC_LOCK_04":  run_tc_lock_04();
+      "TC_COL_01":   run_tc_col_01();
+      "TC_GATE_01":  run_tc_gate_01();
+      "TC_BOUND_01": run_tc_bound_01();
+      "TC_STR_01":   run_tc_str_01();
+      "TC_STR_02":   run_tc_str_02();
+      "TC_ROB_01":   run_tc_rob_01();
+      "TC_RAND_01":  run_tc_rand_01();
+      "TC_ALL":      run_tc_all();
 
       default: run_tc_all();
     endcase
