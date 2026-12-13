@@ -81,14 +81,33 @@ module adn_riscv_core #(
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  addr_t                bootaddr;
+
+  addr_t                exe_curr_addr;
+  addr_t                exe_next_addr;
+  addr_t                exe_direct_load_next;
+  logic                 exe_is_jump;
+
   local_addr_t          pipeline_pc;
   local_encoded_instr_t pipeline_code;
+
+  logic                 pipeline_valid;
+  logic                 pipeline_ready;
+  logic                 pipeline_clear;
+
   local_decoded_instr_t decoded_instr;
   logic                 decode_valid;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  assign bootaddr = 'h40000000;  // TODO FIXME
+
+  assign exe_curr_addr = '0;  // TODO FIXME
+  assign exe_next_addr = '0;  // TODO FIXME
+  assign exe_direct_load_next = '0;  // TODO FIXME
+  assign exe_is_jump = '0;  // TODO FIXME
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
@@ -101,20 +120,20 @@ module adn_riscv_core #(
   ) u_instruction_fetch (
       .clk_i                 (clk_i),
       .arst_ni               (arst_ni),
-      .bootaddr_i            ('h40000000),     // TODO FIXME
+      .bootaddr_i            (bootaddr),
       .icache_addr_o         (icache_addr_o),
       .icache_req_o          (icache_req_o),
       .icache_data_i         (icache_data_i),
       .icache_gnt_i          (icache_gnt_i),
-      .exe_curr_addr_i       ('0),             // TODO FIXME
-      .exe_next_addr_i       ('0),             // TODO FIXME
-      .exe_direct_load_next_i('0),             // TODO FIXME
-      .exe_is_jump_i         ('0),             // TODO FIXME
+      .exe_curr_addr_i       (exe_curr_addr),
+      .exe_next_addr_i       (exe_next_addr),
+      .exe_direct_load_next_i(exe_direct_load_next),
+      .exe_is_jump_i         (exe_is_jump),
       .pipeline_pc_o         (pipeline_pc),
       .pipeline_code_o       (pipeline_code),
-      .pipeline_valid_o      (),               // TODO FIXME
-      .pipeline_ready_i      ('1),             // TODO FIXME
-      .pipeline_clear_o      ()                // TODO FIXME
+      .pipeline_valid_o      (pipeline_valid),
+      .pipeline_ready_i      (pipeline_ready),
+      .pipeline_clear_o      (pipeline_clear)
   );
 
   adn_riscv_instr_decoder #(
@@ -133,6 +152,29 @@ module adn_riscv_core #(
       .encoded_instr_i(pipeline_code),
       .decoded_instr_o(decoded_instr),
       .found_o        (decode_valid)
+  );
+
+  adn_riscv_instr_launcher#(
+      .NUM_REG        (local_NUM_REG),
+      .NUM_ILP        (local_NUM_ILP),
+      .decoded_instr_t(local_decoded_instr_t),
+      .launch_rsp_t   (local_launch_rsp_t),
+      .addr_t         (local_addr_t),
+      .locks_t        (local_locks_t)
+  ) (
+      .arst_ni(arst_ni),
+      .clk_i(clk_i),
+      .clear_i(pipeline_clear),
+
+      .decoded_instr_i(decoded_instr),
+      .decoded_instr_valid_i(pipeline_valid),
+      .decoded_instr_ready_o(pipeline_ready),
+
+      .locks_i(),  // TODO FIXME input locks_t locks_i,
+
+      .launch_rsp_o(),  // TODO FIXME output launch_rsp_t launch_rsp_o,
+      .launch_rsp_valid_o(),  // TODO FIXME output logic        launch_rsp_valid_o,
+      .launch_rsp_ready_i()  // TODO FIXME input  logic         launch_rsp_ready_i,
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
