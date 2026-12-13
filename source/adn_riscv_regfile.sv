@@ -101,6 +101,9 @@ module adn_riscv_regfile #(
 
       // Clear lock on write-back
       foreach (rd_data_i[i]) begin
+        for (int j = 0; j < NUM_ZERO; j++) begin
+          gen_locks.w[j] = '0;
+        end
         for (int j = NUM_ZERO; j < NUM_REG; j++) begin
           if ((j == rd_addr_i[i]) && rd_we_i[i]) begin
             gen_locks.w[j] = '0;

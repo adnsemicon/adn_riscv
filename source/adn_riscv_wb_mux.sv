@@ -21,7 +21,6 @@ See LICENSE file in the project root for full license information
 
 module adn_riscv_wb_mux #(
     parameter int NUM_REQ = 4,
-    parameter bit HIGH_INDEX_PRIORITY = 0,
     parameter type wb_t = adn_riscv_pkg::generic_wb_t,
     parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
     parameter type data_t = adn_riscv_pkg::generic_data_t
@@ -74,7 +73,7 @@ module adn_riscv_wb_mux #(
   // Submodule: Fixed priority arbiter to select which request gets access to the register file
   adn_common_fixed_priority_arbiter #(
       .NUM_REQ(NUM_REQ),
-      .HIGH_INDEX_PRIORITY(HIGH_INDEX_PRIORITY)
+      .HIGH_INDEX_PRIORITY(0)
   ) u_arbiter (
       .req_i       (req_i),
       .allow_req_i ('1),

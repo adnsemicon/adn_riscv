@@ -77,42 +77,60 @@ module adn_riscv_core #(
   // local_exe_task_t
   // local_wb_t
 
+
+  ///////////////////////////////////////////////////////
+  //   _______  _______   ___ _   _ ____  _______  __  //
+  //  | ____\ \/ / ____| |_ _| \ | |  _ \| ____\ \/ /  //
+  //  |  _|  \  /|  _|    | ||  \| | | | |  _|  \  /   //
+  //  | |___ /  \| |___   | || |\  | |_| | |___ /  \   //
+  //  |_____/_/\_\_____| |___|_| \_|____/|_____/_/\_\  //
+  //                                                   //
+  ///////////////////////////////////////////////////////
+
+  localparam int EXE_UNKNOWN_HANDLER_IDX = 0;
+  localparam int NUM_EXECUTION_UNITS = 1;
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  local_addr_t bootaddr;
+  local_addr_t                                    bootaddr;
 
-  local_addr_t exe_curr_addr;
-  local_addr_t exe_next_addr;
-  logic exe_direct_load_next;
-  logic exe_is_jump;
+  local_addr_t                                    exe_curr_addr;
+  local_addr_t                                    exe_next_addr;
+  logic                                           exe_direct_load_next;
+  logic                                           exe_is_jump;
 
-  local_addr_t pipeline_pc;
-  local_encoded_instr_t pipeline_code;
+  local_addr_t                                    pipeline_pc;
+  local_encoded_instr_t                           pipeline_code;
 
-  logic pipeline_valid;
-  logic pipeline_ready;
-  logic pipeline_clear;
+  logic                                           pipeline_valid;
+  logic                                           pipeline_ready;
+  logic                                           pipeline_clear;
 
-  local_decoded_instr_t decoded_instr;
-  logic decode_valid;
+  local_decoded_instr_t                           decoded_instr;
+  logic                                           decode_valid;
 
-  local_locks_t locks;
+  local_locks_t                                   locks;
 
-  local_launch_rsp_t launch_rsp;
+  local_launch_rsp_t                              launch_rsp;
 
-  local_exe_task_t exe_task;
-  logic exe_task_valid;  // TODO FIXME
-  logic exe_task_ready;  // TODO FIXME
+  local_exe_task_t                                exe_task;
+  logic                                           exe_task_valid;
+  logic                                           exe_task_ready;
 
 
-  local_ridx_t [local_NUM_RS-1:0] rf_rs_addr_i;
-  local_data_t [local_NUM_RS-1:0] rf_rs_data_o;
+  local_ridx_t          [       local_NUM_RS-1:0] rf_rs_addr_i;
+  local_data_t          [       local_NUM_RS-1:0] rf_rs_data_o;
 
-  local_ridx_t [local_NUM_RD-1:0] rf_rd_addr_i;  // TODO FIXME
-  local_data_t [local_NUM_RD-1:0] rf_rd_data_i;  // TODO FIXME
-  logic [local_NUM_RD-1:0] rf_rd_we_i;  // TODO FIXME
+  local_ridx_t          [       local_NUM_RD-1:0] rf_rd_addr_i;
+  local_data_t          [       local_NUM_RD-1:0] rf_rd_data_i;
+  logic                 [       local_NUM_RD-1:0] rf_rd_we_i;
+
+  logic                 [NUM_EXECUTION_UNITS-1:0] eu_ready;
+  local_wb_t            [NUM_EXECUTION_UNITS-1:0] eu_wb_req;
+  logic                 [NUM_EXECUTION_UNITS-1:0] eu_wb_req_valid;
+  logic                 [NUM_EXECUTION_UNITS-1:0] eu_wb_req_ready;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
@@ -123,6 +141,10 @@ module adn_riscv_core #(
     exe_task.rd  = launch_rsp.rd;
     exe_task.imm = launch_rsp.imm;
     exe_task.pc  = launch_rsp.pc;
+  end
+
+  always_comb begin
+    exe_task_ready = |eu_ready;
   end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -216,25 +238,44 @@ module adn_riscv_core #(
       .locks_o(locks)
   );
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // SEQUENTIALS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+  adn_riscv_wb_mux #(
+      .NUM_REQ(NUM_EXECUTION_UNITS),
+      .wb_t   (local_wb_t),
+      .ridx_t (local_ridx_t),
+      .data_t (local_data_t)
+  ) u_arbiter (
+      .wb_i(eu_wb_req),
+      .req_i(eu_wb_req_valid),
+      .gnt_o(eu_wb_req_ready),
+      .rd_ridx_o(rf_rd_addr_i),
+      .rd_data_o(rf_rd_data_i),
+      .rd_en_o(rf_rd_we_i)
+  );
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // INITIAL CHECKS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+  adn_riscv_exe_place_holder #(
+      .ridx_t(local_ridx_t),
+      .data_t(local_data_t),
+      .addr_t(local_addr_t),
+      .wb_t  (local_wb_t)
+  ) u_exe_0_unknown_handler (
+      .arst_ni(arst_ni),
+      .clk_i  (clk_i),
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // METHODS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+      .task_valid_i(exe_task_valid),
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // ASSERTIONS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+      .op_i (exe_task.op),
+      .rd_i (exe_task.rd),
+      .rs1_i(exe_task.rs1),
+      .rs2_i(exe_task.rs2),
+      .rs3_i(exe_task.rs3),
+      .imm_i(exe_task.imm),
+      .pc_i (exe_task.pc),
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // INITIAL CHECKS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+      .task_ready_o(eu_ready[EXE_UNKNOWN_HANDLER_IDX]),
+      .wb_o(eu_wb_req[EXE_UNKNOWN_HANDLER_IDX]),
+      .wb_valid_o(eu_wb_req_valid[EXE_UNKNOWN_HANDLER_IDX]),
+      .wb_ready_i(eu_wb_req_ready[EXE_UNKNOWN_HANDLER_IDX])
+  );
 
 endmodule
 

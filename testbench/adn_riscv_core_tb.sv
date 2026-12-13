@@ -117,12 +117,6 @@ module adn_riscv_core_tb;
     u_dut.exe_direct_load_next <= '0;
     u_dut.exe_is_jump <= '0;
 
-    u_dut.exe_task_valid <= '0;
-    u_dut.exe_task_ready <= '0;
-    u_dut.rf_rd_addr_i <= '0;
-    u_dut.rf_rd_data_i <= '0;
-    u_dut.rf_rd_we_i <= '0;
-
     #100ns;
 
     arst_ni <= '1;

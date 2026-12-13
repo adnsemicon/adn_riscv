@@ -76,7 +76,6 @@ module adn_riscv_wb_mux_tb;
 
   adn_riscv_wb_mux #(
       .NUM_REQ            (NUM_REQ),
-      .HIGH_INDEX_PRIORITY(HIGH_INDEX_PRIORITY),
       .wb_t               (wb_t),
       .ridx_t             (logic [5:0]),
       .data_t             (logic [63:0])
