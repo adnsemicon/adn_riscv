@@ -20,7 +20,7 @@ See LICENSE file in the project root for full license information
 `include "adn_riscv_pkg.sv"
 
 // @#nemotron, add comments to the parameters, ports
-module adn_riscv_exe_unknown_holder
+module adn_riscv_exe_unknown_handler
   import adn_riscv_pkg::*;
 #(
     parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,

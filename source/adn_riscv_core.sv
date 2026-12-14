@@ -256,7 +256,7 @@ module adn_riscv_core #(
       .rd_en_o(rf_rd_we_i)
   );
 
-  adn_riscv_exe_unknown_holder #(
+  adn_riscv_exe_unknown_handler #(
       .ridx_t(local_ridx_t),
       .data_t(local_data_t),
       .addr_t(local_addr_t),
