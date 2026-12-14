@@ -64,6 +64,8 @@ module adn_riscv_instr_launcher #(
   logic pl_outs_valid[NUM_ILP];  // Pipeline stage output valid flags
   logic pl_outs_ready[NUM_ILP];  // Pipeline stage output ready backpressure
 
+  logic pl_ins_secondary_valid[NUM_ILP];  // Split pipeline secondary valid flags
+
   locks_t locks[NUM_ILP];  // Propagated register lock status chain
   logic mem_busy[NUM_ILP];  // Propagated memory busy status chain
 
@@ -103,6 +105,7 @@ module adn_riscv_instr_launcher #(
 
   // Generate clear signals for pipeline stages
   always_comb begin
+    clears[0] = 0;
     for (int i = 1; i < NUM_ILP; i++) begin : g_clears
       clears[i] = clears[i-1] | ((gnt_idx == (i - 1)) & clear_i);
     end
@@ -127,9 +130,11 @@ module adn_riscv_instr_launcher #(
         .data_out_primary_valid_o  (pl_outs_valid[i]),
         .data_out_primary_ready_i  (pl_outs_ready[i]),
         .data_out_secondary_o      (pl_ins[i-1]),
-        .data_out_secondary_valid_o(pl_ins_valid[i-1]),
+        .data_out_secondary_valid_o(pl_ins_secondary_valid[i]),
         .data_out_secondary_ready_i(pl_ins_ready[i-1])
     );
+
+    always_comb pl_ins_valid[i-1] = pl_ins_secondary_valid[i] & ~clears[i];
   end
 
   // Final pipeline stage buffer

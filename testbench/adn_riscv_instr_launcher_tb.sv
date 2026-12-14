@@ -40,7 +40,9 @@ See LICENSE file in the project root for full license information
 
 */
 
-module adn_riscv_instr_launcher_tb;
+module adn_riscv_instr_launcher_tb #(
+    parameter int NOS = 8
+);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // IMPORTS
@@ -60,7 +62,7 @@ module adn_riscv_instr_launcher_tb;
   localparam int NR = 32;  // number of tracked registers (kept small & directed-test friendly)
   localparam int CLOG2_NR = $clog2(NR);  // $clog2(NR): rd/rs index width. 2**CLOG2_NR must equal NR
   localparam int XLEN = 32;  // register / pc width
-  localparam int NOS = 3;  // number of pipeline stages -> NOS+1 = 4 total buffer slots
+  localparam int NUM_SLOTS = NOS + 1;  // NOS pipeline stages plus the final slot
   localparam int CLK_PERIOD = 10;  // ns
 
   localparam int N_RAND = 40;  // number of transactions driven in the randomized regression (TC_010)
@@ -76,7 +78,7 @@ module adn_riscv_instr_launcher_tb;
   // The launcher only reads .blocking/.rd/.reg_reqs/.mem_op; the rest ride along untouched.
   // There is no scoreboard `id` field in the real struct, so we tag each instruction by its
   // unique `pc` value instead (see make_instr / the monitor).
-  `ALL_RV_DEFS(adn, (XLEN > 32), 0, 0, 0, 0, 0, 0, 32, 8, NOS, 0)
+  `ALL_RV_DEFS(adn, (XLEN > 32), 0, 0, 0, 0, 0, 0, 32, 8, NUM_SLOTS, 0)
   typedef adn_decoded_instr_t instr_t;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -93,7 +95,7 @@ module adn_riscv_instr_launcher_tb;
 
   logic [NR-1:0] locks_i;
 
-  instr_t instr_out_o;
+  adn_launch_rsp_t instr_out_o;
   logic instr_out_valid_o;
   logic instr_out_ready_i;
 
@@ -107,7 +109,7 @@ module adn_riscv_instr_launcher_tb;
 
   bit resident[256];
   instr_t info[256];
-  bit data_ok[256];  // set by the monitor: did instr_out_o match what was injected for this id
+  bit data_ok [256];  // set by the monitor: did instr_out_o match what was injected for this id
   int inject_idx[256];
   int g_inject_counter;
 
@@ -118,7 +120,7 @@ module adn_riscv_instr_launcher_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_instr_launcher #(
-      .NUM_ILP(NOS),
+      .NUM_ILP(NUM_SLOTS),
       .decoded_instr_t(instr_t),
       .launch_rsp_t(adn_launch_rsp_t),
       .ridx_t(logic [$clog2(NR)-1:0]),
@@ -158,6 +160,14 @@ module adn_riscv_instr_launcher_tb;
   // scoreboard tag = the pc field we stamped in make_instr
   function automatic int tag(input instr_t t);
     tag = int'(t.pc);
+  endfunction
+
+  function automatic bit response_matches(input adn_launch_rsp_t response,
+                                          input instr_t expected);
+    response_matches = (response.op === expected.op) && (response.rd === expected.rd)
+                       && (response.rs1 === expected.rs1) && (response.rs2 === expected.rs2)
+                       && (response.rs3 === expected.rs3) && (response.imm === expected.imm)
+                       && (response.pc === expected.pc);
   endfunction
 
   // sample point for protocol decisions: a bare @(posedge clk_i) with no extra delay is
@@ -210,7 +220,7 @@ module adn_riscv_instr_launcher_tb;
     instr_in_valid_i <= 1'b1;
     c = 0;
     tick();
-    while (!instr_in_ready_o) begin
+    while (instr_in_ready_o !== 1'b1) begin
       c++;
       if (c > HANDSHAKE_TIMEOUT) begin
         $display("[%0t] ERROR: drive_instr id=%0d timed out waiting for instr_in_ready_o", $time,
@@ -272,24 +282,27 @@ module adn_riscv_instr_launcher_tb;
   // safety-checks every launch against the RAW/blocking contract so any test running
   // concurrently benefits from it (used heavily by TC_010).
   initial begin : monitor_output
-    instr_t y;
+    adn_launch_rsp_t y;
+    int output_id;
     forever begin
       tick();
-      if (arst_ni && instr_out_valid_o && instr_out_ready_i) begin
-        y               = instr_out_o;
-        data_ok[tag(y)] = (instr_out_o === info[tag(y)]);
-        g_launched_id_q.push_back(byte'(tag(y)));
+      if ((arst_ni === 1'b1) && (instr_out_valid_o === 1'b1)
+          && (instr_out_ready_i === 1'b1)) begin
+        y         = instr_out_o;
+        output_id = int'(y.pc);
+        data_ok[output_id] = response_matches(y, info[output_id]);
+        g_launched_id_q.push_back(byte'(output_id));
         for (int x = 0; x < 256; x++) begin
-          if (resident[x] && (inject_idx[x] < inject_idx[tag(y)])) begin
-            if (info[x].blocking || y.reg_reqs[info[x].rd]) begin
+          if (resident[x] && (inject_idx[x] < inject_idx[output_id])) begin
+            if (info[x].blocking || info[output_id].reg_reqs[info[x].rd]) begin
               g_hazard_violations++;
               $display(
                   "[%0t] HAZARD VIOLATION: id=%0d launched while older resident id=%0d (blocking=%0b rd=%0d) still in-flight",
-                  $time, tag(y), x, info[x].blocking, info[x].rd);
+                  $time, output_id, x, info[x].blocking, info[x].rd);
             end
           end
         end
-        resident[tag(y)] = 1'b0;
+        resident[output_id] = 1'b0;
       end
     end
   end
@@ -327,6 +340,8 @@ module adn_riscv_instr_launcher_tb;
 
     // Wait for reset/setup done inside each task's apply_reset(); dispatch by test_name
     // (TN=... plusarg from adn_common_tb_headers.sv). TC_ALL runs the whole regression.
+    $dumpfile("adn_riscv_instr_launcher_tb.vcd");
+    $dumpvars(0, adn_riscv_instr_launcher_tb);
     case (test_name)
       "TC_001": tc_001_reset_state();
       "TC_002": tc_002_single_passthrough();

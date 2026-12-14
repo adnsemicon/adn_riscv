@@ -17,7 +17,7 @@
     // d must be held back purely by c's blocking flag, not by any real shared-register dep
     check("TC006_no_launch_while_c_blocking", g_launched_id_q.size() == 0);
 
-    locks_i = '0;
+    locks_i <= '0;
     wait_launch_count(2, 20, ok);
     check("TC006_both_launched_after_release", ok);
     check("TC006_order_c_then_d", ok && (g_launched_id_q[0] == byte'(tag(c))) && (g_launched_id_q[1] == byte'(tag(d))));

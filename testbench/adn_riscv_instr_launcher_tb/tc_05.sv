@@ -14,7 +14,7 @@
     repeat (10) tick();
     check("TC005_no_launch_while_locked", g_launched_id_q.size() == 0);  // neither should have launched while reg5 is locked
 
-    locks_i = '0;  // release the external lock
+    locks_i <= '0;  // release the external lock
     wait_launch_count(2, 20, ok);
     check("TC005_both_launched_after_release", ok);
     check("TC005_order_a_then_b", ok && (g_launched_id_q[0] == byte'(tag(a))) && (g_launched_id_q[1] == byte'(tag(b))));

@@ -45,11 +45,11 @@ task automatic tc_017_partial_lock_release();
   repeat (6) tick();
   check("tc017_blocked_while_both_bits_locked", g_launched_id_q.size() == pre_launched);
 
-  locks_i[1] = 1'b0;  // release only ONE of the two required bits
+  locks_i[1] <= 1'b0;  // release only ONE of the two required bits
   repeat (6) tick();
   check("tc017_still_blocked_after_partial_release", g_launched_id_q.size() == pre_launched);
 
-  locks_i[2] = 1'b0;  // release the second required bit; decoy bit 5 stays locked throughout
+  locks_i[2] <= 1'b0;  // release the second required bit; decoy bit 5 stays locked throughout
 
   wait_launch_count(pre_launched + 1, HANDSHAKE_TIMEOUT, ok);
   check("tc017_launches_once_all_required_bits_clear", ok);

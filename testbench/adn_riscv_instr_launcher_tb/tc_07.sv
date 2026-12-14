@@ -19,7 +19,7 @@ task automatic tc_007_independent_bypass();
     check("TC007_f_bypassed_e", ok && (g_launched_id_q[0] == byte'(tag(f))));
     check("TC007_e_still_resident", resident[tag(e)] == 1'b1);
 
-    locks_i = '0;  // release; e can now launch too
+    locks_i <= '0;  // release; e can now launch too
     wait_launch_count(2, 15, ok);
     check("TC007_e_launches_after_release", ok);
   endtask
