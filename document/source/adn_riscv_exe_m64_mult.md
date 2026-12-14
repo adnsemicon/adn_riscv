@@ -50,6 +50,6 @@ This module is designed to be integrated into the execution stage of a 64-bit RI
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-09-01 | Foez Ahmed      | Initial version                                        |
 | 1.0      | 2026-09-01 | Foez Ahmed      | Stable release                                         |
-| 2.0      | 2026-09-01 | Foez Ahmed      | Familiar structure                                     |
+| 2.0      | 2026-12-13 | Foez Ahmed      | Familiar structure                                     |
 
 Author : Foez Ahmed (foez.official@gmail.com)

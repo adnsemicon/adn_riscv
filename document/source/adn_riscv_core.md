@@ -12,17 +12,19 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|EXT_64|bit||1||
-|EXT_ZIFENCEI|bit||1||
-|EXT_ZICSR|bit||1||
-|EXT_M|bit||1||
-|EXT_A|bit||1||
-|EXT_F|bit||1||
-|EXT_D|bit||1||
-|ADDR_WIDTH|int||64||
-|NUM_BTB|int||16||
-|NUM_ILP|int||8||
-|SUPER|int||0||
+|EXT_64|bit||adn_riscv_pkg::generic_EXT_64||
+|EXT_ZIFENCEI|bit||adn_riscv_pkg::generic_EXT_ZIFENCEI||
+|EXT_ZICSR|bit||adn_riscv_pkg::generic_EXT_ZICSR||
+|EXT_M|bit||adn_riscv_pkg::generic_EXT_M||
+|EXT_A|bit||adn_riscv_pkg::generic_EXT_A||
+|EXT_F|bit||adn_riscv_pkg::generic_EXT_F||
+|EXT_D|bit||adn_riscv_pkg::generic_EXT_D||
+|ADDR_WIDTH|int||adn_riscv_pkg::generic_ADDR_WIDTH||
+|NUM_BTB|int||adn_riscv_pkg::generic_NUM_BTB||
+|NUM_ILP|int||adn_riscv_pkg::generic_NUM_ILP||
+|SUPER|int||adn_riscv_pkg::generic_SUPER||
+|pmi_req_t|type||adn_riscv_pkg::generic_pmi_req_t||
+|pmi_rsp_t|type||adn_riscv_pkg::generic_pmi_rsp_t||
 |CODE_WIDTH|int||32||
 |DATA_WIDTH|int||((EXT_64 \|\| EXT_D) ? 64 : 32)||
 
@@ -37,6 +39,9 @@
 |icache_req_o|output|logic|||
 |icache_data_i|input|logic [CODE_WIDTH-1:0]|||
 |icache_gnt_i|input|logic|||
+|dcache_sideband_o|output|adn_riscv_pkg::sideband_t|||
+|dcache_pmi_req_o|output|pmi_req_t|||
+|dcache_pmi_rsp_i|input|pmi_rsp_t|||
 
 
 ## Description
