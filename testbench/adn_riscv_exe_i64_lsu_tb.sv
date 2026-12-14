@@ -46,7 +46,7 @@ module adn_riscv_exe_i64_lsu_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   localparam time CLKPeriod = 10ns;
   localparam time CLKHalfPeriod = 5ns;
-  localparam int AddrWidth = 64;
+  localparam int AddrWidth = 32;
   localparam int DataWidth = 64;
 
   `PMI_T(pmi, AddrWidth, DataWidth)
@@ -61,7 +61,7 @@ module adn_riscv_exe_i64_lsu_tb;
   rv_op_t           op;
   logic      [63:0] rs1;
   logic      [63:0] rs2;
-  logic      [11:0] imm;
+  logic      [63:0] imm;
   logic      [ 5:0] rd;
   logic             valid_i;
   logic             ready_o;
@@ -72,21 +72,38 @@ module adn_riscv_exe_i64_lsu_tb;
   pmi_rsp_t         dmem_pmi_rsp_i;
 
   // Writeback Interface
-  logic      [63:0] wr_data_o;
-  logic      [ 1:0] wr_size_o;
   logic      [ 5:0] wr_addr_o;
+  logic      [63:0] wr_data_o;
+  logic      [63:0] wr_data;
+  logic      [ 1:0] wr_size_o;
+  logic             wr_sign_o;
   logic             valid_o;
   logic             ready_i;
 
   // Fault Interface
-  logic      [63:0] mem_fault_addr_o;
+  logic      [31:0] mem_fault_addr_o;
   logic             mem_fault_o;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  bit               is_clk_edge_aligned;
-  bit               pmi_backpressure;
+
+  always_comb begin
+    case ({
+      wr_sign_o, wr_size_o
+    })
+      'b000:   wr_data = {56'b0, wr_data_o[7:0]};
+      'b001:   wr_data = {48'b0, wr_data_o[15:0]};
+      'b010:   wr_data = {32'b0, wr_data_o[31:0]};
+      'b100:   wr_data = {{56{wr_data_o[7]}}, wr_data_o[7:0]};
+      'b101:   wr_data = {{48{wr_data_o[15]}}, wr_data_o[15:0]};
+      'b110:   wr_data = {{32{wr_data_o[31]}}, wr_data_o[31:0]};
+      default: wr_data = {wr_data_o[63:0]};
+    endcase
+  end
+
+  bit is_clk_edge_aligned;
+  bit pmi_backpressure;
 
   typedef struct {
     logic [63:0] exp_wr_data;
@@ -101,8 +118,16 @@ module adn_riscv_exe_i64_lsu_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // RTLS
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
   adn_riscv_exe_i64_lsu #(
-      .rv_op_t  (rv_op_t),
+      .EXT_64   (adn_riscv_pkg::generic_EXT_64),
+      .EXT_A    (adn_riscv_pkg::generic_EXT_A),
+      .EXT_F    (adn_riscv_pkg::generic_EXT_F),
+      .EXT_D    (adn_riscv_pkg::generic_EXT_D),
+      .ridx_t   (adn_riscv_pkg::generic_ridx_t),
+      .data_t   (adn_riscv_pkg::generic_data_t),
+      .addr_t   (adn_riscv_pkg::generic_addr_t),
+      .wb_t     (adn_riscv_pkg::generic_wb_t),
       .pmi_req_t(pmi_req_t),
       .pmi_rsp_t(pmi_rsp_t)
   ) u_dut (
@@ -113,16 +138,14 @@ module adn_riscv_exe_i64_lsu_tb;
       .rs2_i           (rs2),
       .imm_i           (imm),
       .rd_i            (rd),
-      .valid_i         (valid_i),
-      .ready_o         (ready_o),
+      .task_valid_i    (valid_i),
+      .task_ready_o    (ready_o),
       .dmem_sideband_o (dmem_sideband_o),
       .dmem_pmi_req_o  (dmem_pmi_req_o),
       .dmem_pmi_rsp_i  (dmem_pmi_rsp_i),
-      .wr_data_o       (wr_data_o),
-      .wr_size_o       (wr_size_o),
-      .wr_addr_o       (wr_addr_o),
-      .valid_o         (valid_o),
-      .ready_i         (ready_i),
+      .wb_o            ({wr_addr_o, wr_data_o, wr_size_o, wr_sign_o}),
+      .wb_valid_o      (valid_o),
+      .wb_ready_i      (ready_i),
       .mem_fault_addr_o(mem_fault_addr_o),
       .mem_fault_o     (mem_fault_o)
   );
@@ -321,16 +344,14 @@ module adn_riscv_exe_i64_lsu_tb;
                          exp.exp_rd_addr, $realtime);
               end
 
-              if (wr_data_o === exp.exp_wr_data) begin
+              if (wr_data === exp.exp_wr_data) begin
                 note_case(1);
                 if (debug)
-                  $display(
-                      "[%s] [PASS] Data match: 0x%016x [%0t]", test_name, wr_data_o, $realtime
-                  );
+                  $display("[%s] [PASS] Data match: 0x%016x [%0t]", test_name, wr_data, $realtime);
               end else begin
                 note_case(0);
                 $display("[%s] [FAIL] Data mismatch! Got: 0x%016x, Exp: 0x%016x [%0t]", test_name,
-                         wr_data_o, exp.exp_wr_data, $realtime);
+                         wr_data, exp.exp_wr_data, $realtime);
               end
             end else begin
               note_case(1);
@@ -670,6 +691,8 @@ module adn_riscv_exe_i64_lsu_tb;
 
     start_clock();
     start_checking();
+
+    if (test_name == "default") test_name = "TC_ALL";
 
     case (test_name)
       "TC_RST_01":             run_tc_rst_01();

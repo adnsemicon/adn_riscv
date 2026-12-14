@@ -31,21 +31,21 @@ end
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
 initial begin
-  mem['h40000000] = '{code: 'h02F70733, inst: "MUL"};
-  mem['h40000004] = '{code: 'h20000117, inst: "AUIPC"};
-  mem['h40000008] = '{code: 'h3200F073, inst: "CSRRC"};
-  mem['h4000000C] = '{code: 'h024000EF, inst: "JAL"};
-  mem['h40000010] = '{code: 'h078000EF, inst: "JAL"};
-  mem['h40000014] = '{code: 'h3A1030EF, inst: "JAL"};
-  mem['h40000018] = '{code: 'hE0000297, inst: "AUIPC"};
-  mem['h4000001C] = '{code: 'hFE828293, inst: "ADDI"};
-  mem['h40000020] = '{code: 'h800005B7, inst: "LUI"};
-  mem['h40000024] = '{code: 'h00B56533, inst: "OR"};
-  mem['h40000028] = '{code: 'h00A2A023, inst: "SW"};
-  mem['h4000002C] = '{code: 'h0000006F, inst: "JAL"};
-  mem['h40000030] = '{code: 'hFF010113, inst: "ADDI"};
-  mem['h40000034] = '{code: 'h00112623, inst: "SW"};
-  mem['h40000038] = '{code: 'h00812423, inst: "SW"};
+  mem['h40000000] = '{code: 'h00112623, inst: "SW"};
+  mem['h40000004] = '{code: 'h00812423, inst: "SW"};
+  mem['h40000008] = '{code: 'h02F70733, inst: "MUL"};
+  mem['h4000000C] = '{code: 'h20000117, inst: "AUIPC"};
+  mem['h40000010] = '{code: 'h3200F073, inst: "CSRRC"};
+  mem['h40000014] = '{code: 'h024000EF, inst: "JAL"};
+  mem['h40000018] = '{code: 'h078000EF, inst: "JAL"};
+  mem['h4000001C] = '{code: 'h3A1030EF, inst: "JAL"};
+  mem['h40000020] = '{code: 'hE0000297, inst: "AUIPC"};
+  mem['h40000024] = '{code: 'hFE828293, inst: "ADDI"};
+  mem['h40000028] = '{code: 'h800005B7, inst: "LUI"};
+  mem['h4000002C] = '{code: 'h00B56533, inst: "OR"};
+  mem['h40000030] = '{code: 'h00A2A023, inst: "SW"};
+  mem['h40000034] = '{code: 'h0000006F, inst: "JAL"};
+  mem['h40000038] = '{code: 'hFF010113, inst: "ADDI"};
   mem['h4000003C] = '{code: 'h01010413, inst: "ADDI"};
   mem['h40000040] = '{code: 'h000117B7, inst: "LUI"};
   mem['h40000044] = '{code: 'h00600713, inst: "ADDI"};

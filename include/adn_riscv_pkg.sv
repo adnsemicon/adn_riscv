@@ -2,6 +2,7 @@
 `define __GUARD_ADN_RISCV_PKG_SV__ 0
 
 `include "adn_riscv/typedef.svh"
+`include "adn_common_pmi/typedef.svh"
 
 package adn_riscv_pkg;
 
@@ -249,6 +250,10 @@ package adn_riscv_pkg;
   // generic_launch_rsp_t
   // generic_exe_task_t
   // generic_wb_t
+
+  `PMI_T(generic_pmi, generic_ADDR_WIDTH, generic_DATA_WIDTH)
+  // local_pmi_req_t
+  // local_pmi_rsp_t
 
 endpackage
 

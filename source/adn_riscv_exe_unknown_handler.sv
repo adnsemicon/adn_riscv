@@ -48,6 +48,14 @@ module adn_riscv_exe_unknown_handler
 
   // @#nemotron, add comments to the functional blocks, signals, and submodules
 
+`ifdef SIMULATION
+  always_ff @(posedge clk_i) begin
+    if (task_valid_i & task_ready_o) begin
+      $display("\033[1;31m%m::%s\033[0m", op_i.name);
+    end
+  end
+`endif
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS GENERATED
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -84,14 +92,6 @@ module adn_riscv_exe_unknown_handler
     BGE,
     BLTU,
     BGEU,
-    LB,
-    LH,
-    LW,
-    LBU,
-    LHU,
-    SB,
-    SH,
-    SW,
     ADDI,
     SLTI,
     SLTIU,
@@ -116,7 +116,7 @@ module adn_riscv_exe_unknown_handler
     EBREAK,
 
     // RV64I
-    LWU, LD, SD, ADDIW, SLLIW, SRLIW, SRAIW, ADDW, SUBW, SLLW, SRLW, SRAW,
+    ADDIW, SLLIW, SRLIW, SRAIW, ADDW, SUBW, SLLW, SRLW, SRAW,
 
     // Zifencei
     FENCE_I,
@@ -130,35 +130,7 @@ module adn_riscv_exe_unknown_handler
     // RV64M
     DIVW, DIVUW, REMW, REMUW,
 
-    // RV32A
-    LR_W,
-    SC_W,
-    AMOSWAP_W,
-    AMOADD_W,
-    AMOXOR_W,
-    AMOAND_W,
-    AMOOR_W,
-    AMOMIN_W,
-    AMOMAX_W,
-    AMOMINU_W,
-    AMOMAXU_W,
-
-    // RV64A
-    LR_D,
-    SC_D,
-    AMOSWAP_D,
-    AMOADD_D,
-    AMOXOR_D,
-    AMOAND_D,
-    AMOOR_D,
-    AMOMIN_D,
-    AMOMAX_D,
-    AMOMINU_D,
-    AMOMAXU_D,
-
     // RV32F
-    FLW,
-    FSW,
     FMADD_S,
     FMSUB_S,
     FNMSUB_S,
@@ -188,8 +160,6 @@ module adn_riscv_exe_unknown_handler
     FCVT_L_S, FCVT_LU_S, FCVT_S_L, FCVT_S_LU,
 
     // RV32D
-    FLD,
-    FSD,
     FMADD_D,
     FMSUB_D,
     FNMSUB_D,
@@ -230,13 +200,6 @@ module adn_riscv_exe_unknown_handler
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
   //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  always_ff @(posedge clk_i) begin
-    if (is_my_task & am_i_ready) begin
-      $error("\033[1;31mI DON'D KNOW WHAD DO DO WIDH: %s\033[0m", op_i.name);
-    end
-  end
-
 
   adn_common_pipeline_multi_stage #(
       .DATA_WIDTH($bits(wb_o.ridx)),

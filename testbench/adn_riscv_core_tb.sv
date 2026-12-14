@@ -25,6 +25,11 @@ module adn_riscv_core_tb;
 
   // bring in the testbench essentials functions and macros
   `include "vip/adn_common_tb_headers.sv"
+  `include "adn_common_pmi/typedef.svh"
+
+  `PMI_T(pmi, 64, 64)
+  // local_pmi_req_t
+  // local_pmi_rsp_t
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -42,14 +47,18 @@ module adn_riscv_core_tb;
   // DUT SIGNALS
   ////////////////////////////////////////////////
 
-  logic          arst_ni;
-  logic          clk_i;
+  logic                              arst_ni;
+  logic                              clk_i;
 
-  logic [64-1:0] icache_addr_o;
-  logic          icache_req_o;
+  logic                     [64-1:0] icache_addr_o;
+  logic                              icache_req_o;
 
-  logic [32-1:0] icache_data_i;
-  logic          icache_gnt_i;
+  logic                     [32-1:0] icache_data_i;
+  logic                              icache_gnt_i;
+
+  adn_riscv_pkg::sideband_t          dcache_sideband_o;
+  pmi_req_t                          dcache_pmi_req_o;
+  pmi_rsp_t                          dcache_pmi_rsp_i;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
@@ -74,19 +83,43 @@ module adn_riscv_core_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_core #(
-      .EXT_64      (1),   // parameter  bit EXT_64       = 1,
-      .EXT_ZIFENCEI(1),   // parameter  bit EXT_ZIFENCEI = 1,
-      .EXT_ZICSR   (1),   // parameter  bit EXT_ZICSR    = 1,
-      .EXT_M       (1),   // parameter  bit EXT_M        = 1,
-      .EXT_A       (1),   // parameter  bit EXT_A        = 1,
-      .EXT_F       (1),   // parameter  bit EXT_F        = 1,
-      .EXT_D       (1),   // parameter  bit EXT_D        = 1,
-      .ADDR_WIDTH  (64),  // parameter  int ADDR_WIDTH   = 64,
-      .NUM_BTB     (16),  // parameter  int NUM_BTB      = 16,
-      .NUM_ILP     (8),   // parameter  int NUM_ILP      = 8,
-      .SUPER       (0)    // parameter  int SUPER        = 0,
+      .EXT_64      (1),
+      .EXT_ZIFENCEI(1),
+      .EXT_ZICSR   (1),
+      .EXT_M       (1),
+      .EXT_A       (1),
+      .EXT_F       (1),
+      .EXT_D       (1),
+      .ADDR_WIDTH  (64),
+      .NUM_BTB     (16),
+      .NUM_ILP     (8),
+      .SUPER       (0),
+      .pmi_req_t   (pmi_req_t),
+      .pmi_rsp_t   (pmi_rsp_t)
   ) u_dut (
-      .*
+      .arst_ni(arst_ni),
+      .clk_i  (clk_i),
+
+      .icache_addr_o(icache_addr_o),
+      .icache_req_o (icache_req_o),
+
+      .icache_data_i(icache_data_i),
+      .icache_gnt_i (icache_gnt_i),
+
+      .dcache_sideband_o(dcache_sideband_o),
+      .dcache_pmi_req_o (dcache_pmi_req_o),
+      .dcache_pmi_rsp_i (dcache_pmi_rsp_i)
+  );
+
+  adn_common_pmi_mem #(
+      .pmi_req_t(pmi_req_t),
+      .pmi_rsp_t(pmi_rsp_t),
+      .LATENCY  (2)
+  ) u_dcache (
+      .arst_ni(arst_ni),
+      .clk_i  (clk_i),
+      .req_i  (dcache_pmi_req_o),
+      .rsp_o  (dcache_pmi_rsp_i)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

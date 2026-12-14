@@ -13,23 +13,26 @@ See LICENSE file in the project root for full license information
 */
 
 `include "adn_riscv/typedef.svh"
+`include "adn_common_pmi/typedef.svh"
 
 `include "adn_riscv_pkg.sv"
 
 module adn_riscv_core #(
-    parameter  bit EXT_64       = 1,
-    parameter  bit EXT_ZIFENCEI = 1,
-    parameter  bit EXT_ZICSR    = 1,
-    parameter  bit EXT_M        = 1,
-    parameter  bit EXT_A        = 1,
-    parameter  bit EXT_F        = 1,
-    parameter  bit EXT_D        = 1,
-    parameter  int ADDR_WIDTH   = 64,
-    parameter  int NUM_BTB      = 16,
-    parameter  int NUM_ILP      = 8,
-    parameter  int SUPER        = 0,
-    localparam int CODE_WIDTH   = 32,
-    localparam int DATA_WIDTH   = ((EXT_64 || EXT_D) ? 64 : 32)
+    parameter  bit  EXT_64       = adn_riscv_pkg::generic_EXT_64,
+    parameter  bit  EXT_ZIFENCEI = adn_riscv_pkg::generic_EXT_ZIFENCEI,
+    parameter  bit  EXT_ZICSR    = adn_riscv_pkg::generic_EXT_ZICSR,
+    parameter  bit  EXT_M        = adn_riscv_pkg::generic_EXT_M,
+    parameter  bit  EXT_A        = adn_riscv_pkg::generic_EXT_A,
+    parameter  bit  EXT_F        = adn_riscv_pkg::generic_EXT_F,
+    parameter  bit  EXT_D        = adn_riscv_pkg::generic_EXT_D,
+    parameter  int  ADDR_WIDTH   = adn_riscv_pkg::generic_ADDR_WIDTH,
+    parameter  int  NUM_BTB      = adn_riscv_pkg::generic_NUM_BTB,
+    parameter  int  NUM_ILP      = adn_riscv_pkg::generic_NUM_ILP,
+    parameter  int  SUPER        = adn_riscv_pkg::generic_SUPER,
+    parameter  type pmi_req_t    = adn_riscv_pkg::generic_pmi_req_t,
+    parameter  type pmi_rsp_t    = adn_riscv_pkg::generic_pmi_rsp_t,
+    localparam int  CODE_WIDTH   = 32,
+    localparam int  DATA_WIDTH   = ((EXT_64 || EXT_D) ? 64 : 32)
 ) (
     input logic arst_ni,
     input logic clk_i,
@@ -38,7 +41,11 @@ module adn_riscv_core #(
     output logic                  icache_req_o,
 
     input logic [CODE_WIDTH-1:0] icache_data_i,
-    input logic                  icache_gnt_i
+    input logic                  icache_gnt_i,
+
+    output adn_riscv_pkg::sideband_t dcache_sideband_o,
+    output pmi_req_t                 dcache_pmi_req_o,
+    input  pmi_rsp_t                 dcache_pmi_rsp_i
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -77,6 +84,9 @@ module adn_riscv_core #(
   // local_exe_task_t
   // local_wb_t
 
+  `PMI_T(local_pmi, local_ADDR_WIDTH, local_DATA_WIDTH)
+  // local_pmi_req_t
+  // local_pmi_rsp_t
 
   ///////////////////////////////////////////////////////
   //   _______  _______   ___ _   _ ____  _______  __  //
@@ -90,9 +100,10 @@ module adn_riscv_core #(
   // TODO PARAMETERIZE
 
   localparam int EXE_UNKNOWN_HANDLER_IDX = 0;
-  localparam int EXE_MATH_MULT_IDX       = 1;
+  localparam int EXE_LSU_IDX = 1;
+  localparam int EXE_MATH_MULT_IDX = 2;
 
-  localparam int NUM_EXECUTION_UNITS = 2;
+  localparam int NUM_EXECUTION_UNITS = 3;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
@@ -135,6 +146,9 @@ module adn_riscv_core #(
   local_wb_t            [NUM_EXECUTION_UNITS-1:0] eu_wb_req;
   logic                 [NUM_EXECUTION_UNITS-1:0] eu_wb_req_valid;
   logic                 [NUM_EXECUTION_UNITS-1:0] eu_wb_req_ready;
+
+  local_addr_t                                    mem_fault_addr;  // TODO
+  logic                                           mem_fault;  // TODO
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
@@ -279,6 +293,44 @@ module adn_riscv_core #(
       .wb_o(eu_wb_req[EXE_UNKNOWN_HANDLER_IDX]),
       .wb_valid_o(eu_wb_req_valid[EXE_UNKNOWN_HANDLER_IDX]),
       .wb_ready_i(eu_wb_req_ready[EXE_UNKNOWN_HANDLER_IDX])
+  );
+
+  adn_riscv_exe_i64_lsu #(
+      .EXT_64   (local_EXT_64),
+      .EXT_A    (local_EXT_A),
+      .EXT_F    (local_EXT_F),
+      .EXT_D    (local_EXT_D),
+      .ridx_t   (local_ridx_t),
+      .data_t   (local_data_t),
+      .addr_t   (local_addr_t),
+      .wb_t     (local_wb_t),
+      .pmi_req_t(local_pmi_req_t),
+      .pmi_rsp_t(local_pmi_rsp_t)
+  ) u_exe_i64_lsu (
+
+      .arst_ni(arst_ni),
+      .clk_i  (clk_i),
+
+      .task_valid_i(exe_task_valid),
+
+      .op_i (exe_task.op),
+      .rd_i (exe_task.rd),
+      .rs1_i(exe_task.rs1),
+      .rs2_i(exe_task.rs2),
+      .imm_i(exe_task.imm),
+
+      .task_ready_o(eu_ready[EXE_LSU_IDX]),
+      .wb_o(eu_wb_req[EXE_LSU_IDX]),
+      .wb_valid_o(eu_wb_req_valid[EXE_LSU_IDX]),
+      .wb_ready_i(eu_wb_req_ready[EXE_LSU_IDX]),
+
+      .dmem_sideband_o(dcache_sideband_o),
+      .dmem_pmi_req_o (dcache_pmi_req_o),
+      .dmem_pmi_rsp_i (dcache_pmi_rsp_i),
+
+      .mem_fault_addr_o(mem_fault_addr),
+      .mem_fault_o(mem_fault)
+
   );
 
   if (local_EXT_M) begin

@@ -10,7 +10,7 @@ This module is designed to be integrated into the execution stage of a 64-bit RI
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-09-01 | Foez Ahmed      | Initial version                                        |
 | 1.0      | 2026-09-01 | Foez Ahmed      | Stable release                                         |
-| 2.0      | 2026-09-01 | Foez Ahmed      | Familiar structure                                     |
+| 2.0      | 2026-12-13 | Foez Ahmed      | Familiar structure                                     |
 
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_riscv
@@ -43,6 +43,14 @@ module adn_riscv_exe_m64_mult
     output logic wb_valid_o,  // Writeback valid
     input  logic wb_ready_i   // Writeback ready
 );
+
+`ifdef SIMULATION
+  always_ff @(posedge clk_i) begin
+    if (task_valid_i & task_ready_o) begin
+      $display("\033[1;32m%m::%s\033[0m", op_i.name);
+    end
+  end
+`endif
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS GENERATED

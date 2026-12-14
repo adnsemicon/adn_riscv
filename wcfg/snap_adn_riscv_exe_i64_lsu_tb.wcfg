@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="snap_adn_riscv_exe_i64_lsu_tb.wdb" id="1">
+         <top_modules>
+            <top_module name="adn_riscv_exe_i64_lsu_tb" />
+            <top_module name="adn_riscv_pkg" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="912.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="1,059.601 ns"></ZoomEndTime>
+      <Cursor1Time time="1,035.000 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="282"></NameColumnWidth>
+      <ValueColumnWidth column_width="256"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="9" />
+   <wvobject type="logic" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/clk_i">
+      <obj_property name="ElementShortName">clk_i</obj_property>
+      <obj_property name="ObjectShortName">clk_i</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/arst_ni">
+      <obj_property name="ElementShortName">arst_ni</obj_property>
+      <obj_property name="ObjectShortName">arst_ni</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/wb_o">
+      <obj_property name="ElementShortName">wb_o</obj_property>
+      <obj_property name="ObjectShortName">wb_o</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/wb_valid_o">
+      <obj_property name="ElementShortName">wb_valid_o</obj_property>
+      <obj_property name="ObjectShortName">wb_valid_o</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/wb_ready_i">
+      <obj_property name="ElementShortName">wb_ready_i</obj_property>
+      <obj_property name="ObjectShortName">wb_ready_i</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_exe_i64_lsu_tb/wr_data">
+      <obj_property name="ElementShortName">wr_data[63:0]</obj_property>
+      <obj_property name="ObjectShortName">wr_data[63:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/dmem_sideband_o">
+      <obj_property name="ElementShortName">dmem_sideband_o</obj_property>
+      <obj_property name="ObjectShortName">dmem_sideband_o</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/dmem_pmi_req_o">
+      <obj_property name="ElementShortName">dmem_pmi_req_o</obj_property>
+      <obj_property name="ObjectShortName">dmem_pmi_req_o</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_exe_i64_lsu_tb/u_dut/dmem_pmi_rsp_i">
+      <obj_property name="ElementShortName">dmem_pmi_rsp_i</obj_property>
+      <obj_property name="ObjectShortName">dmem_pmi_rsp_i</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+   </wvobject>
+</wave_config>
