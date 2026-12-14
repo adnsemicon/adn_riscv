@@ -85,43 +85,65 @@ module adn_riscv_exe_i64_lsu
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  logic        instr_check_valid;  // Valid signal for instruction check
-  logic        instr_check_ready;  // Ready signal for instruction check
+  logic      instr_is_supported;  // Is supported
+  logic      instr_check_valid;  // Valid signal to   inward
+  logic      instr_check_ready;  // Ready signal from inword
 
-  logic  [1:0] wr_size;  // Write size control
-  logic        wr_sign;  // Sign extension control
+  logic      wb_fifo_in_valid;
+  logic      wb_fifo_in_ready;
 
-  logic        hs_cntr_iv;  // Handshake counter input valid
-  logic        hs_cntr_ir;  // Handshake counter input ready
-  logic        hs_cntr_ov;  // Handshake counter output valid
-  logic        hs_cntr_or;  // Handshake counter output ready
+  logic      wb_fifo_out_valid;
+  logic      wb_fifo_out_ready;
 
-  logic        req_fifo_div;  // Request FIFO data input valid
-  logic        req_fifo_dir;  // Request FIFO data input ready
-  logic        req_fifo_dov;  // Request FIFO data output valid
-  logic        req_fifo_dor;  // Request FIFO data output ready
+  data_t     mem_addr;
+  data_t     mem_fault_addr;
 
-  logic        rsp_fifo_dov;  // Response FIFO data output valid
-  logic        rsp_fifo_dor;  // Response FIFO data output ready
+  sideband_t dmem_sideband;
+  pmi_req_t  dmem_pmi_req;
+  logic      req_fifo_in_valid;
+  logic      req_fifo_in_ready;
 
-  data_t       mem_rdata;  // Memory read data
-  logic        mem_fault;  // Memory fault flag
+  pmi_rsp_t  dmem_pmi_rsp;
+  logic      rsp_fifo_out_valid;
+  logic      rsp_fifo_out_ready;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Calculate memory address
-  always_comb dmem_pmi_req_o.maddr = rs1_i + {{52{imm_i[11]}}, imm_i};
+  always_comb begin
+    instr_is_supported = '0;
+    if (op_i inside {LB, LH, LW, LBU, LHU, SB, SH, SW}) instr_is_supported = '1;
+    if (op_i inside {LWU, LD, SD}) instr_is_supported = EXT_64;
+    if (op_i inside {FLW, FSW}) instr_is_supported = EXT_F;
+    if (op_i inside {FLD, FSD}) instr_is_supported = EXT_D;
+    if (op_i inside {LR_W, SC_W, AMOSWAP_W, AMOADD_W, AMOXOR_W, AMOAND_W, AMOOR_W, AMOMIN_W,
+                     AMOMAX_W, AMOMINU_W, AMOMAXU_W})
+      instr_is_supported = EXT_A;
+    if (op_i inside {LR_D, SC_D, AMOSWAP_D, AMOADD_D, AMOXOR_D, AMOAND_D, AMOOR_D, AMOMIN_D,
+                     AMOMAX_D, AMOMINU_D, AMOMAXU_D})
+      instr_is_supported = EXT_A && EXT_64;
+  end
 
-  // Write enable signal based on operation
-  always_comb dmem_pmi_req_o.mwe = (op_i inside {SB, SH, SW})
-      | (EXT_64 && op_i == SD)
-      | (EXT_F && op_i == FSW)
-      | (EXT_D && op_i == FSD);
+  always_comb instr_check_valid = task_valid_i & instr_is_supported;
+  always_comb task_ready_o = instr_check_ready & instr_is_supported;
 
-  // Write data from source register 2
-  always_comb dmem_pmi_req_o.mwdata = rs2_i << (8 * (dmem_pmi_req_o.maddr[2:0]));
+  always_comb mem_addr = rs1_i + imm_i;
+
+  always_comb mem_fault_addr_o = mem_fault_addr;
+
+  // // Calculate memory address
+  // always_comb dmem_pmi_req_o.maddr = rs1_i + {{52{imm_i[11]}}, imm_i};
+
+  // // Write enable signal based on operation
+  // always_comb
+  //   dmem_pmi_req_o.mwe = (op_i inside {SB, SH, SW})
+  //     | (EXT_64 && op_i == SD)
+  //     | (EXT_F && op_i == FSW)
+  //     | (EXT_D && op_i == FSD);
+
+  // // Write data from source register 2
+  // always_comb dmem_pmi_req_o.mwdata = rs2_i << (8 * (dmem_pmi_req_o.maddr[2:0]));
 
   // Write strobe signal based on operation
   always_comb begin
@@ -196,156 +218,145 @@ module adn_riscv_exe_i64_lsu
 
     endcase
     dmem_pmi_req_o.mstrb = strb << (dmem_pmi_req_o.maddr[2:0]);
-  end
-
-  always_comb begin
-    instr_check_ready = '0;
-    if (op_i inside {LB, LH, LW, LBU, LHU, SB, SH, SW}) instr_check_ready = '1;
-    if (op_i inside {LWU, LD, SD}) instr_check_ready = EXT_64;
-    if (op_i inside {FLW, FSW}) instr_check_ready = EXT_F;
-    if (op_i inside {FLD, FSD}) instr_check_ready = EXT_D;
-    if (op_i inside {LR_W, SC_W, AMOSWAP_W, AMOADD_W, AMOXOR_W, AMOAND_W, AMOOR_W, AMOMIN_W,
-                     AMOMAX_W, AMOMINU_W, AMOMAXU_W})
-      instr_check_ready = EXT_A;
-    if (op_i inside {LR_D, SC_D, AMOSWAP_D, AMOADD_D, AMOXOR_D, AMOAND_D, AMOOR_D, AMOMIN_D,
-                     AMOMAX_D, AMOMINU_D, AMOMAXU_D})
-      instr_check_ready = EXT_A && EXT_64;
-  end
-
-  always_comb begin
-    dmem_sideband_o.op = NONE;
-    dmem_sideband_o.doubleword = '0;
-
-    if (EXT_A) begin
-      case (op_i)
-        LR_W: begin
-          dmem_sideband_o.op = LR;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        SC_W: begin
-          dmem_sideband_o.op = SC;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOSWAP_W: begin
-          dmem_sideband_o.op = AMOSWAP;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOADD_W: begin
-          dmem_sideband_o.op = AMOADD;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOXOR_W: begin
-          dmem_sideband_o.op = AMOXOR;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOAND_W: begin
-          dmem_sideband_o.op = AMOAND;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOOR_W: begin
-          dmem_sideband_o.op = AMOOR;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOMIN_W: begin
-          dmem_sideband_o.op = AMOMIN;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOMAX_W: begin
-          dmem_sideband_o.op = AMOMAX;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOMINU_W: begin
-          dmem_sideband_o.op = AMOMINU;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        AMOMAXU_W: begin
-          dmem_sideband_o.op = AMOMAXU;
-          dmem_sideband_o.doubleword = '0;
-        end
-
-        default: ;
-      endcase
-    end
-
-    if (EXT_A && EXT_64) begin
-      case (op_i)
-        LR_D: begin
-          dmem_sideband_o.op = LR;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        SC_D: begin
-          dmem_sideband_o.op = SC;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOSWAP_D: begin
-          dmem_sideband_o.op = AMOSWAP;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOADD_D: begin
-          dmem_sideband_o.op = AMOADD;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOXOR_D: begin
-          dmem_sideband_o.op = AMOXOR;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOAND_D: begin
-          dmem_sideband_o.op = AMOAND;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOOR_D: begin
-          dmem_sideband_o.op = AMOOR;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOMIN_D: begin
-          dmem_sideband_o.op = AMOMIN;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOMAX_D: begin
-          dmem_sideband_o.op = AMOMAX;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOMINU_D: begin
-          dmem_sideband_o.op = AMOMINU;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        AMOMAXU_D: begin
-          dmem_sideband_o.op = AMOMAXU;
-          dmem_sideband_o.doubleword = '1;
-        end
-
-        default: ;
-      endcase
-    end
-
-    dmem_sideband_o.aq = imm_i[1];
-    dmem_sideband_o.rl = imm_i[0];
 
   end
 
-  always_comb begin
-    wb_o.data = mem_rdata >> (mem_fault_addr_o[2:0] * 8);
-  end
+
+
+  // always_comb begin
+  //   dmem_sideband_o.op = NONE;
+  //   dmem_sideband_o.doubleword = '0;
+
+  //   if (EXT_A) begin
+  //     case (op_i)
+  //       LR_W: begin
+  //         dmem_sideband_o.op = LR;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       SC_W: begin
+  //         dmem_sideband_o.op = SC;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOSWAP_W: begin
+  //         dmem_sideband_o.op = AMOSWAP;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOADD_W: begin
+  //         dmem_sideband_o.op = AMOADD;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOXOR_W: begin
+  //         dmem_sideband_o.op = AMOXOR;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOAND_W: begin
+  //         dmem_sideband_o.op = AMOAND;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOOR_W: begin
+  //         dmem_sideband_o.op = AMOOR;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOMIN_W: begin
+  //         dmem_sideband_o.op = AMOMIN;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOMAX_W: begin
+  //         dmem_sideband_o.op = AMOMAX;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOMINU_W: begin
+  //         dmem_sideband_o.op = AMOMINU;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       AMOMAXU_W: begin
+  //         dmem_sideband_o.op = AMOMAXU;
+  //         dmem_sideband_o.doubleword = '0;
+  //       end
+
+  //       default: ;
+  //     endcase
+  //   end
+
+  //   if (EXT_A && EXT_64) begin
+  //     case (op_i)
+  //       LR_D: begin
+  //         dmem_sideband_o.op = LR;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       SC_D: begin
+  //         dmem_sideband_o.op = SC;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOSWAP_D: begin
+  //         dmem_sideband_o.op = AMOSWAP;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOADD_D: begin
+  //         dmem_sideband_o.op = AMOADD;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOXOR_D: begin
+  //         dmem_sideband_o.op = AMOXOR;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOAND_D: begin
+  //         dmem_sideband_o.op = AMOAND;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOOR_D: begin
+  //         dmem_sideband_o.op = AMOOR;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOMIN_D: begin
+  //         dmem_sideband_o.op = AMOMIN;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOMAX_D: begin
+  //         dmem_sideband_o.op = AMOMAX;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOMINU_D: begin
+  //         dmem_sideband_o.op = AMOMINU;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       AMOMAXU_D: begin
+  //         dmem_sideband_o.op = AMOMAXU;
+  //         dmem_sideband_o.doubleword = '1;
+  //       end
+
+  //       default: ;
+  //     endcase
+  //   end
+
+  //   dmem_sideband_o.aq = imm_i[1];
+  //   dmem_sideband_o.rl = imm_i[0];
+
+  // end
+
+  // always_comb begin
+  //   wb_o.data = mem_rdata >> (mem_fault_addr_o[2:0] * 8);
+  // end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
@@ -354,70 +365,73 @@ module adn_riscv_exe_i64_lsu
   // Input handshake combiner
   adn_common_hs_combiner #(
       .NUM_TX(1),
-      .NUM_RX(4)
+      .NUM_RX(2)
   ) hs_comb_in (
-      .valid_i(task_valid_i),
-      .ready_o(task_ready_o),
-      .valid_o({instr_check_valid, hs_cntr_iv, req_fifo_div, dmem_pmi_req_o.mreq}),
-      .ready_i({instr_check_ready, hs_cntr_ir, req_fifo_dir, dmem_pmi_rsp_i.mgnt})
+      .valid_i(instr_check_valid),
+      .ready_o(instr_check_ready),
+      .valid_o({wb_fifo_in_valid, req_fifo_in_valid}),
+      .ready_i({wb_fifo_in_ready, req_fifo_in_ready})
   );
 
-  // Handshake counter for pipeline tracking
-  adn_common_hs_counter #(
-      .DEPTH    (4),
-      .PIPELINED(1)
-  ) u_hs_counter (
-      .clk_i            (clk_i),
-      .arst_ni          (arst_ni),
-      .data_in_valid_i  (hs_cntr_iv),
-      .data_in_ready_o  (hs_cntr_ir),
-      .data_out_valid_o (hs_cntr_ov),
-      .data_out_ready_i (hs_cntr_or),
-      .passing_through_o(),
-      .count_o          ()
-  );
 
-  // Request FIFO for address and metadata
+  // write back ( + fault address )
   adn_common_fifo #(
-      .DATA_WIDTH($bits(dmem_pmi_req_o.maddr) + $bits(rd_i) + $bits(wr_size) + $bits(wr_sign)),
+      .DATA_WIDTH($bits(rd_i) + $bits(wr_size) + $bits(wr_sign) + $bits(mem_addr)),
       .FIFO_SIZE (2),
       .PIPELINED (1)
-  ) req_fifo (
+  ) wb_fifo (
       .arst_ni         (arst_ni),
       .clk_i           (clk_i),
-      .data_in_i       ({dmem_pmi_req_o.maddr, rd_i, wr_size, wr_sign}),
-      .data_in_valid_i (req_fifo_div),
-      .data_in_ready_o (req_fifo_dir),
-      .data_out_o      ({mem_fault_addr_o, wb_o.ridx, wb_o.size, wb_o.sign}),
-      .data_out_valid_o(req_fifo_dov),
-      .data_out_ready_i(req_fifo_dor),
+      .data_in_i       ({rd_i, wr_size, wr_sign, mem_addr}),
+      .data_in_valid_i (wb_fifo_in_valid),
+      .data_in_ready_o (wb_fifo_in_ready),
+      .data_out_o      ({wb_o.rd, wb_o.size, wb_o.sign, mem_fault_addr}),
+      .data_out_valid_o(wb_fifo_out_valid),
+      .data_out_ready_i(wb_fifo_out_ready),
       .count_o         ()
   );
 
-  // Response FIFO for memory read data
+  // Request FIFO ( + sideband )
   adn_common_fifo #(
-      .DATA_WIDTH($bits(dmem_pmi_rsp_i.mrdata) + $bits(dmem_pmi_rsp_i.mresp)),
+      .DATA_WIDTH($bits(dmem_pmi_req_o) + $bits(dmem_sideband_o)),
+      .FIFO_SIZE (2),
+      .PIPELINED (0)
+  ) req_fifo (
+      .arst_ni         (arst_ni),
+      .clk_i           (clk_i),
+      .data_in_i       ({dmem_pmi_req, dmem_sideband}),
+      .data_in_valid_i (req_fifo_in_valid),
+      .data_in_ready_o (req_fifo_in_ready),
+      .data_out_o      ({dmem_pmi_req_o, dmem_sideband_o}),
+      .data_out_valid_o(dmem_pmi_req.mreq),
+      .data_out_ready_i(dmem_pmi_rsp.mgnt),
+      .count_o         ()
+  );
+
+  // Response FIFO
+  adn_common_fifo #(
+      .DATA_WIDTH($bits(dmem_pmi_rsp_i)),
       .FIFO_SIZE (2),
       .PIPELINED (1)
   ) rsp_fifo (
       .arst_ni         (arst_ni),
       .clk_i           (clk_i),
-      .data_in_i       ({dmem_pmi_rsp_i.mrdata, dmem_pmi_rsp_i.mresp}),
+      .data_in_i       (dmem_pmi_rsp_i), // wb_o.data
       .data_in_valid_i (dmem_pmi_rsp_i.mack),
       .data_in_ready_o (),
-      .data_out_o      ({mem_rdata, mem_fault}),
-      .data_out_valid_o(rsp_fifo_dov),
-      .data_out_ready_i(rsp_fifo_dor),
+      .data_out_o      (dmem_pmi_rsp),
+      .data_out_valid_o(rsp_fifo_out_valid),
+      .data_out_ready_i(rsp_fifo_out_ready),
       .count_o         ()
   );
 
   // Output handshake combiner
   adn_common_hs_combiner #(
-      .NUM_TX(3),
+      .NUM_TX(2),
       .NUM_RX(1)
   ) hs_comb_out (
-      .valid_i({hs_cntr_ov, req_fifo_dov, rsp_fifo_dov}),
-      .ready_o({hs_cntr_or, req_fifo_dor, rsp_fifo_dor}),
+      .valid_i({wb_fifo_out_valid, rsp_fifo_out_valid}),
+      .ready_o({wb_fifo_out_ready, rsp_fifo_out_ready}),
       .valid_o(wb_valid_o),
       .ready_i(wb_ready_i)
   );
