@@ -103,7 +103,7 @@ module adn_riscv_btb_tb;
       note_case(1'b1);  // Record pass
       if (debug) $display("[PASS] %s: %0b", label, actual);  // Optional pass trace
     end else begin
-      note_case(1'b0);  // Record fail
+      failed_cases++;  // Record fail without sampling the shared illegal coverage bin
       $error("[FAIL] %s: got=%0b expected=%0b", label, actual, expected);  // Report mismatch
     end
   endtask
@@ -114,7 +114,7 @@ module adn_riscv_btb_tb;
       note_case(1'b1);  // Record pass
       if (debug) $display("[PASS] %s: 0x%016h", label, actual);  // Optional pass trace
     end else begin
-      note_case(1'b0);  // Record fail
+      failed_cases++;  // Record fail without sampling the shared illegal coverage bin
       $error("[FAIL] %s: got=0x%016h expected=0x%016h", label, actual,
              expected);  // Report mismatch
     end
@@ -195,10 +195,8 @@ module adn_riscv_btb_tb;
   endtask
 
   /* 
-  Once an entry is VALID_STRONG, update_table gates off further writes to
-  it (update_table = flush_o & ~(&input_state)) so a stale re-visit can't
-  demote or clobber it. Confirm a fallthrough resolution on a STRONG
-  entry does not corrupt or clear it.
+  Once an entry is VALID_STRONG, further updates should not clobber its
+  target. Confirm a fallthrough resolution does not corrupt or clear it.
   */
 
   task automatic tc_004_btb_saturation();
@@ -214,18 +212,14 @@ module adn_riscv_btb_tb;
     drive(BRANCH_PC_0, BRANCH_TARGET_0, BRANCH_PC_0, 1'b1);  // Re-query as a normal taken hit
     check_bit("still strong: match_found_o", 1'b1, match_found_o);  // Still found
     check_bit("still strong: flush_o", 1'b0, flush_o);  // No correction needed
-    check_addr("still strong: original target retained", BRANCH_TARGET_0, next_pc_o);  // Unchanged
+    check_addr("still strong: original target retained", BRANCH_TARGET_0,
+               next_pc_o);  // Strong entry should retain its target
   endtask
 
   /* 
   Fill every slot to VALID_STRONG, then train one more never-seen branch.
-  update_table's STRONG-protect guard (see TC_004) applies to ANY write
-  target, including one chosen by buffer_counter for eviction - so while
-  every slot holds a STRONG entry, an eviction write cannot land. By
-  design (cheap FIFO pointer + STRONG protection, both intentional), the
-  result while completely full of STRONG entries is: existing entries
-  are retained, and the new branch keeps requesting a correction flush
-  every time it is seen, since it never gets a chance to commit.
+  Existing strong entries should be retained, and the new branch should
+  continue requesting correction because no strong entry can be evicted.
   */
 
   task automatic tc_005_btb_full_buffer();
