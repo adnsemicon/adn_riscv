@@ -11,15 +11,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
-      <ZoomEndTime time="1,400.001 ns"></ZoomEndTime>
-      <Cursor1Time time="348.533 ns"></Cursor1Time>
+      <ZoomStartTime time="0.000000 us"></ZoomStartTime>
+      <ZoomEndTime time="13.012641 us"></ZoomEndTime>
+      <Cursor1Time time="0.348533 us"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="255"></NameColumnWidth>
-      <ValueColumnWidth column_width="142"></ValueColumnWidth>
+      <ValueColumnWidth column_width="138"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="13" />
+   <WVObjectSize size="6" />
    <wvobject type="group" fp_name="group3">
       <obj_property name="label">GLOBAL</obj_property>
       <obj_property name="DisplayName">label</obj_property>
@@ -169,36 +169,8 @@
          <obj_property name="ObjectShortName">wb_ready_i</obj_property>
       </wvobject>
    </wvobject>
-   <wvobject fp_name="divider44" type="divider">
-      <obj_property name="label">New Divider</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-   </wvobject>
-   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/op_i">
-      <obj_property name="ElementShortName">op_i[7:0]</obj_property>
-      <obj_property name="ObjectShortName">op_i[7:0]</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/task_valid_i">
-      <obj_property name="ElementShortName">task_valid_i</obj_property>
-      <obj_property name="ObjectShortName">task_valid_i</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/instr_check_ready">
-      <obj_property name="ElementShortName">instr_check_ready</obj_property>
-      <obj_property name="ObjectShortName">instr_check_ready</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/hs_cntr_ir">
-      <obj_property name="ElementShortName">hs_cntr_ir</obj_property>
-      <obj_property name="ObjectShortName">hs_cntr_ir</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/req_fifo_dir">
-      <obj_property name="ElementShortName">req_fifo_dir</obj_property>
-      <obj_property name="ObjectShortName">req_fifo_dir</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/dmem_pmi_rsp_i.mgnt">
-      <obj_property name="ElementShortName">.mgnt</obj_property>
-      <obj_property name="ObjectShortName">.mgnt</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/task_ready_o">
-      <obj_property name="ElementShortName">task_ready_o</obj_property>
-      <obj_property name="ObjectShortName">task_ready_o</obj_property>
+   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_regfile/locks_o">
+      <obj_property name="ElementShortName">locks_o[63:0]</obj_property>
+      <obj_property name="ObjectShortName">locks_o[63:0]</obj_property>
    </wvobject>
 </wave_config>
