@@ -111,6 +111,10 @@ module adn_riscv_exe_i64_lsu
   logic            wr_sign;
   strb_t           wr_strb;
 
+  wb_t             wb;
+  logic            wb_valid;
+  logic            wb_ready;
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -135,7 +139,7 @@ module adn_riscv_exe_i64_lsu
   always_comb mem_addr = rs1_i + imm_i;
 
   always_comb mem_fault_addr_o = mem_fault_addr;
-  always_comb mem_fault_o = dmem_pmi_rsp.mresp & wb_valid_o & wb_ready_i;
+  always_comb mem_fault_o = dmem_pmi_rsp.mresp & wb_valid & wb_ready;
 
   always_comb dmem_pmi_req_o.maddr = mem_addr;
   always_comb dmem_pmi_req_o.mwdata = rs2_i << (8 * (dmem_pmi_req_o.maddr[2:0]));
@@ -359,7 +363,7 @@ module adn_riscv_exe_i64_lsu
   end
 
   always_comb begin
-    wb_o.data = dmem_pmi_rsp.mrdata >> ((mem_fault_addr & (EXT_64 ? 'b111 : 'b11)) * 8);
+    wb.data = dmem_pmi_rsp.mrdata >> ((mem_fault_addr & (EXT_64 ? 'b111 : 'b11)) * 8);
   end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -382,14 +386,14 @@ module adn_riscv_exe_i64_lsu
   adn_common_fifo #(
       .DATA_WIDTH($bits(rd_i) + $bits(wr_size) + $bits(wr_sign) + $bits(mem_addr)),
       .FIFO_SIZE (2),
-      .PIPELINED (1)
+      .PIPELINED (0)
   ) wb_fifo (
       .arst_ni         (arst_ni),
       .clk_i           (clk_i),
       .data_in_i       ({rd_i, wr_size, wr_sign, mem_addr}),
       .data_in_valid_i (wb_fifo_in_valid),
       .data_in_ready_o (wb_fifo_in_ready),
-      .data_out_o      ({wb_o.ridx, wb_o.size, wb_o.sign, mem_fault_addr}),
+      .data_out_o      ({wb.ridx, wb.size, wb.sign, mem_fault_addr}),
       .data_out_valid_o(wb_fifo_out_valid),
       .data_out_ready_i(wb_fifo_out_ready),
       .count_o         ()
@@ -434,7 +438,7 @@ module adn_riscv_exe_i64_lsu
   adn_common_fifo #(
       .DATA_WIDTH($bits(dmem_pmi_rsp_i.mrdata) + $bits(dmem_pmi_rsp_i.mresp)),
       .FIFO_SIZE (2),
-      .PIPELINED (1)
+      .PIPELINED (0)
   ) rsp_fifo (
       .arst_ni         (arst_ni),
       .clk_i           (clk_i),
@@ -454,8 +458,22 @@ module adn_riscv_exe_i64_lsu
   ) hs_comb_out (
       .valid_i({wb_fifo_out_valid, rsp_fifo_out_valid}),
       .ready_o({wb_fifo_out_ready, rsp_fifo_out_ready}),
-      .valid_o(wb_valid_o),
-      .ready_i(wb_ready_i)
+      .valid_o(wb_valid),
+      .ready_i(wb_ready)
+  );
+
+  adn_common_pipeline #(
+      .DATA_WIDTH($bits(wb))
+  ) u_pipeline (
+      .arst_ni         (arst_ni),
+      .clk_i           (clk_i),
+      .clear_i         ('0),
+      .data_in_i       (wb),
+      .data_in_valid_i (wb_valid),
+      .data_in_ready_o (wb_ready),
+      .data_out_o      (wb_o),
+      .data_out_valid_o(wb_valid_o),
+      .data_out_ready_i(wb_ready_i)
   );
 
 endmodule

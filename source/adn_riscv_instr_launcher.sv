@@ -103,6 +103,7 @@ module adn_riscv_instr_launcher #(
 
   // Generate clear signals for pipeline stages
   always_comb begin
+    clears[0] = '0;
     for (int i = 1; i < NUM_ILP; i++) begin : g_clears
       clears[i] = clears[i-1] | ((gnt_idx == (i - 1)) & clear_i);
     end

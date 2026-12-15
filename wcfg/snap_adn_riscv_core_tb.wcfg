@@ -11,15 +11,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="0.000000 us"></ZoomStartTime>
-      <ZoomEndTime time="13.012641 us"></ZoomEndTime>
-      <Cursor1Time time="0.348533 us"></Cursor1Time>
+      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="1,790.001 ns"></ZoomEndTime>
+      <Cursor1Time time="0.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="255"></NameColumnWidth>
-      <ValueColumnWidth column_width="138"></ValueColumnWidth>
+      <ValueColumnWidth column_width="126"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="6" />
+   <WVObjectSize size="17" />
    <wvobject type="group" fp_name="group3">
       <obj_property name="label">GLOBAL</obj_property>
       <obj_property name="DisplayName">label</obj_property>
@@ -172,5 +172,50 @@
    <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_regfile/locks_o">
       <obj_property name="ElementShortName">locks_o[63:0]</obj_property>
       <obj_property name="ObjectShortName">locks_o[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="divider61" type="divider">
+      <obj_property name="label">New Divider</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="BkColor">#808080</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/launch_rsp">
+      <obj_property name="ElementShortName">launch_rsp</obj_property>
+      <obj_property name="ObjectShortName">launch_rsp</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/exe_task">
+      <obj_property name="ElementShortName">exe_task</obj_property>
+      <obj_property name="ObjectShortName">exe_task</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/exe_task_valid">
+      <obj_property name="ElementShortName">exe_task_valid</obj_property>
+      <obj_property name="ObjectShortName">exe_task_valid</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/exe_task_ready">
+      <obj_property name="ElementShortName">exe_task_ready</obj_property>
+      <obj_property name="ObjectShortName">exe_task_ready</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/wb_fifo/count_o">
+      <obj_property name="ElementShortName">count_o[2:0]</obj_property>
+      <obj_property name="ObjectShortName">count_o[2:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/req_fifo/count_o">
+      <obj_property name="ElementShortName">count_o[2:0]</obj_property>
+      <obj_property name="ObjectShortName">count_o[2:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/rsp_fifo/count_o">
+      <obj_property name="ElementShortName">count_o[2:0]</obj_property>
+      <obj_property name="ObjectShortName">count_o[2:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/wb_o">
+      <obj_property name="ElementShortName">wb_o</obj_property>
+      <obj_property name="ObjectShortName">wb_o</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/wb_valid_o">
+      <obj_property name="ElementShortName">wb_valid_o</obj_property>
+      <obj_property name="ObjectShortName">wb_valid_o</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/wb_ready_i">
+      <obj_property name="ElementShortName">wb_ready_i</obj_property>
+      <obj_property name="ObjectShortName">wb_ready_i</obj_property>
    </wvobject>
 </wave_config>

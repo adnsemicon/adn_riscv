@@ -44,7 +44,7 @@ module adn_riscv_instr_order_checker #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Update memory busy status based on current operation and existing busy state
-  always_comb mem_busy_o = mem_busy_i | (mem_op_i & mem_busy_i);
+  always_comb mem_busy_o = pl_valid_i & (mem_busy_i | (mem_op_i & mem_busy_i));
 
   // Determine if the pipeline can proceed based on memory availability and register dependencies
   always_comb begin
