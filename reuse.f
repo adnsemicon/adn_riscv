@@ -4,6 +4,7 @@ ${ADN_RISCV}/source/adn_riscv_btb.sv
 ${ADN_RISCV}/source/adn_riscv_core.sv
 ${ADN_RISCV}/source/adn_riscv_exe_i64_alu.sv
 ${ADN_RISCV}/source/adn_riscv_exe_i64_lsu.sv
+${ADN_RISCV}/source/adn_riscv_exe_m64_div.sv
 ${ADN_RISCV}/source/adn_riscv_exe_m64_mult.sv
 ${ADN_RISCV}/source/adn_riscv_exe_unknown_handler.sv
 ${ADN_RISCV}/source/adn_riscv_instr_decoder.sv
