@@ -171,7 +171,7 @@ module adn_riscv_core_tb;
     note_case(1);  // This is a PASS
     // note_case(0);  // And this is a FAIL
 
-    #1us;
+    #100us;
 
     $finish;
 
