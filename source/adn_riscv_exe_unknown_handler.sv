@@ -124,12 +124,6 @@ module adn_riscv_exe_unknown_handler
     // Zicsr
     CSRRW, CSRRS, CSRRC, CSRRWI, CSRRSI, CSRRCI,
 
-    // RV32M
-    DIV, DIVU, REM, REMU,
-
-    // RV64M
-    DIVW, DIVUW, REMW, REMUW,
-
     // RV32F
     FMADD_S,
     FMSUB_S,
