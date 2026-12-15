@@ -5,6 +5,7 @@
 [`adn_riscv_core`](document/source/adn_riscv_core.md)
 [`adn_riscv_exe_i64_alu`](document/source/adn_riscv_exe_i64_alu.md)
 [`adn_riscv_exe_i64_lsu`](document/source/adn_riscv_exe_i64_lsu.md)
+[`adn_riscv_exe_m64_div`](document/source/adn_riscv_exe_m64_div.md)
 [`adn_riscv_exe_m64_mult`](document/source/adn_riscv_exe_m64_mult.md)
 [`adn_riscv_exe_unknown_handler`](document/source/adn_riscv_exe_unknown_handler.md)
 [`adn_riscv_instr_decoder`](document/source/adn_riscv_instr_decoder.md)
