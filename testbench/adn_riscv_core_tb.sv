@@ -50,6 +50,8 @@ module adn_riscv_core_tb;
   logic                              arst_ni;
   logic                              clk_i;
 
+  logic                     [64-1:0] bootaddr_i;
+
   logic                     [64-1:0] icache_addr_o;
   logic                              icache_req_o;
 
@@ -100,6 +102,8 @@ module adn_riscv_core_tb;
       .arst_ni(arst_ni),
       .clk_i  (clk_i),
 
+      .bootaddr_i(bootaddr_i),
+
       .icache_addr_o(icache_addr_o),
       .icache_req_o (icache_req_o),
 
@@ -138,17 +142,17 @@ module adn_riscv_core_tb;
 
     #100ns;
 
-    clk_i <= '0;
+    clk_i   <= '0;
     arst_ni <= '0;
 
     // TODO SATARMATA REMOVE
 
-    u_dut.bootaddr <= 'h40000000;
-
-    u_dut.exe_curr_addr <= '0;
-    u_dut.exe_next_addr <= '0;
-    u_dut.exe_direct_load_next <= '0;
-    u_dut.exe_is_jump <= '0;
+    case (test_name)
+      "b0"   : bootaddr_i <= 'h20000000;
+      "b1"   : bootaddr_i <= 'h20000100;
+      "b2"   : bootaddr_i <= 'h20000200;
+      default: bootaddr_i <= 'h20000000;
+    endcase
 
     #100ns;
 

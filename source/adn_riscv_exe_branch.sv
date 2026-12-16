@@ -46,6 +46,7 @@ module adn_riscv_exe_branch
 
     output addr_t exe_curr_addr_o,
     output addr_t exe_next_addr_o,
+    output logic  exe_direct_load_next_o,
     output logic  exe_is_jump_o
 );
 
@@ -58,6 +59,9 @@ module adn_riscv_exe_branch
     end
   end
 `endif
+
+  // TODO FIXME
+  assign exe_direct_load_next_o = '0;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS GENERATED

@@ -37,6 +37,8 @@ module adn_riscv_core #(
     input logic arst_ni,
     input logic clk_i,
 
+    input logic [ADDR_WIDTH-1:0] bootaddr_i,
+
     output logic [ADDR_WIDTH-1:0] icache_addr_o,
     output logic                  icache_req_o,
 
@@ -112,8 +114,6 @@ module adn_riscv_core #(
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  local_addr_t                                    bootaddr;
-
   local_addr_t                                    exe_curr_addr;
   local_addr_t                                    exe_next_addr;
   logic                                           exe_direct_load_next;
@@ -179,7 +179,7 @@ module adn_riscv_core #(
   ) u_instruction_fetch (
       .clk_i                 (clk_i),
       .arst_ni               (arst_ni),
-      .bootaddr_i            (bootaddr),
+      .bootaddr_i            (bootaddr_i),
       .icache_addr_o         (icache_addr_o),
       .icache_req_o          (icache_req_o),
       .icache_data_i         (icache_data_i),
@@ -434,7 +434,8 @@ module adn_riscv_core #(
 
       .exe_curr_addr_o(exe_curr_addr),
       .exe_next_addr_o(exe_next_addr),
-      .exe_is_jump_o  (exe_is_jump)
+      .exe_direct_load_next_o(exe_direct_load_next),
+      .exe_is_jump_o(exe_is_jump)
   );
 
 endmodule
