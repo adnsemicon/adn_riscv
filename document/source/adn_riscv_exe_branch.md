@@ -37,6 +37,7 @@
 |wb_ready_i|input|logic|||
 |exe_curr_addr_o|output|addr_t|||
 |exe_next_addr_o|output|addr_t|||
+|exe_direct_load_next_o|output|logic|||
 |exe_is_jump_o|output|logic|||
 
 

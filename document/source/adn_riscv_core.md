@@ -35,6 +35,7 @@
 |-|-|-|-|-|
 |arst_ni|input|logic|||
 |clk_i|input|logic|||
+|bootaddr_i|input|logic [ADDR_WIDTH-1:0]|||
 |icache_addr_o|output|logic [ADDR_WIDTH-1:0]|||
 |icache_req_o|output|logic|||
 |icache_data_i|input|logic [CODE_WIDTH-1:0]|||

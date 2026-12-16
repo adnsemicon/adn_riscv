@@ -22,16 +22,18 @@
 <text x="65" y="535" dominant-baseline="hanging" text-anchor="start" font-size="20" style="fill:black;stroke:black;stroke-width:0">task_valid_i</text>
 <polygon points="10,595 20,585 40,585 40,595 60,595 40,595 40,605 20,605 10,595"/>
 <text x="65" y="585" dominant-baseline="hanging" text-anchor="start" font-size="20" style="fill:black;stroke:black;stroke-width:0">task_ready_o</text>
+<polygon points="635,245 655,245 655,235 675,235 685,245 675,255 655,255 655,245 635,245"/>
+<text x="630" y="235" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">wb_o</text>
 <polygon points="635,295 655,295 655,285 675,285 685,295 675,305 655,305 655,295 635,295"/>
-<text x="630" y="285" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">wb_o</text>
-<polygon points="635,345 655,345 655,335 675,335 685,345 675,355 655,355 655,345 635,345"/>
-<text x="630" y="335" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">wb_valid_o</text>
-<polygon points="635,395 655,395 665,385 685,385 685,395 685,405 665,405 655,395 635,395"/>
-<text x="630" y="385" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">wb_ready_i</text>
+<text x="630" y="285" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">wb_valid_o</text>
+<polygon points="635,345 655,345 665,335 685,335 685,345 685,355 665,355 655,345 635,345"/>
+<text x="630" y="335" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">wb_ready_i</text>
+<polygon points="635,445 655,445 655,435 675,435 685,445 675,455 655,455 655,445 635,445"/>
+<text x="630" y="435" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">exe_curr_addr_o</text>
 <polygon points="635,495 655,495 655,485 675,485 685,495 675,505 655,505 655,495 635,495"/>
-<text x="630" y="485" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">exe_curr_addr_o</text>
+<text x="630" y="485" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">exe_next_addr_o</text>
 <polygon points="635,545 655,545 655,535 675,535 685,545 675,555 655,555 655,545 635,545"/>
-<text x="630" y="535" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">exe_next_addr_o</text>
+<text x="630" y="535" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">exe_direct_load_next_o</text>
 <polygon points="635,595 655,595 655,585 675,585 685,595 675,605 655,605 655,595 635,595"/>
 <text x="630" y="585" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">exe_is_jump_o</text>
 <text x="347" y="650" dominant-baseline="hanging" text-anchor="middle" font-size="30" style="fill:black;stroke:black;stroke-width:0">adn_riscv_exe_branch</text>
