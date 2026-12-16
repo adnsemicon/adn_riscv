@@ -82,7 +82,7 @@ module adn_riscv_exe_unknown_handler
     INVALID_INSTRUCTION,
 
     // RV32I
-    JAL, JALR, BEQ, BNE, BLT, BGE, BLTU, BGEU, FENCE, ECALL, EBREAK,
+    FENCE, ECALL, EBREAK,
 
     // Zifencei
     FENCE_I,

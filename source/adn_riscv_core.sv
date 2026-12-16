@@ -99,11 +99,12 @@ module adn_riscv_core #(
 
   /* verilog_format: off*/
   localparam int EXE_ALU_IDX             = 0;
-  localparam int EXE_LSU_IDX             = EXE_ALU_IDX             + 1;
+  localparam int EXE_BRANCH_IDX          = EXE_ALU_IDX             + 1;
+  localparam int EXE_LSU_IDX             = EXE_BRANCH_IDX          + 1;
   localparam int EXE_MATH_MULT_IDX       = EXE_LSU_IDX             + EXT_M;
   localparam int EXE_MATH_DIV_IDX        = EXE_MATH_MULT_IDX       + EXT_M;
-  // TODO ADD EXECUTION INDEX
   localparam int EXE_UNKNOWN_HANDLER_IDX = EXE_MATH_DIV_IDX        + 1;
+
   localparam int NUM_EXECUTION_UNITS     = EXE_UNKNOWN_HANDLER_IDX + 1;
   /* verilog_format: on*/
 
@@ -407,6 +408,34 @@ module adn_riscv_core #(
         .wb_ready_i(eu_wb_req_ready[EXE_MATH_DIV_IDX])
     );
   end
+
+  adn_riscv_exe_branch #(
+      .ridx_t(local_ridx_t),
+      .data_t(local_data_t),
+      .addr_t(local_addr_t),
+      .wb_t  (local_wb_t)
+  ) u_exe_branch (
+      .arst_ni(arst_ni),
+      .clk_i  (clk_i),
+
+      .task_valid_i(exe_task_valid),
+
+      .op_i (exe_task.op),
+      .rd_i (exe_task.rd),
+      .rs1_i(exe_task.rs1),
+      .rs2_i(exe_task.rs2),
+      .imm_i(exe_task.imm),
+      .pc_i (exe_task.pc),
+
+      .task_ready_o(eu_ready[EXE_BRANCH_IDX]),
+      .wb_o(eu_wb_req[EXE_BRANCH_IDX]),
+      .wb_valid_o(eu_wb_req_valid[EXE_BRANCH_IDX]),
+      .wb_ready_i(eu_wb_req_ready[EXE_BRANCH_IDX]),
+
+      .exe_curr_addr_o(exe_curr_addr),
+      .exe_next_addr_o(exe_next_addr),
+      .exe_is_jump_o  (exe_is_jump)
+  );
 
 endmodule
 
