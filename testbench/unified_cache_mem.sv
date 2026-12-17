@@ -32,22 +32,10 @@ module unified_cache_mem #(
   );
 
   initial begin
-    u_dcache.u_mem.mem_core['h20000000] = 'h000010B700020037;
-    u_dcache.u_mem.mem_core['h20000008] = 'h000031B700002137;
-    u_dcache.u_mem.mem_core['h20000010] = 'h000052B700004237;
-    u_dcache.u_mem.mem_core['h20000018] = 'h000073B700006337;
-    u_dcache.u_mem.mem_core['h20000020] = 'h000094B700008437;
-    u_dcache.u_mem.mem_core['h20000028] = 'h0000B5B70000A537;
-    u_dcache.u_mem.mem_core['h20000030] = 'h0000D6B70000C637;
-    u_dcache.u_mem.mem_core['h20000038] = 'h0000F7B70000E737;
-    u_dcache.u_mem.mem_core['h20000040] = 'h000118B700010837;
-    u_dcache.u_mem.mem_core['h20000048] = 'h000139B700012937;
-    u_dcache.u_mem.mem_core['h20000050] = 'h00015AB700014A37;
-    u_dcache.u_mem.mem_core['h20000058] = 'h00017BB700016B37;
-    u_dcache.u_mem.mem_core['h20000060] = 'h00019CB700018C37;
-    u_dcache.u_mem.mem_core['h20000068] = 'h0001BDB70001AD37;
-    u_dcache.u_mem.mem_core['h20000070] = 'h0001DEB70001CE37;
-    u_dcache.u_mem.mem_core['h20000078] = 'h0001FFB70001EF37;
+    u_dcache.u_mem.mem_core['h000100b0] = 'h0000000012345678;
+    u_dcache.u_mem.mem_core['h000100b8] = 'hff8f0f1300000f17;
+    u_dcache.u_mem.mem_core['h000100c0] = 'hff4f8f9300000f97;
+    u_dcache.u_mem.mem_core['h000100c8] = 'h001fa023000f2083;
   end
 
   if (DW == 32) begin

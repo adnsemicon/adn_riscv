@@ -154,12 +154,7 @@ module adn_riscv_core_tb;
 
     // TODO SATARMATA REMOVE
 
-    case (test_name)
-      "b0"   : bootaddr <= 'h20000000;
-      "b1"   : bootaddr <= 'h20000100;
-      "b2"   : bootaddr <= 'h20000200;
-      default: bootaddr <= 'h20000000;
-    endcase
+    bootaddr <= 'h000100b8;
 
     #100ns;
 
