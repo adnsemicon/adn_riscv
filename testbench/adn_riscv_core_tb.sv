@@ -31,7 +31,7 @@ module adn_riscv_core_tb;
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  localparam AW = 64;
+  localparam AW = 40;
   localparam DW = 64;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -93,7 +93,7 @@ module adn_riscv_core_tb;
       .EXT_A       (1),
       .EXT_F       (1),
       .EXT_D       (1),
-      .ADDR_WIDTH  (64),
+      .ADDR_WIDTH  (AW),
       .NUM_BTB     (16),
       .NUM_ILP     (8),
       .SUPER       (0),
