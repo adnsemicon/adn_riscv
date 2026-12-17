@@ -27,17 +27,20 @@ module adn_riscv_core_tb;
   `include "vip/adn_common_tb_headers.sv"
   `include "adn_common_pmi/typedef.svh"
 
-  `PMI_T(pmi, 64, 64)
-  // local_pmi_req_t
-  // local_pmi_rsp_t
-
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  localparam AW = 64;
+  localparam DW = 64;
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // TYPEDEFS
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  `PMI_T(pmi, AW, DW)
+  // local_pmi_req_t
+  // local_pmi_rsp_t
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
@@ -47,20 +50,20 @@ module adn_riscv_core_tb;
   // DUT SIGNALS
   ////////////////////////////////////////////////
 
-  logic                              arst_ni;
-  logic                              clk_i;
+  logic                              arst_n;
+  logic                              clk;
 
-  logic                     [64-1:0] bootaddr_i;
+  logic                     [AW-1:0] bootaddr;
 
-  logic                     [64-1:0] icache_addr_o;
-  logic                              icache_req_o;
+  logic                     [AW-1:0] icache_addr;
+  logic                              icache_req;
 
-  logic                     [32-1:0] icache_data_i;
-  logic                              icache_gnt_i;
+  logic                     [  31:0] icache_data;
+  logic                              icache_gnt;
 
-  adn_riscv_pkg::sideband_t          dcache_sideband_o;
-  pmi_req_t                          dcache_pmi_req_o;
-  pmi_rsp_t                          dcache_pmi_rsp_i;
+  adn_riscv_pkg::sideband_t          dcache_sideband;
+  pmi_req_t                          dcache_pmi_req;
+  pmi_rsp_t                          dcache_pmi_rsp;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
@@ -77,8 +80,6 @@ module adn_riscv_core_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  `include "adn_riscv_core_tb/icache_mimic.sv"
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // RTLS
@@ -99,31 +100,35 @@ module adn_riscv_core_tb;
       .pmi_req_t   (pmi_req_t),
       .pmi_rsp_t   (pmi_rsp_t)
   ) u_dut (
-      .arst_ni(arst_ni),
-      .clk_i  (clk_i),
+      .arst_ni(arst_n),
+      .clk_i  (clk),
 
-      .bootaddr_i(bootaddr_i),
+      .bootaddr_i(bootaddr),
 
-      .icache_addr_o(icache_addr_o),
-      .icache_req_o (icache_req_o),
+      .icache_addr_o(icache_addr),
+      .icache_req_o (icache_req),
 
-      .icache_data_i(icache_data_i),
-      .icache_gnt_i (icache_gnt_i),
+      .icache_data_i(icache_data),
+      .icache_gnt_i (icache_gnt),
 
-      .dcache_sideband_o(dcache_sideband_o),
-      .dcache_pmi_req_o (dcache_pmi_req_o),
-      .dcache_pmi_rsp_i (dcache_pmi_rsp_i)
+      .dcache_sideband_o(dcache_sideband),
+      .dcache_pmi_req_o (dcache_pmi_req),
+      .dcache_pmi_rsp_i (dcache_pmi_rsp)
   );
 
-  adn_common_pmi_mem #(
+  unified_cache_mem #(
       .pmi_req_t(pmi_req_t),
       .pmi_rsp_t(pmi_rsp_t),
-      .LATENCY  (2)
-  ) u_dcache (
-      .arst_ni(arst_ni),
-      .clk_i  (clk_i),
-      .req_i  (dcache_pmi_req_o),
-      .rsp_o  (dcache_pmi_rsp_i)
+      .DCACHE_LATENCY(2)
+  ) u_cache (
+      .arst_ni(arst_n),
+      .clk_i(clk),
+      .icache_addr_i(icache_addr),
+      .icache_req_i(icache_req),
+      .icache_data_o(icache_data),
+      .icache_gnt_o(icache_gnt),
+      .dcache_pmi_req_i(dcache_pmi_req),
+      .dcache_pmi_rsp_o(dcache_pmi_rsp)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -142,34 +147,34 @@ module adn_riscv_core_tb;
 
     #100ns;
 
-    clk_i   <= '0;
-    arst_ni <= '0;
+    clk <= '0;
+    arst_n <= '0;
 
     // TODO SATARMATA REMOVE
 
     case (test_name)
-      "b0"   : bootaddr_i <= 'h20000000;
-      "b1"   : bootaddr_i <= 'h20000100;
-      "b2"   : bootaddr_i <= 'h20000200;
-      default: bootaddr_i <= 'h20000000;
+      "b0"   : bootaddr <= 'h20000000;
+      "b1"   : bootaddr <= 'h20000100;
+      "b2"   : bootaddr <= 'h20000200;
+      default: bootaddr <= 'h20000000;
     endcase
 
     #100ns;
 
-    arst_ni <= '1;
+    arst_n <= '1;
 
     #100ns;
 
     fork
       forever begin
-        clk_i <= '1;
+        clk <= '1;
         #5ns;
-        clk_i <= '0;
+        clk <= '0;
         #5ns;
       end
     join_none
 
-    #100ns @(posedge clk_i);
+    #100ns @(posedge clk);
     u_dut.exe_task_ready <= '1;  // TODO REMOVE
 
     note_case(1);  // This is a PASS

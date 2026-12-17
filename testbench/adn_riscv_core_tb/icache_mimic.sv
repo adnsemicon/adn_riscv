@@ -1,12 +1,12 @@
 int mem[longint];
 
-always @(icache_addr_o) icache_data_i = mem[icache_addr_o];
+always @(icache_addr_i) icache_data_o = mem[icache_addr_i];
 
 always_ff @(posedge clk_i or negedge arst_ni) begin
   if (~arst_ni) begin
-    icache_gnt_i <= '0;
+    icache_gnt_o <= '0;
   end else begin
-    icache_gnt_i <= $urandom_range(0, icache_req_o);
+    icache_gnt_o <= $urandom_range(0, icache_req_i);
   end
 end
 
