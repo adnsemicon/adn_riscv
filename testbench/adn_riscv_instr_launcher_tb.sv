@@ -63,7 +63,7 @@ module adn_riscv_instr_launcher_tb #(
   localparam int CLOG2_NR = $clog2(NR);  // $clog2(NR): rd/rs index width. 2**CLOG2_NR must equal NR
   localparam int XLEN = 32;  // register / pc width
   localparam int NUM_SLOTS = NOS + 1;  // NOS pipeline stages plus the final slot
-  localparam int CLK_PERIOD = 10;  // ns
+  localparam time CLK_PERIOD = 10ns;
 
   localparam int N_RAND = 40;  // number of transactions driven in the randomized regression (TC_010)
   localparam int HANDSHAKE_TIMEOUT = 200;  // cycles - defensive guard so one stuck DUT can't hang the whole run
@@ -196,9 +196,9 @@ module adn_riscv_instr_launcher_tb #(
       resident[i] = 1'b0;
       data_ok[i]  = 1'b0;
     end
-    repeat (3) tick();
+    #28ns;  // arbitrary delay to ensure the DUT sees a proper reset pulse width
     arst_ni = 1'b1;
-    repeat (2) tick();
+    #28ns;  // arbitrary delay to ensure the DUT sees a proper reset release width
   endtask
 
   // single-shot handshake: raises valid, waits for ready, then drops valid again.
@@ -269,11 +269,16 @@ module adn_riscv_instr_launcher_tb #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   initial clk_i = 1'b0;
-  always #(CLK_PERIOD / 2) clk_i = ~clk_i;
+  task automatic start_clock();
+    fork
+      forever #(CLK_PERIOD / 2) clk_i <= ~clk_i;
+    join_none
+    @(posedge clk_i);
+  endtask
 
   // watchdog only for local sanity runs, well above what any test here should ever need
   initial begin
-    #200000;
+    #200us;
     $display("[%0t] WATCHDOG TIMEOUT - something is genuinely stuck, aborting run", $time);
     $finish;
   end
@@ -342,6 +347,8 @@ module adn_riscv_instr_launcher_tb #(
     // (TN=... plusarg from adn_common_tb_headers.sv). TC_ALL runs the whole regression.
     $dumpfile("adn_riscv_instr_launcher_tb.vcd");
     $dumpvars(0, adn_riscv_instr_launcher_tb);
+    apply_reset();
+    start_clock();
     case (test_name)
       "TC_001": tc_001_reset_state();
       "TC_002": tc_002_single_passthrough();
