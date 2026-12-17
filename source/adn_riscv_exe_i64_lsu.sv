@@ -141,11 +141,11 @@ module adn_riscv_exe_i64_lsu
   always_comb mem_fault_addr_o = mem_fault_addr;
   always_comb mem_fault_o = dmem_pmi_rsp.mresp & wb_valid & wb_ready;
 
-  always_comb dmem_pmi_req_o.maddr = mem_addr;
-  always_comb dmem_pmi_req_o.mwdata = rs2_i << (8 * (dmem_pmi_req_o.maddr[2:0]));
+  always_comb dmem_pmi_req.maddr = mem_addr;
+  always_comb dmem_pmi_req.mwdata = rs2_i << (8 * (dmem_pmi_req.maddr[2:0]));
 
   always_comb begin
-    dmem_pmi_req_o.mwe = (op_i inside {SB, SH, SW, SD, FSW, FSD, LR_W, SC_W, AMOSWAP_W, AMOADD_W,
+    dmem_pmi_req.mwe = (op_i inside {SB, SH, SW, SD, FSW, FSD, LR_W, SC_W, AMOSWAP_W, AMOADD_W,
                                        AMOXOR_W, AMOAND_W, AMOOR_W, AMOMIN_W, AMOMAX_W, AMOMINU_W,
                                        AMOMAXU_W, LR_D, SC_D, AMOSWAP_D, AMOADD_D, AMOXOR_D,
                                        AMOAND_D, AMOOR_D, AMOMIN_D, AMOMAX_D, AMOMINU_D, AMOMAXU_D
@@ -225,7 +225,7 @@ module adn_riscv_exe_i64_lsu
       end
 
     endcase
-    dmem_pmi_req.mstrb = wr_strb << (EXT_64 ? dmem_pmi_req_o.maddr[2:0] : dmem_pmi_req_o.maddr[1:0]);
+    dmem_pmi_req.mstrb = wr_strb << (EXT_64 ? dmem_pmi_req.maddr[2:0] : dmem_pmi_req.maddr[1:0]);
 
   end
 
