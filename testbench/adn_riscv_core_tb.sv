@@ -119,6 +119,8 @@ module adn_riscv_core_tb;
   unified_cache_mem #(
       .pmi_req_t(pmi_req_t),
       .pmi_rsp_t(pmi_rsp_t),
+      .ICACHE_DELAY_MIN(0),
+      .ICACHE_DELAY_MAX(1),
       .DCACHE_LATENCY(2)
   ) u_cache (
       .arst_ni(arst_n),

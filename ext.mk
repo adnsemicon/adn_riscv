@@ -1,5 +1,15 @@
 HAS_SUBMODULES = 1
 
+RISCV64_GCC ?= riscv64-unknown-elf-gcc
+RISCV64_OBJCOPY ?= riscv64-unknown-elf-objcopy
+RISCV64_NM ?= riscv64-unknown-elf-nm
+RISCV64_OBJDUMP ?= riscv64-unknown-elf-objdump
+SPIKE ?= spike
+
+MARCH := rv64g
+MABI  := lp64d
+
+
 export ADN_RISCV=$(CURDIR)
 export REPO_NAME_EXP=ADN_RISCV
 
@@ -12,7 +22,20 @@ compile_all_submodules:
 # @make -s __PRE_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
 .PHONY: __PRE_SIMULATE__
 __PRE_SIMULATE__:
+ifeq ($(TOP), adn_riscv_core_tb)
+	@make -s $(BUILD_DIR)
+	@rm -rf build/prog.*
+	@$(eval TEST_PATH := $(shell find asm -type f -name "*${TN}*"))
+	@if [ -z "${TEST_PATH}" ]; then echo -e "\033[1;31mTest file ${TN} not found!\033[0m"; exit 1; fi
+	@if [ $$(echo "${TEST_PATH}" | wc -w) -gt 1 ]; then echo -e "\033[1;31mMultiple test files found for ${TN}:\n${TEST_PATH}\033[0m"; exit 1; fi
+	@echo -e "\033[3;35mCompiling test program ${TEST_PATH}...\033[0m"
+	@${RISCV64_GCC} -march=$(MARCH) -mabi=$(MABI) -nostdlib -nostartfiles -o build/prog.elf ${TEST_PATH}
+	@${RISCV64_OBJCOPY} -O verilog build/prog.elf build/prog.hex
+	@${RISCV64_NM} -n build/prog.elf > build/prog.sym
+	@${RISCV64_OBJDUMP} -d build/prog.elf > build/prog.dis
+else
 	@true
+endif
 
 # @make -s __POST_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
 .PHONY: __POST_SIMULATE__
