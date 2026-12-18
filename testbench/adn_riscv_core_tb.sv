@@ -69,6 +69,8 @@ module adn_riscv_core_tb;
   // VARIABLES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  longint                            sym             [string];
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // INTERFACES
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -137,6 +139,46 @@ module adn_riscv_core_tb;
   // METHODS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  // LOAD SYMBOL FILE
+  function automatic void load_symbols(string filename);
+    int file, r;
+    string line;
+    string key;
+    int value;
+
+    file = $fopen(filename, "r");
+    if (file == 0) begin
+      $fatal(1, " [FATAL] Could not open file %s", filename);
+    end
+
+    while (!$feof(
+        file
+    )) begin
+      r = $fgets(line, file);
+      if (r != 0) begin
+        r = $sscanf(line, "%h %*s %s", value, key);
+        if (r == 2) begin
+          sym[key] = value;
+        end
+      end
+    end
+    if (debug) begin
+      $display(" [DEBUG] Loaded symbols:");
+      foreach (sym[key]) begin
+        $display(" [DEBUG]   0x%08x %s", sym[key], key);
+      end
+    end
+    $fclose(file);
+  endfunction
+
+  // LOAD PROGRAM
+  task automatic load_program(string filename);
+    automatic bit [7:0] bmem[int];
+    bmem.delete();
+    $readmemh(filename, bmem);
+    foreach (bmem[i]) u_cache.write_8(i, bmem[i]);
+  endtask
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -147,6 +189,13 @@ module adn_riscv_core_tb;
 
   initial begin  // main initial
 
+    load_symbols("prog.sym");
+    load_program("prog.hex");
+
+    foreach (sym[i]) begin
+      $display("\033[0;33m%-20s : 0x%016x\033[0m", i, sym[i]);
+    end
+
     #100ns;
 
     clk <= '0;
@@ -154,7 +203,7 @@ module adn_riscv_core_tb;
 
     // TODO SATARMATA REMOVE
 
-    bootaddr <= 'h000100b8;
+    bootaddr <= sym["_start"];
 
     #100ns;
 

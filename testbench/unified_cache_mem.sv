@@ -5,7 +5,8 @@ module unified_cache_mem #(
     parameter  int  ICACHE_DELAY_MAX = 1,
     parameter  int  DCACHE_LATENCY   = 2,
     localparam int  AW               = $bits(type (pmi_req_t.maddr)),
-    localparam int  DW               = $bits(type (pmi_req_t.mwdata))
+    localparam int  DW               = $bits(type (pmi_req_t.mwdata)),
+    localparam int  BYTE_IDX_W       = $clog2(DW / 8)
 ) (
     input logic arst_ni,
     input logic clk_i,
@@ -38,21 +39,62 @@ module unified_cache_mem #(
     u_dcache.u_mem.mem_core['h000100c8] = 'h001fa023000f2083;
   end
 
-  if (DW == 32) begin
-    always @(icache_addr_i) icache_data_o = u_dcache.u_mem.mem_core[icache_addr_i];
-  end else if (DW == 64) begin
-    always @(icache_addr_i) begin
-      logic [1:0][31:0] data;
-      data = u_dcache.u_mem.mem_core[icache_addr_i & 'hffff_ffff_ffff_fff8];
-      case (icache_addr_i % 8)
-        0: icache_data_o = data[0];
-        4: icache_data_o = data[1];
-        default: $fatal(1, "MISALIGNED ADDRESS REQUEST");
-      endcase
-    end
-  end else begin
+  if (DW != 32 && DW != 64) begin : g_fatal
     initial $fatal(1, "MALFORMED DATAWIDTH");
   end
+
+  function automatic logic [7:0] read_8(input bit [AW-1:0] addr);
+    bit [        AW-1:0] word_addr;
+    bit [BYTE_IDX_W-1:0] byte_off;
+    word_addr = {addr[AW-1:BYTE_IDX_W], {BYTE_IDX_W{1'b0}}};
+    byte_off  = addr[BYTE_IDX_W-1:0];
+    if (u_dcache.u_mem.mem_core.exists(word_addr)) begin
+      return u_dcache.u_mem.mem_core[word_addr][byte_off*8+:8];
+    end else begin
+      return 'x;
+    end
+  endfunction
+
+  function automatic logic [15:0] read_16(input bit [AW-1:0] addr);
+    return {read_8(addr + 1), read_8(addr)};
+  endfunction
+
+  function automatic logic [31:0] read_32(input bit [AW-1:0] addr);
+    return {read_16(addr + 2), read_16(addr)};
+  endfunction
+
+  function automatic logic [63:0] read_64(input bit [AW-1:0] addr);
+    return {read_32(addr + 4), read_32(addr)};
+  endfunction
+
+  function automatic void write_8(input bit [AW-1:0] addr, input logic [7:0] data);
+    bit   [        AW-1:0] word_addr;
+    bit   [BYTE_IDX_W-1:0] byte_off;
+    logic [        DW-1:0] word;
+    word_addr = {addr[AW-1:BYTE_IDX_W], {BYTE_IDX_W{1'b0}}};
+    byte_off = addr[BYTE_IDX_W-1:0];
+    word = u_dcache.u_mem.mem_core.exists(word_addr) ? u_dcache.u_mem.mem_core[word_addr] : 'x;
+    word[byte_off*8+:8] = data;
+    u_dcache.u_mem.mem_core[word_addr] = word;
+    ->u_dcache.u_mem.write_happened;
+  endfunction
+
+  function automatic void write_16(input bit [AW-1:0] addr, input logic [15:0] data);
+    write_8(addr, data[7:0]);
+    write_8(addr + 1, data[15:8]);
+  endfunction
+
+  function automatic void write_32(input bit [AW-1:0] addr, input logic [31:0] data);
+    write_16(addr, data[15:0]);
+    write_16(addr + 2, data[31:16]);
+  endfunction
+
+  function automatic void write_64(input bit [AW-1:0] addr, input logic [63:0] data);
+    write_32(addr, data[31:0]);
+    write_32(addr + 4, data[63:32]);
+  endfunction
+
+  always @(u_dcache.u_mem.write_happened or icache_addr_i) icache_data_o = read_32(icache_addr_i);
 
   always_ff @(posedge clk_i or negedge arst_ni) begin
     if (~arst_ni) begin
