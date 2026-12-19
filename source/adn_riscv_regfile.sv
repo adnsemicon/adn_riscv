@@ -153,15 +153,4 @@ module adn_riscv_regfile #(
     always_comb locks_o = '0;
   end
 
-`ifdef SIMULATION
-  final begin
-    for (int i = 0; i < NUM_REG; i++) begin
-      string nm;
-      if (i inside {[0 : 31]}) nm = "x";
-      else nm = "f";
-      $display("\033[0;35m%s%0d\t: 0x%0h (%0d)\033[0m", nm, (i & 'h1F), regs[i], regs[i]);
-    end
-  end
-`endif
-
 endmodule

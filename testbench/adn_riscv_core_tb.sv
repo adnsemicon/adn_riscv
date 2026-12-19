@@ -34,6 +34,9 @@ module adn_riscv_core_tb;
   localparam AW = 40;
   localparam DW = 64;
 
+  localparam XLEN = 64;
+  localparam FLEN = 64;
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // TYPEDEFS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -179,6 +182,62 @@ module adn_riscv_core_tb;
     foreach (bmem[i]) u_cache.write_8(i, bmem[i]);
   endtask
 
+  task automatic wait_invalids(input int cnt = 64);
+    int x = 0;
+    while (x < cnt) begin
+      x++;
+      do @(posedge clk); while (u_dut.exe_task_valid !== 1 || u_dut.exe_task_ready !== 1);
+      if (u_dut.exe_task.op != adn_riscv_pkg::INVALID_INSTRUCTION) x = 0;
+    end
+  endtask
+
+  task automatic validate();
+
+    // ========================================== REGFILE ==========================================
+    for (int reg_idx = 0; reg_idx < 32; reg_idx++) begin
+
+      // ------------------------------------------- GPR -------------------------------------------
+      if (sym.exists($sformatf("_GPR_%02d", reg_idx))) begin
+        logic [XLEN/8-1:0][7:0] exp_val;
+        logic [XLEN/8-1:0][7:0] got_val;
+        exp_val = '0;
+        foreach (exp_val[byt_idx]) begin
+          exp_val[byt_idx] = u_cache.read_8(sym[$sformatf("_GPR_%02d", reg_idx)] + byt_idx);
+        end
+        got_val = u_dut.u_regfile.regs[reg_idx];
+        // $display("E:%h G:%h", exp_val, got_val);
+        note_case(exp_val === got_val);
+      end
+
+      // ------------------------------------------- FPR -------------------------------------------
+      if (sym.exists($sformatf("_FPR_%02d", reg_idx))) begin
+        logic [FLEN/8-1:0][7:0] exp_val;
+        logic [FLEN/8-1:0][7:0] got_val;
+        exp_val = '0;
+        foreach (exp_val[byt_idx]) begin
+          exp_val[byt_idx] = u_cache.read_8(sym[$sformatf("_FPR_%02d", reg_idx)] + byt_idx);
+        end
+        got_val = u_dut.u_regfile.regs[reg_idx+32];
+        // $display("E:%h G:%h", exp_val, got_val);
+        note_case(exp_val === got_val);
+      end
+    end
+
+    // ============================================ MEM ============================================
+    if (sym.exists("_EXP_MEM_START") && sym.exists("_GOT_MEM_START")) begin
+      int len;
+      len = sym["_GOT_MEM_START"] - sym["_EXP_MEM_START"];
+      $display("_GOT_MEM_START:%x _EXP_MEM_START:%x len:%0d", sym["_GOT_MEM_START"],
+               sym["_EXP_MEM_START"], len);
+      for (int addr = sym["_EXP_MEM_START"]; addr < sym["_GOT_MEM_START"]; addr++) begin
+        $display("addr:%x exp:%x got:%x", addr, u_cache.read_8(addr), u_cache.read_8(addr + len));
+        note_case(u_cache.read_8(addr) === u_cache.read_8(addr + len));
+      end
+    end else if (sym.exists("_EXP_MEM_START") && sym.exists("_GOT_MEM_START"))
+      $fatal(1, "Invalid memory checks configuration in assembly!");
+
+  endtask
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -191,10 +250,6 @@ module adn_riscv_core_tb;
 
     load_symbols("prog.sym");
     load_program("prog.hex");
-
-    foreach (sym[i]) begin
-      $display("\033[0;33m%-20s : 0x%016x\033[0m", i, sym[i]);
-    end
 
     #100ns;
 
@@ -223,10 +278,9 @@ module adn_riscv_core_tb;
     #100ns @(posedge clk);
     u_dut.exe_task_ready <= '1;  // TODO REMOVE
 
-    note_case(1);  // This is a PASS
-    // note_case(0);  // And this is a FAIL
+    wait_invalids(8);
 
-    #1us;
+    validate();
 
     $finish;
 

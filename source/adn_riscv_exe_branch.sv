@@ -52,14 +52,6 @@ module adn_riscv_exe_branch
 
   // @#nemotron, add comments to the functional blocks, signals, and submodules
 
-`ifdef SIMULATION
-  always_ff @(posedge clk_i) begin
-    if (task_valid_i & task_ready_o) begin
-      $display("\033[1;32m%m::%s\033[0m [%0t]", op_i.name, $realtime);
-    end
-  end
-`endif
-
   // TODO FIXME
   assign exe_direct_load_next_o = '0;
 

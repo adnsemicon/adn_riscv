@@ -28,7 +28,7 @@ ifeq ($(TOP), adn_riscv_core_tb)
 	@$(eval TEST_PATH := $(shell find asm -type f -name "*${TN}*"))
 	@if [ -z "${TEST_PATH}" ]; then echo -e "\033[1;31mTest file ${TN} not found!\033[0m"; exit 1; fi
 	@if [ $$(echo "${TEST_PATH}" | wc -w) -gt 1 ]; then echo -e "\033[1;31mMultiple test files found for ${TN}:\n${TEST_PATH}\033[0m"; exit 1; fi
-	@echo -e "\033[3;35mCompiling test program ${TEST_PATH}...\033[0m"
+	@echo -e "\033[1;33m#\033[0m Compiling test program ${TEST_PATH}"
 	@${RISCV64_GCC} -march=$(MARCH) -mabi=$(MABI) -nostdlib -nostartfiles -o build/prog.elf ${TEST_PATH}
 	@${RISCV64_OBJCOPY} -O verilog build/prog.elf build/prog.hex
 	@${RISCV64_NM} -n build/prog.elf > build/prog.sym
