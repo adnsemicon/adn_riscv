@@ -196,18 +196,18 @@ module adn_riscv_wb_mux_tb;
 
           // Grant vector check
           if (gnt_o === exp.exp_gnt) begin
-            note_case(1);
+            `NOTE_CASE(1)
           end else begin
-            note_case(0);
+            `NOTE_CASE(0)
             $display("[%s] [FAIL] Grant mismatch! Got: %b, Exp: %b [%0t]", test_name, gnt_o,
                      exp.exp_gnt, $realtime);
           end
 
           // Write enable check
           if (rd_en_o === exp.exp_rd_en) begin
-            note_case(1);
+            `NOTE_CASE(1)
           end else begin
-            note_case(0);
+            `NOTE_CASE(0)
             $display("[%s] [FAIL] Write enable mismatch! Got: %b, Exp: %b [%0t]", test_name,
                      rd_en_o, exp.exp_rd_en, $realtime);
           end
@@ -215,21 +215,21 @@ module adn_riscv_wb_mux_tb;
           // index and Data verification when transaction is active
           if (exp.exp_rd_en) begin
             if (rd_ridx_o === exp.exp_rd_ridx) begin
-              note_case(1);
+              `NOTE_CASE(1)
             end else begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display("[%s] [FAIL] Selected ridxess mismatch! Got: 0x%02x, Exp: 0x%02x [%0t]",
                        test_name, rd_ridx_o, exp.exp_rd_ridx, $realtime);
             end
 
             if (rd_data_o === exp.exp_rd_data) begin
-              note_case(1);
+              `NOTE_CASE(1)
               if (debug) begin
                 $display("[%s] [PASS] Mux output match! ridx: 0x%02x, Data: 0x%016x [%0t]",
                          test_name, rd_ridx_o, rd_data_o, $realtime);
               end
             end else begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display("[%s] [FAIL] Selected data mismatch! Got: 0x%016x, Exp: 0x%016x [%0t]",
                        test_name, rd_data_o, exp.exp_rd_data, $realtime);
             end
@@ -246,9 +246,9 @@ module adn_riscv_wb_mux_tb;
     apply_reset();
     #1ps;
     if (gnt_o === '0 && rd_en_o === 1'b0) begin
-      note_case(1);
+      `NOTE_CASE(1)
     end else begin
-      note_case(0);
+      `NOTE_CASE(0)
       $display("[%s] [FAIL] Default reset state check failed! gnt_o=%b, rd_en_o=%b [%0t]",
                test_name, gnt_o, rd_en_o, $realtime);
     end

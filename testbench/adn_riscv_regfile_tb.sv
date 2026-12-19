@@ -242,26 +242,26 @@ module adn_riscv_regfile_tb;
 
   `define CHECK_EQ(__EXP__, __GOT__, __LABEL__)                                 \
     if (``__EXP__`` === ``__GOT__``) begin                                      \
-      note_case(1);                                                             \
+      `NOTE_CASE(1)                                                             \
       if (debug) begin                                                         \
         $display(`"``__LABEL__`` MATCH: got=%0h exp=%0h [%0t]`",               \
                   ``__GOT__``, ``__EXP__``, $realtime);                        \
       end                                                                      \
     end else begin                                                             \
-      note_case(0);                                                            \
+      `NOTE_CASE(0)                                                            \
       $display(`"``__LABEL__`` MISMATCH: got=%0h exp=%0h [%0t]`",              \
                 ``__GOT__``, ``__EXP__``, $realtime);                          \
     end
 
   `define CHECK_BIT(__EXP__, __GOT__, __LABEL__)                                \
     if (``__EXP__`` === ``__GOT__``) begin                                      \
-      note_case(1);                                                             \
+      `NOTE_CASE(1)                                                             \
       if (debug) begin                                                         \
         $display(`"``__LABEL__`` MATCH: got=%0b exp=%0b [%0t]`",               \
                   ``__GOT__``, ``__EXP__``, $realtime);                        \
       end                                                                      \
     end else begin                                                             \
-      note_case(0);                                                            \
+      `NOTE_CASE(0)                                                            \
       $display(`"``__LABEL__`` MISMATCH: got=%0b exp=%0b [%0t]`",              \
                 ``__GOT__``, ``__EXP__``, $realtime);                          \
     end

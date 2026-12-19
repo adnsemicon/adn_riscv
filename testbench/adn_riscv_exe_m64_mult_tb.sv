@@ -453,7 +453,7 @@ module adn_riscv_exe_m64_mult_tb;
       
       end
     
-      note_case(result);
+      `NOTE_CASE(result)
     
       // Consume the output transaction.
       @(posedge clk_i);
@@ -529,7 +529,7 @@ module adn_riscv_exe_m64_mult_tb;
 
     if (!valid_o && ready_i) begin
       $display("PASS: TEST 1: RESET / IDLE");
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end
 
     else begin
@@ -538,7 +538,7 @@ module adn_riscv_exe_m64_mult_tb;
           valid_o,
           ready_i
       );
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
 
   endtask
@@ -958,7 +958,7 @@ module adn_riscv_exe_m64_mult_tb;
             wr_data_o,
             wr_addr_o
         );
-        note_case(1'b1);
+        `NOTE_CASE(1'b1)
 
       end
 
@@ -970,7 +970,7 @@ module adn_riscv_exe_m64_mult_tb;
             wr_addr_o,
             valid_o
         );
-        note_case(1'b0);
+        `NOTE_CASE(1'b0)
 
       end
 
@@ -985,12 +985,12 @@ module adn_riscv_exe_m64_mult_tb;
 
     if (!valid_o) begin
       $display("PASS: TEST 9: BACKPRESSURE RELEASE");
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end
 
     else begin
       $display("FAIL: TEST 9: BACKPRESSURE RELEASE");
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
 
   endtask

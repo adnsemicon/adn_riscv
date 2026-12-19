@@ -206,7 +206,7 @@ module adn_riscv_core_tb;
         end
         got_val = u_dut.u_regfile.regs[reg_idx];
         // $display("E:%h G:%h", exp_val, got_val);
-        note_case(exp_val === got_val);
+        `NOTE_CASE(exp_val === got_val)
       end
 
       // ------------------------------------------- FPR -------------------------------------------
@@ -219,7 +219,7 @@ module adn_riscv_core_tb;
         end
         got_val = u_dut.u_regfile.regs[reg_idx+32];
         // $display("E:%h G:%h", exp_val, got_val);
-        note_case(exp_val === got_val);
+        `NOTE_CASE(exp_val === got_val)
       end
     end
 
@@ -231,7 +231,7 @@ module adn_riscv_core_tb;
                sym["_EXP_MEM_START"], len);
       for (int addr = sym["_EXP_MEM_START"]; addr < sym["_GOT_MEM_START"]; addr++) begin
         $display("addr:%x exp:%x got:%x", addr, u_cache.read_8(addr), u_cache.read_8(addr + len));
-        note_case(u_cache.read_8(addr) === u_cache.read_8(addr + len));
+        `NOTE_CASE(u_cache.read_8(addr) === u_cache.read_8(addr + len))
       end
     end else if (sym.exists("_EXP_MEM_START") && sym.exists("_GOT_MEM_START"))
       $fatal(1, "Invalid memory checks configuration in assembly!");

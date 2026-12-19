@@ -162,7 +162,7 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= branch_next;
 
     @(negedge clk_i);
-    note_case(pipeline_clear_o === 1'b1);
+    `NOTE_CASE(pipeline_clear_o === 1'b1)
     assert (pipeline_clear_o === 1'b1)
     else $error("BTB/pipeline_clear_o not flushed");
 
@@ -172,7 +172,7 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= '0;
 
     @(negedge clk_i);
-    note_case(pipeline_pc_o === branch_next);
+    `NOTE_CASE(pipeline_pc_o === branch_next)
     assert (pipeline_pc_o === branch_next)
     else $error("Did not receive the next address");
 
@@ -184,13 +184,13 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= '0;
 
     @(negedge clk_i);
-    note_case(pipeline_pc_o === branch_pc && pipeline_clear_o === '0);
+    `NOTE_CASE(pipeline_pc_o === branch_pc && pipeline_clear_o === '0)
     assert (pipeline_pc_o === branch_pc && pipeline_clear_o === '0)
     else $error("Unexpected flush while checking the cached address");
 
     @(posedge clk_i);
     @(negedge clk_i);
-    note_case(pipeline_pc_o === branch_next);
+    `NOTE_CASE(pipeline_pc_o === branch_next)
     assert (pipeline_pc_o === branch_next)
     else $error("BTB did not cache target");
 
@@ -216,14 +216,14 @@ module adn_riscv_instr_fetch_tb;
     // check whether the pipeline_pc address match with the given address and
     // no flush is happening
     @(negedge clk_i);
-    note_case(pipeline_pc_o === branch_pc && pipeline_clear_o === 1'b0);
+    `NOTE_CASE(pipeline_pc_o === branch_pc && pipeline_clear_o === 1'b0)
     assert (pipeline_pc_o === branch_pc && pipeline_clear_o === 1'b0)
     else $error("Unexpected flush or wrong PC at cached branch");
 
     // after one clk cycle, check for the btb prediction
     @(posedge clk_i);
     @(negedge clk_i);
-    note_case(pipeline_pc_o === expected_pc);
+    `NOTE_CASE(pipeline_pc_o === expected_pc)
     assert (pipeline_pc_o === expected_pc)
     else $error("Expected PC = 0x%0h, got 0x%0h", expected_pc, pipeline_pc_o);
 
@@ -252,7 +252,7 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= next_pc;
 
     // Verify flush triggers because fetch predicted a jump, but EXEC went sequential (+4)
-    @(negedge clk_i) note_case(pipeline_clear_o === 1'b1);
+    @(negedge clk_i) `NOTE_CASE(pipeline_clear_o === 1'b1)
     assert (pipeline_clear_o === 1'b1)
     else $error("Expected flush did not happen");
 
@@ -264,7 +264,7 @@ module adn_riscv_instr_fetch_tb;
 
     // Verify PC moved to the sequential address (branch_pc + 4)
     @(negedge clk_i);
-    note_case(pipeline_pc_o === next_pc);
+    `NOTE_CASE(pipeline_pc_o === next_pc)
     assert (pipeline_pc_o === next_pc)
     else $error("Expected 0x%0h, Got: 0x%0h", next_pc, pipeline_pc_o);
   endtask
@@ -301,7 +301,7 @@ module adn_riscv_instr_fetch_tb;
       exe_next_addr_i <= current_target_pc;
 
       @(negedge clk_i);
-      note_case(pipeline_clear_o === 1'b1);
+      `NOTE_CASE(pipeline_clear_o === 1'b1)
       assert (pipeline_clear_o === 1'b1)
       else $error("Flush did not happen when learning entry %0d at 0x%0h", i, current_branch_pc);
 
@@ -328,7 +328,7 @@ module adn_riscv_instr_fetch_tb;
     exe_next_addr_i <= current_target_pc;
 
     @(negedge clk_i);
-    note_case(pipeline_clear_o === 1'b1);
+    `NOTE_CASE(pipeline_clear_o === 1'b1)
     assert (pipeline_clear_o === 1'b1)
     else $error("Expected flush on the 33rd jump at 0x%0h", current_branch_pc);
 
@@ -371,11 +371,11 @@ module adn_riscv_instr_fetch_tb;
     // Hold stall for N cycles: verify icache_req_o drops to 0 and PC remains frozen
     repeat (stall_cycles) begin
       @(negedge clk_i);
-      note_case(icache_req_o === 1'b0);
+      `NOTE_CASE(icache_req_o === 1'b0)
       assert (icache_req_o === 1'b0)
       else $error("Expected icache_req_o to be 0 but got %0d", icache_req_o);
 
-      note_case(pipeline_pc_o === frozen_pc);
+      `NOTE_CASE(pipeline_pc_o === frozen_pc)
       assert (pipeline_pc_o === frozen_pc)
       else
         $error("PC changed during stall!!! Expected: 0x%0h, Got: 0x%0h", frozen_pc, pipeline_pc_o);
@@ -386,13 +386,13 @@ module adn_riscv_instr_fetch_tb;
     pipeline_ready_i <= 1'b1;
 
     @(negedge clk_i);
-    note_case(icache_req_o === 1'b1 && pipeline_pc_o === frozen_pc);
+    `NOTE_CASE(icache_req_o === 1'b1 && pipeline_pc_o === frozen_pc)
     assert (icache_req_o === 1'b1 && pipeline_pc_o === frozen_pc)
     else $error("Expected icache_req_o = 1 at frozen PC 0x%0h before next edge", frozen_pc);
 
     @(posedge clk_i);
     @(negedge clk_i);
-    note_case(pipeline_pc_o === (frozen_pc + 32'd4));
+    `NOTE_CASE(pipeline_pc_o === (frozen_pc + 32'd4))
     assert (pipeline_pc_o === (frozen_pc + 32'd4))
     else
       $error(

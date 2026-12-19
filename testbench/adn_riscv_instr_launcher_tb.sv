@@ -245,10 +245,10 @@ module adn_riscv_instr_launcher_tb;
   // always prints a labeled line for every check, PASS or FAIL, with the test name and time.
   task automatic check(input string label, input bit cond);
     if (cond) begin
-      note_case(1);
+      `NOTE_CASE(1)
       $display("[%s] [PASS] %s [%0t]", test_name, label, $realtime);
     end else begin
-      note_case(0);
+      `NOTE_CASE(0)
       $display("[%s] [FAIL] %s [%0t]", test_name, label, $realtime);
     end
   endtask

@@ -175,13 +175,13 @@ module adn_riscv_instr_order_checker_tb;
     if ((arb_req_out === exp_arb_req) &&
         (locks_out   === exp_locks)   &&
         (mem_busy_out === exp_mem_busy)) begin
-      note_case(1);
+      `NOTE_CASE(1)
       if (debug) begin
         $display("[%s] [PASS] %s | arb_req=%0b, locks=0x%08h, mem_busy=%0b [%0t]", test_name,
                  case_desc, arb_req_out, locks_out, mem_busy_out, $realtime);
       end
     end else begin
-      note_case(0);
+      `NOTE_CASE(0)
       $display("[%s] [FAIL] %s Mismatch detected! [%0t]", test_name, case_desc, $realtime);
       if (arb_req_out !== exp_arb_req) begin
         $display("       arb_req: Got %0b, Expected %0b", arb_req_out, exp_arb_req);

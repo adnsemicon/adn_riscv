@@ -270,7 +270,7 @@ module adn_riscv_exe_m64_div_tb;
       timeout_cnt++;
       if (timeout_cnt > 100) begin
         $display("FAIL: %-40s | TIMEOUT waiting for valid_o", case_name);
-        note_case(1'b0);
+        `NOTE_CASE(1'b0)
         return;
       end
     end
@@ -294,7 +294,7 @@ module adn_riscv_exe_m64_div_tb;
           wb_o.sign);
     end
 
-    note_case(pass);
+    `NOTE_CASE(pass)
 
     @(posedge clk_i);
   endtask
@@ -323,10 +323,10 @@ module adn_riscv_exe_m64_div_tb;
 
     if (!valid_o && !ready_o) begin
       $display("PASS: TEST 1: RESET / IDLE");
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end else begin
       $display("FAIL: TEST 1: RESET / IDLE | valid_o=%b ready_o=%b", valid_o, ready_o);
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
   endtask
 
@@ -552,11 +552,11 @@ module adn_riscv_exe_m64_div_tb;
       @(posedge clk_i);
       #1;
       if (valid_o && (wr_data_o === exp_data_1) && (wr_addr_o === 6'd10) && (wr_size_o === 2'b11)) begin
-        note_case(1'b1);
+        `NOTE_CASE(1'b1)
       end else begin
         $display("FAIL: TEST 12: BACKPRESSURE HOLD | valid=%b data=%h (exp=%h) rd=%0d", valid_o,
                  wr_data_o, exp_data_1, wr_addr_o);
-        note_case(1'b0);
+        `NOTE_CASE(1'b0)
       end
     end
 
@@ -611,7 +611,7 @@ module adn_riscv_exe_m64_div_tb;
     op_i    = INVALID_INSTRUCTION;
 
     if (ok) $display("PASS: TEST 13: NON-DIVIDE OPS IGNORED");
-    note_case(ok);
+    `NOTE_CASE(ok)
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -735,7 +735,7 @@ module adn_riscv_exe_m64_div_tb;
 
       default: begin
         $display("ERROR: Unknown test name %s", test_name);
-        note_case(1'b0);
+        `NOTE_CASE(1'b0)
       end
     endcase
 

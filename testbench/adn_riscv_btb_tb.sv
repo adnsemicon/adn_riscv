@@ -100,10 +100,10 @@ module adn_riscv_btb_tb;
 
   task automatic check_bit(input string label, input logic expected, input logic actual);
     if (actual === expected) begin
-      note_case(1'b1);  // Record pass
+      `NOTE_CASE(1'b1)  // Record pass
       if (debug) $display("[PASS] %s: %0b", label, actual);  // Optional pass trace
     end else begin
-      note_case(1'b0);  // Record fail
+      `NOTE_CASE(1'b0)  // Record fail
       $error("[FAIL] %s: got=%0b expected=%0b", label, actual, expected);  // Report mismatch
     end
   endtask
@@ -111,10 +111,10 @@ module adn_riscv_btb_tb;
   task automatic check_addr(input string label, input logic [XLEN-1:0] expected,
                             input logic [XLEN-1:0] actual);
     if (actual === expected) begin
-      note_case(1'b1);  // Record pass
+      `NOTE_CASE(1'b1)  // Record pass
       if (debug) $display("[PASS] %s: 0x%016h", label, actual);  // Optional pass trace
     end else begin
-      note_case(1'b0);  // Record fail
+      `NOTE_CASE(1'b0)  // Record fail
       $error("[FAIL] %s: got=0x%016h expected=0x%016h", label, actual,
              expected);  // Report mismatch
     end

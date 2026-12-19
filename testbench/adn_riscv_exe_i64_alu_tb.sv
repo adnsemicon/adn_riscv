@@ -325,7 +325,7 @@ module adn_riscv_exe_i64_alu_tb;
                wb_o.size, exp_size, wb_valid_o, wb_o.sign);
     end
 
-    note_case(pass);
+    `NOTE_CASE(pass)
     @(posedge clk_i);
   endtask
 
@@ -383,7 +383,7 @@ module adn_riscv_exe_i64_alu_tb;
                wb32_o.size, wb_valid32_o, wb32_o.sign);
     end
 
-    note_case(pass);
+    `NOTE_CASE(pass)
     @(posedge clk_i);
   endtask
 
@@ -398,11 +398,11 @@ module adn_riscv_exe_i64_alu_tb;
 
     if (!wb_valid_o && !ready_o && !wb_valid32_o && !ready32_o) begin
       $display("PASS: TEST 1: RESET / IDLE");
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end else begin
       $display("FAIL: TEST 1: RESET / IDLE | wb_v=%b rdy=%b wb_v32=%b rdy32=%b",
                wb_valid_o, ready_o, wb_valid32_o, ready32_o);
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
   endtask
 
@@ -621,7 +621,7 @@ module adn_riscv_exe_i64_alu_tb;
           $display("FAIL: TEST 9 stream[%0d] %s | DATA=%h exp=%h V=%b",
                    i - 1, stream_ops[i-1].name, wb_o.data, exp_d, wb_valid_o);
         end
-        note_case(pass);
+        `NOTE_CASE(pass)
       end
 
       op_i    = stream_ops[i];
@@ -634,7 +634,7 @@ module adn_riscv_exe_i64_alu_tb;
       #1;
       if (ready_o !== 1'b1) begin
         $display("FAIL: TEST 9 ready_o low during streaming at i=%0d", i);
-        note_case(1'b0);
+        `NOTE_CASE(1'b0)
       end
       @(posedge clk_i);
     end
@@ -652,11 +652,11 @@ module adn_riscv_exe_i64_alu_tb;
       $display("FAIL: TEST 9 stream[15] %s | DATA=%h exp=%h V=%b",
                stream_ops[15].name, wb_o.data, exp_d, wb_valid_o);
     end
-    note_case(pass);
+    `NOTE_CASE(pass)
 
     @(posedge clk_i);
     @(negedge clk_i);
-    note_case(wb_valid_o === 1'b0);
+    `NOTE_CASE(wb_valid_o === 1'b0)
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -698,7 +698,7 @@ module adn_riscv_exe_i64_alu_tb;
         $display("FAIL: TEST 10 hold[%0d] | V=%b data=%h rd=%0d rdy=%b",
                  i, wb_valid_o, wb_o.data, wb_o.ridx, ready_o);
       end
-      note_case(ok);
+      `NOTE_CASE(ok)
       @(posedge clk_i);
     end
 
@@ -708,7 +708,7 @@ module adn_riscv_exe_i64_alu_tb;
     #1;
     ok = (ready_o === 1'b1);
     if (!ok) $display("FAIL: TEST 10 turnaround ready_o=%b", ready_o);
-    note_case(ok);
+    `NOTE_CASE(ok)
     @(posedge clk_i);
 
     @(negedge clk_i);
@@ -718,11 +718,11 @@ module adn_riscv_exe_i64_alu_tb;
          (wb_o.ridx === 6'd11) && (wb_o.size === 2'b11);
     if (!ok) $display("FAIL: TEST 10 op2 | V=%b data=%h (exp=%h) rd=%0d",
                       wb_valid_o, wb_o.data, exp_2, wb_o.ridx);
-    note_case(ok);
+    `NOTE_CASE(ok)
 
     @(posedge clk_i);
     @(negedge clk_i);
-    note_case(wb_valid_o === 1'b0);
+    `NOTE_CASE(wb_valid_o === 1'b0)
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -765,7 +765,7 @@ module adn_riscv_exe_i64_alu_tb;
     op_i    = INVALID_INSTRUCTION;
 
     if (ok) $display("PASS: TEST 11: NON-ALU OPS IGNORED");
-    note_case(ok);
+    `NOTE_CASE(ok)
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -822,7 +822,7 @@ module adn_riscv_exe_i64_alu_tb;
     op32_i    = INVALID_INSTRUCTION;
 
     if (ok) $display("PASS: TEST 12: RV32 REJECTS *W OPS");
-    note_case(ok);
+    `NOTE_CASE(ok)
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -942,7 +942,7 @@ module adn_riscv_exe_i64_alu_tb;
 
       default: begin
         $display("ERROR: Unknown test name %s", test_name);
-        note_case(1'b0);
+        `NOTE_CASE(1'b0)
       end
     endcase
 

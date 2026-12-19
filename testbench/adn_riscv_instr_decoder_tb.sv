@@ -156,7 +156,7 @@ module adn_riscv_instr_decoder_tb;
   task automatic check_field(input string tc_name, input string field_name, input bit match,
                              input string got, input string exp);
 
-    note_case(match);  // Update common TB result counter
+    `NOTE_CASE(match)  // Update common TB result counter
 
     if (!match) begin
       tc_fail_count++;  // Record field mismatch
