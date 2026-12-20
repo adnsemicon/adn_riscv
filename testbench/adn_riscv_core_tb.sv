@@ -225,8 +225,6 @@ module adn_riscv_core_tb;
     if (sym.exists("_EXP_MEM_START") && sym.exists("_GOT_MEM_START")) begin
       int len;
       len = sym["_GOT_MEM_START"] - sym["_EXP_MEM_START"];
-      $display("_GOT_MEM_START:%x _EXP_MEM_START:%x len:%0d", sym["_GOT_MEM_START"],
-               sym["_EXP_MEM_START"], len);
       for (int addr = sym["_EXP_MEM_START"]; addr < sym["_GOT_MEM_START"]; addr++) begin
         `NOTE_CASE(u_cache.read_8(addr) === u_cache.read_8(addr + len), 1,
                    ("src[0x%x]:0x%x dst[0x%x]:0x%x", addr, u_cache.read_8(addr
