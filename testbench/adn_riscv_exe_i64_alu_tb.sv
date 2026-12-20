@@ -33,10 +33,11 @@ See LICENSE file in the project root for full license information
 
 module adn_riscv_exe_i64_alu_tb;
 
+  `TESTBENCH_SETUP
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // IMPORTS & TYPEDEFS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-
 
   import adn_riscv_pkg::*;
 
@@ -94,8 +95,8 @@ module adn_riscv_exe_i64_alu_tb;
       .addr_t(generic_addr_t),
       .wb_t  (generic_wb_t)
   ) dut (
-      .arst_ni     (arst_ni),
-      .clk_i       (clk_i),
+      .arst_ni(arst_ni),
+      .clk_i  (clk_i),
 
       .op_i        (op_i),
       .rd_i        (rd_i),
@@ -106,9 +107,9 @@ module adn_riscv_exe_i64_alu_tb;
       .task_valid_i(valid_i),
       .task_ready_o(ready_o),
 
-      .wb_o        (wb_o),
-      .wb_valid_o  (wb_valid_o),
-      .wb_ready_i  (wb_ready_i)
+      .wb_o      (wb_o),
+      .wb_valid_o(wb_valid_o),
+      .wb_ready_i(wb_ready_i)
   );
 
   adn_riscv_exe_i64_alu #(
@@ -118,8 +119,8 @@ module adn_riscv_exe_i64_alu_tb;
       .addr_t(rv32_addr_t),
       .wb_t  (rv32_wb_t)
   ) dut32 (
-      .arst_ni     (arst_ni),
-      .clk_i       (clk_i),
+      .arst_ni(arst_ni),
+      .clk_i  (clk_i),
 
       .op_i        (op32_i),
       .rd_i        (rd32_i),
@@ -130,9 +131,9 @@ module adn_riscv_exe_i64_alu_tb;
       .task_valid_i(valid32_i),
       .task_ready_o(ready32_o),
 
-      .wb_o        (wb32_o),
-      .wb_valid_o  (wb_valid32_o),
-      .wb_ready_i  (wb_ready32_i)
+      .wb_o      (wb32_o),
+      .wb_valid_o(wb_valid32_o),
+      .wb_ready_i(wb_ready32_i)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -182,12 +183,8 @@ module adn_riscv_exe_i64_alu_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   function automatic logic [63:0] calculate_expected_rv64(
-      input rv_op_t      op,
-      input logic [63:0] rs1,
-      input logic [63:0] rs2,
-      input logic [63:0] imm,
-      input logic [31:0] pc
-  );
+      input rv_op_t op, input logic [63:0] rs1, input logic [63:0] rs2, input logic [63:0] imm,
+      input logic [31:0] pc);
     logic [31:0] w32;
     case (op)
       LUI:   return imm;
@@ -225,12 +222,8 @@ module adn_riscv_exe_i64_alu_tb;
   endfunction
 
   function automatic logic [31:0] calculate_expected_rv32(
-      input rv_op_t      op,
-      input logic [31:0] rs1,
-      input logic [31:0] rs2,
-      input logic [31:0] imm,
-      input logic [31:0] pc
-  );
+      input rv_op_t op, input logic [31:0] rs1, input logic [31:0] rs2, input logic [31:0] imm,
+      input logic [31:0] pc);
     case (op)
       LUI:   return imm;
       AUIPC: return pc + imm;
@@ -268,15 +261,9 @@ module adn_riscv_exe_i64_alu_tb;
   // TRANSACTION HELPERS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  task automatic run_rv64_op(
-      input rv_op_t        op,
-      input logic   [63:0] rs1,
-      input logic   [63:0] rs2,
-      input logic   [63:0] imm,
-      input logic   [31:0] pc,
-      input logic   [ 5:0] rd,
-      input string         case_name
-  );
+  task automatic run_rv64_op(input rv_op_t op, input logic [63:0] rs1, input logic [63:0] rs2,
+                             input logic [63:0] imm, input logic [31:0] pc, input logic [5:0] rd,
+                             input string case_name);
     logic [63:0] exp_data;
     logic [ 1:0] exp_size;
     logic        pass;
@@ -315,28 +302,23 @@ module adn_riscv_exe_i64_alu_tb;
 
     if (pass) begin
       if (debug) begin
-        $display("PASS: %-42s | OP=%-6s | DATA=%h | RD=%0d | SIZE=%b",
-                 case_name, op.name, wb_o.data, wb_o.ridx, wb_o.size);
+        $display("PASS: %-42s | OP=%-6s | DATA=%h | RD=%0d | SIZE=%b", case_name, op.name,
+                 wb_o.data, wb_o.ridx, wb_o.size);
       end
     end else begin
-      $display("FAIL: %-42s | OP=%-6s | DATA=%h (exp=%h) | RD=%0d (exp=%0d) | SIZE=%b (exp=%b) | V=%b S=%b",
-               case_name, op.name, wb_o.data, exp_data, wb_o.ridx, rd,
-               wb_o.size, exp_size, wb_valid_o, wb_o.sign);
+      $display(
+          "FAIL: %-42s | OP=%-6s | DATA=%h (exp=%h) | RD=%0d (exp=%0d) | SIZE=%b (exp=%b) | V=%b S=%b",
+          case_name, op.name, wb_o.data, exp_data, wb_o.ridx, rd, wb_o.size, exp_size, wb_valid_o,
+          wb_o.sign);
     end
 
     `NOTE_CASE(pass)
     @(posedge clk_i);
   endtask
 
-  task automatic run_rv32_op(
-      input rv_op_t        op,
-      input logic   [31:0] rs1,
-      input logic   [31:0] rs2,
-      input logic   [31:0] imm,
-      input logic   [31:0] pc,
-      input logic   [ 4:0] rd,
-      input string         case_name
-  );
+  task automatic run_rv32_op(input rv_op_t op, input logic [31:0] rs1, input logic [31:0] rs2,
+                             input logic [31:0] imm, input logic [31:0] pc, input logic [4:0] rd,
+                             input string case_name);
     logic [31:0] exp_data;
     logic        pass;
 
@@ -373,13 +355,13 @@ module adn_riscv_exe_i64_alu_tb;
 
     if (pass) begin
       if (debug) begin
-        $display("PASS: %-42s | OP=%-6s | DATA=%h | RD=%0d | SIZE=%b",
-                 case_name, op.name, wb32_o.data, wb32_o.ridx, wb32_o.size);
+        $display("PASS: %-42s | OP=%-6s | DATA=%h | RD=%0d | SIZE=%b", case_name, op.name,
+                 wb32_o.data, wb32_o.ridx, wb32_o.size);
       end
     end else begin
       $display("FAIL: %-42s | OP=%-6s | DATA=%h (exp=%h) | RD=%0d (exp=%0d) | SIZE=%b | V=%b S=%b",
-               case_name, op.name, wb32_o.data, exp_data, wb32_o.ridx, rd,
-               wb32_o.size, wb_valid32_o, wb32_o.sign);
+               case_name, op.name, wb32_o.data, exp_data, wb32_o.ridx, rd, wb32_o.size,
+               wb_valid32_o, wb32_o.sign);
     end
 
     `NOTE_CASE(pass)
@@ -399,8 +381,8 @@ module adn_riscv_exe_i64_alu_tb;
       $display("PASS: TEST 1: RESET / IDLE");
       `NOTE_CASE(1'b1)
     end else begin
-      $display("FAIL: TEST 1: RESET / IDLE | wb_v=%b rdy=%b wb_v32=%b rdy32=%b",
-               wb_valid_o, ready_o, wb_valid32_o, ready32_o);
+      $display("FAIL: TEST 1: RESET / IDLE | wb_v=%b rdy=%b wb_v32=%b rdy32=%b", wb_valid_o,
+               ready_o, wb_valid32_o, ready32_o);
       `NOTE_CASE(1'b0)
     end
   endtask
@@ -413,19 +395,19 @@ module adn_riscv_exe_i64_alu_tb;
     $display("\n========== TEST 2: LUI / AUIPC ==========");
     reset_dut();
 
-    run_rv64_op(LUI,   64'hDEAD_BEEF_1234_5678, 64'hCAFE_BABE_8765_4321,
-                64'h0000_0000_1234_5000, 32'h8000_0000, 6'd1, "TEST 2.1: LUI positive imm");
-    run_rv64_op(LUI,   64'h1111_2222_3333_4444, 64'h5555_6666_7777_8888,
-                64'hFFFF_FFFF_8000_0000, 32'h0000_1000, 6'd2, "TEST 2.2: LUI sign-extended imm");
-    run_rv64_op(LUI,   64'hFFFF_FFFF_FFFF_FFFF, 64'h0,
-                64'h0000_0000_0000_0000, 32'hFFFF_FFFC, 6'd3, "TEST 2.3: LUI zero imm");
+    run_rv64_op(LUI, 64'hDEAD_BEEF_1234_5678, 64'hCAFE_BABE_8765_4321, 64'h0000_0000_1234_5000,
+                32'h8000_0000, 6'd1, "TEST 2.1: LUI positive imm");
+    run_rv64_op(LUI, 64'h1111_2222_3333_4444, 64'h5555_6666_7777_8888, 64'hFFFF_FFFF_8000_0000,
+                32'h0000_1000, 6'd2, "TEST 2.2: LUI sign-extended imm");
+    run_rv64_op(LUI, 64'hFFFF_FFFF_FFFF_FFFF, 64'h0, 64'h0000_0000_0000_0000, 32'hFFFF_FFFC, 6'd3,
+                "TEST 2.3: LUI zero imm");
 
-    run_rv64_op(AUIPC, 64'hDEAD_BEEF_DEAD_BEEF, 64'h0,
-                64'h0000_0000_0001_0000, 32'h8000_0000, 6'd4, "TEST 2.4: AUIPC pos offset");
-    run_rv64_op(AUIPC, 64'h0, 64'h0,
-                64'hFFFF_FFFF_FFFF_F000, 32'h0000_2000, 6'd5, "TEST 2.5: AUIPC neg offset");
-    run_rv64_op(AUIPC, 64'h0, 64'h0,
-                64'h0000_0000_0000_1000, 32'hFFFF_F800, 6'd6, "TEST 2.6: AUIPC PC wrap into bit32");
+    run_rv64_op(AUIPC, 64'hDEAD_BEEF_DEAD_BEEF, 64'h0, 64'h0000_0000_0001_0000, 32'h8000_0000, 6'd4,
+                "TEST 2.4: AUIPC pos offset");
+    run_rv64_op(AUIPC, 64'h0, 64'h0, 64'hFFFF_FFFF_FFFF_F000, 32'h0000_2000, 6'd5,
+                "TEST 2.5: AUIPC neg offset");
+    run_rv64_op(AUIPC, 64'h0, 64'h0, 64'h0000_0000_0000_1000, 32'hFFFF_F800, 6'd6,
+                "TEST 2.6: AUIPC PC wrap into bit32");
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -441,14 +423,14 @@ module adn_riscv_exe_i64_alu_tb;
     run_rv64_op(ADDI, 64'h7FFF_FFFF_FFFF_FFFF, 64'd0, 64'd1, 32'h0, 6'd3,
                 "TEST 3.3: ADDI INT64_MAX + 1 wrap");
 
-    run_rv64_op(ADD,  64'hFFFF_FFFF_FFFF_FFFF, 64'd1, 64'd0, 32'h0, 6'd4, "TEST 3.4: ADD -1 + 1");
-    run_rv64_op(ADD,  64'h8000_0000_0000_0000, 64'h8000_0000_0000_0000, 64'd0, 32'h0, 6'd5,
+    run_rv64_op(ADD, 64'hFFFF_FFFF_FFFF_FFFF, 64'd1, 64'd0, 32'h0, 6'd4, "TEST 3.4: ADD -1 + 1");
+    run_rv64_op(ADD, 64'h8000_0000_0000_0000, 64'h8000_0000_0000_0000, 64'd0, 32'h0, 6'd5,
                 "TEST 3.5: ADD MIN + MIN wrap");
 
-    run_rv64_op(SUB,  64'd50, 64'd120, 64'd0, 32'h0, 6'd6, "TEST 3.6: SUB 50 - 120");
-    run_rv64_op(SUB,  64'h8000_0000_0000_0000, 64'd1, 64'd0, 32'h0, 6'd7,
+    run_rv64_op(SUB, 64'd50, 64'd120, 64'd0, 32'h0, 6'd6, "TEST 3.6: SUB 50 - 120");
+    run_rv64_op(SUB, 64'h8000_0000_0000_0000, 64'd1, 64'd0, 32'h0, 6'd7,
                 "TEST 3.7: SUB INT64_MIN - 1 wrap");
-    run_rv64_op(SUB,  64'hDEAD_BEEF_CAFE_BABE, 64'hDEAD_BEEF_CAFE_BABE, 64'd0, 32'h0, 6'd8,
+    run_rv64_op(SUB, 64'hDEAD_BEEF_CAFE_BABE, 64'hDEAD_BEEF_CAFE_BABE, 64'd0, 32'h0, 6'd8,
                 "TEST 3.8: SUB x - x");
   endtask
 
@@ -460,23 +442,23 @@ module adn_riscv_exe_i64_alu_tb;
     $display("\n========== TEST 4: COMPARE ==========");
     reset_dut();
 
-    run_rv64_op(SLTI,  -64'sd1, 64'd0, 64'd1, 32'h0, 6'd1, "TEST 4.1: SLTI -1 < 1");
-    run_rv64_op(SLTI,  64'd1, 64'd0, -64'sd1, 32'h0, 6'd2, "TEST 4.2: SLTI 1 < -1");
-    run_rv64_op(SLTI,  64'd42, 64'd0, 64'd42, 32'h0, 6'd3, "TEST 4.3: SLTI equal");
+    run_rv64_op(SLTI, -64'sd1, 64'd0, 64'd1, 32'h0, 6'd1, "TEST 4.1: SLTI -1 < 1");
+    run_rv64_op(SLTI, 64'd1, 64'd0, -64'sd1, 32'h0, 6'd2, "TEST 4.2: SLTI 1 < -1");
+    run_rv64_op(SLTI, 64'd42, 64'd0, 64'd42, 32'h0, 6'd3, "TEST 4.3: SLTI equal");
 
     run_rv64_op(SLTIU, -64'sd1, 64'd0, 64'd1, 32'h0, 6'd4, "TEST 4.4: SLTIU UINT_MAX < 1");
     run_rv64_op(SLTIU, 64'd1, 64'd0, -64'sd1, 32'h0, 6'd5, "TEST 4.5: SLTIU 1 < UINT_MAX");
     run_rv64_op(SLTIU, 64'h8000_0000_0000_0000, 64'd0, 64'h8000_0000_0000_0000, 32'h0, 6'd6,
                 "TEST 4.6: SLTIU equal MSB");
 
-    run_rv64_op(SLT,   64'h8000_0000_0000_0000, 64'h7FFF_FFFF_FFFF_FFFF, 64'd0, 32'h0, 6'd7,
+    run_rv64_op(SLT, 64'h8000_0000_0000_0000, 64'h7FFF_FFFF_FFFF_FFFF, 64'd0, 32'h0, 6'd7,
                 "TEST 4.7: SLT INT64_MIN < INT64_MAX");
-    run_rv64_op(SLT,   64'h7FFF_FFFF_FFFF_FFFF, 64'h8000_0000_0000_0000, 64'd0, 32'h0, 6'd8,
+    run_rv64_op(SLT, 64'h7FFF_FFFF_FFFF_FFFF, 64'h8000_0000_0000_0000, 64'd0, 32'h0, 6'd8,
                 "TEST 4.8: SLT INT64_MAX < INT64_MIN");
 
-    run_rv64_op(SLTU,  64'h7FFF_FFFF_FFFF_FFFF, 64'h8000_0000_0000_0000, 64'd0, 32'h0, 6'd9,
+    run_rv64_op(SLTU, 64'h7FFF_FFFF_FFFF_FFFF, 64'h8000_0000_0000_0000, 64'd0, 32'h0, 6'd9,
                 "TEST 4.9: SLTU 2^63-1 < 2^63");
-    run_rv64_op(SLTU,  64'd0, 64'd1, 64'd0, 32'h0, 6'd10, "TEST 4.10: SLTU 0 < 1");
+    run_rv64_op(SLTU, 64'd0, 64'd1, 64'd0, 32'h0, 6'd10, "TEST 4.10: SLTU 0 < 1");
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -489,15 +471,15 @@ module adn_riscv_exe_i64_alu_tb;
 
     run_rv64_op(XORI, 64'hA5A5_5A5A_1234_5678, 64'd0, 64'hFFFF_FFFF_FFFF_FFFF, 32'h0, 6'd1,
                 "TEST 5.1: XORI bitwise invert");
-    run_rv64_op(ORI,  64'hF000_0000_0000_000F, 64'd0, 64'h0000_0000_0000_0FF0, 32'h0, 6'd2,
+    run_rv64_op(ORI, 64'hF000_0000_0000_000F, 64'd0, 64'h0000_0000_0000_0FF0, 32'h0, 6'd2,
                 "TEST 5.2: ORI mask");
     run_rv64_op(ANDI, 64'hFFFF_FFFF_DEAD_BEEF, 64'd0, 64'h0000_0000_0000_0FFF, 32'h0, 6'd3,
                 "TEST 5.3: ANDI low-12 mask");
-    run_rv64_op(XOR,  64'hDEAD_BEEF_CAFE_BABE, 64'hDEAD_BEEF_CAFE_BABE, 64'd0, 32'h0, 6'd4,
+    run_rv64_op(XOR, 64'hDEAD_BEEF_CAFE_BABE, 64'hDEAD_BEEF_CAFE_BABE, 64'd0, 32'h0, 6'd4,
                 "TEST 5.4: XOR x ^ x = 0");
-    run_rv64_op(OR,   64'hAAAA_AAAA_AAAA_AAAA, 64'h5555_5555_5555_5555, 64'd0, 32'h0, 6'd5,
+    run_rv64_op(OR, 64'hAAAA_AAAA_AAAA_AAAA, 64'h5555_5555_5555_5555, 64'd0, 32'h0, 6'd5,
                 "TEST 5.5: OR alt bits");
-    run_rv64_op(AND,  64'hF0F0_F0F0_F0F0_F0F0, 64'h0FF0_0FF0_0FF0_0FF0, 64'd0, 32'h0, 6'd6,
+    run_rv64_op(AND, 64'hF0F0_F0F0_F0F0_F0F0, 64'h0FF0_0FF0_0FF0_0FF0, 64'd0, 32'h0, 6'd6,
                 "TEST 5.6: AND nibble mask");
   endtask
 
@@ -509,11 +491,13 @@ module adn_riscv_exe_i64_alu_tb;
     $display("\n========== TEST 6: 64-BIT SHIFTS ==========");
     reset_dut();
 
-    run_rv64_op(SLLI, 64'h0000_0000_0000_0001, 64'd0, 64'd0,  32'h0, 6'd1, "TEST 6.1: SLLI sh=0");
+    run_rv64_op(SLLI, 64'h0000_0000_0000_0001, 64'd0, 64'd0, 32'h0, 6'd1, "TEST 6.1: SLLI sh=0");
     run_rv64_op(SLLI, 64'h0000_0000_0000_0001, 64'd0, 64'd63, 32'h0, 6'd2, "TEST 6.2: SLLI sh=63");
     run_rv64_op(SRLI, 64'h8000_0000_0000_0000, 64'd0, 64'd63, 32'h0, 6'd3, "TEST 6.3: SRLI sh=63");
-    run_rv64_op(SRAI, 64'h8000_0000_0000_0000, 64'd0, 64'd63, 32'h0, 6'd4, "TEST 6.4: SRAI neg sh=63");
-    run_rv64_op(SRAI, 64'h7FFF_FFFF_FFFF_FFFF, 64'd0, 64'd32, 32'h0, 6'd5, "TEST 6.5: SRAI pos sh=32");
+    run_rv64_op(SRAI, 64'h8000_0000_0000_0000, 64'd0, 64'd63, 32'h0, 6'd4,
+                "TEST 6.4: SRAI neg sh=63");
+    run_rv64_op(SRAI, 64'h7FFF_FFFF_FFFF_FFFF, 64'd0, 64'd32, 32'h0, 6'd5,
+                "TEST 6.5: SRAI pos sh=32");
 
     // Register shifts mask rs2[5:0] and ignore rs2[63:6]
     run_rv64_op(SLL, 64'h0000_0000_1234_5678, 64'hFFFF_FFFF_FFFF_FFC0, 64'd0, 32'h0, 6'd6,
@@ -538,13 +522,13 @@ module adn_riscv_exe_i64_alu_tb;
                 "TEST 7.1: ADDIW INT32_MAX+1 sext");
     run_rv64_op(ADDIW, 64'h1234_5678_8000_0000, 64'd0, 64'hFFFF_FFFF_FFFF_FFFF, 32'h0, 6'd2,
                 "TEST 7.2: ADDIW INT32_MIN-1 sext");
-    run_rv64_op(ADDW,  64'hAAAA_BBBB_0000_0010, 64'hCCCC_DDDD_7FFF_FFF0, 64'd0, 32'h0, 6'd3,
+    run_rv64_op(ADDW, 64'hAAAA_BBBB_0000_0010, 64'hCCCC_DDDD_7FFF_FFF0, 64'd0, 32'h0, 6'd3,
                 "TEST 7.3: ADDW bit31=1 sext");
-    run_rv64_op(ADDW,  64'hFFFF_FFFF_FFFF_FFFF, 64'h0000_0000_0000_0001, 64'd0, 32'h0, 6'd4,
+    run_rv64_op(ADDW, 64'hFFFF_FFFF_FFFF_FFFF, 64'h0000_0000_0000_0001, 64'd0, 32'h0, 6'd4,
                 "TEST 7.4: ADDW -1 + 1 = 0");
-    run_rv64_op(SUBW,  64'h1111_2222_0000_0000, 64'h3333_4444_0000_0001, 64'd0, 32'h0, 6'd5,
+    run_rv64_op(SUBW, 64'h1111_2222_0000_0000, 64'h3333_4444_0000_0001, 64'd0, 32'h0, 6'd5,
                 "TEST 7.5: SUBW 0 - 1 = -1 sext");
-    run_rv64_op(SUBW,  64'hDEAD_BEEF_8000_0000, 64'hCAFE_BABE_0000_0001, 64'd0, 32'h0, 6'd6,
+    run_rv64_op(SUBW, 64'hDEAD_BEEF_8000_0000, 64'hCAFE_BABE_0000_0001, 64'd0, 32'h0, 6'd6,
                 "TEST 7.6: SUBW INT32_MIN - 1 pos");
   endtask
 
@@ -558,7 +542,7 @@ module adn_riscv_exe_i64_alu_tb;
 
     run_rv64_op(SLLIW, 64'hDEAD_BEEF_0000_0001, 64'd0, 64'd31, 32'h0, 6'd1,
                 "TEST 8.1: SLLIW 1<<31 sext");
-    run_rv64_op(SRLIW, 64'hFFFF_FFFF_8000_0000, 64'd0, 64'd1,  32'h0, 6'd2,
+    run_rv64_op(SRLIW, 64'hFFFF_FFFF_8000_0000, 64'd0, 64'd1, 32'h0, 6'd2,
                 "TEST 8.2: SRLIW zero-fill bit31");
     run_rv64_op(SRAIW, 64'h0000_0000_8000_0000, 64'd0, 64'd31, 32'h0, 6'd3,
                 "TEST 8.3: SRAIW sign-fill");
@@ -579,22 +563,36 @@ module adn_riscv_exe_i64_alu_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   task automatic test_9_streaming_throughput();
-    rv_op_t      stream_ops[16];
-    logic [63:0] stream_rs1[16];
-    logic [63:0] stream_rs2[16];
-    logic [63:0] stream_imm[16];
-    logic [31:0] stream_pc[16];
-    logic [ 5:0] stream_rd[16];
-    logic [63:0] exp_d;
-    logic [ 1:0] exp_s;
-    logic        pass;
+    rv_op_t        stream_ops[16];
+    logic   [63:0] stream_rs1[16];
+    logic   [63:0] stream_rs2[16];
+    logic   [63:0] stream_imm[16];
+    logic   [31:0] stream_pc [16];
+    logic   [ 5:0] stream_rd [16];
+    logic   [63:0] exp_d;
+    logic   [ 1:0] exp_s;
+    logic          pass;
 
     $display("\n========== TEST 9: STREAMING THROUGHPUT ==========");
     reset_dut();
 
     stream_ops = '{
-      LUI, AUIPC, ADDI, SLTI, SLTIU, XORI, ORI, ANDI,
-      ADD, SUB, SLL, SRL, SRA, ADDIW, SUBW, SRAW
+        LUI,
+        AUIPC,
+        ADDI,
+        SLTI,
+        SLTIU,
+        XORI,
+        ORI,
+        ANDI,
+        ADD,
+        SUB,
+        SLL,
+        SRL,
+        SRA,
+        ADDIW,
+        SUBW,
+        SRAW
     };
 
     for (int i = 0; i < 16; i++) begin
@@ -610,15 +608,14 @@ module adn_riscv_exe_i64_alu_tb;
     for (int i = 0; i < 16; i++) begin
       @(negedge clk_i);
       if (i > 0) begin
-        exp_d = calculate_expected_rv64(
-            stream_ops[i-1], stream_rs1[i-1], stream_rs2[i-1], stream_imm[i-1], stream_pc[i-1]
-        );
+        exp_d = calculate_expected_rv64(stream_ops[i-1], stream_rs1[i-1], stream_rs2[i-1],
+                                        stream_imm[i-1], stream_pc[i-1]);
         exp_s = expected_op_size(stream_ops[i-1]);
         pass  = (wb_valid_o === 1'b1) && (wb_o.data === exp_d) &&
                 (wb_o.ridx === stream_rd[i-1]) && (wb_o.size === exp_s) && (wb_o.sign === 1'b1);
         if (!pass) begin
-          $display("FAIL: TEST 9 stream[%0d] %s | DATA=%h exp=%h V=%b",
-                   i - 1, stream_ops[i-1].name, wb_o.data, exp_d, wb_valid_o);
+          $display("FAIL: TEST 9 stream[%0d] %s | DATA=%h exp=%h V=%b", i - 1,
+                   stream_ops[i-1].name, wb_o.data, exp_d, wb_valid_o);
         end
         `NOTE_CASE(pass)
       end
@@ -640,16 +637,15 @@ module adn_riscv_exe_i64_alu_tb;
 
     @(negedge clk_i);
     valid_i = 1'b0;
-    op_i    = INVALID_INSTRUCTION;
-    exp_d = calculate_expected_rv64(
-        stream_ops[15], stream_rs1[15], stream_rs2[15], stream_imm[15], stream_pc[15]
-    );
+    op_i = INVALID_INSTRUCTION;
+    exp_d = calculate_expected_rv64(stream_ops[15], stream_rs1[15], stream_rs2[15], stream_imm[15],
+                                    stream_pc[15]);
     exp_s = expected_op_size(stream_ops[15]);
     pass  = (wb_valid_o === 1'b1) && (wb_o.data === exp_d) &&
             (wb_o.ridx === stream_rd[15]) && (wb_o.size === exp_s) && (wb_o.sign === 1'b1);
     if (!pass) begin
-      $display("FAIL: TEST 9 stream[15] %s | DATA=%h exp=%h V=%b",
-               stream_ops[15].name, wb_o.data, exp_d, wb_valid_o);
+      $display("FAIL: TEST 9 stream[15] %s | DATA=%h exp=%h V=%b", stream_ops[15].name, wb_o.data,
+               exp_d, wb_valid_o);
     end
     `NOTE_CASE(pass)
 
@@ -664,13 +660,13 @@ module adn_riscv_exe_i64_alu_tb;
 
   task automatic test_10_backpressure();
     logic [63:0] exp_1, exp_2;
-    logic        ok;
+    logic ok;
 
     $display("\n========== TEST 10: BACKPRESSURE ==========");
     reset_dut();
 
     exp_1 = calculate_expected_rv64(ADD, 64'd123, 64'd456, 64'd0, 32'h0);
-    exp_2 = calculate_expected_rv64(SUB, 64'd500, 64'd75,  64'd0, 32'h0);
+    exp_2 = calculate_expected_rv64(SUB, 64'd500, 64'd75, 64'd0, 32'h0);
 
     // Issue op1 with downstream stalled
     @(negedge clk_i);
@@ -694,8 +690,8 @@ module adn_riscv_exe_i64_alu_tb;
       ok = (wb_valid_o === 1'b1) && (wb_o.data === exp_1) &&
            (wb_o.ridx === 6'd10) && (wb_o.size === 2'b11) && (ready_o === 1'b0);
       if (!ok) begin
-        $display("FAIL: TEST 10 hold[%0d] | V=%b data=%h rd=%0d rdy=%b",
-                 i, wb_valid_o, wb_o.data, wb_o.ridx, ready_o);
+        $display("FAIL: TEST 10 hold[%0d] | V=%b data=%h rd=%0d rdy=%b", i, wb_valid_o, wb_o.data,
+                 wb_o.ridx, ready_o);
       end
       `NOTE_CASE(ok)
       @(posedge clk_i);
@@ -712,11 +708,17 @@ module adn_riscv_exe_i64_alu_tb;
 
     @(negedge clk_i);
     valid_i = 1'b0;
-    op_i    = INVALID_INSTRUCTION;
+    op_i = INVALID_INSTRUCTION;
     ok = (wb_valid_o === 1'b1) && (wb_o.data === exp_2) &&
          (wb_o.ridx === 6'd11) && (wb_o.size === 2'b11);
-    if (!ok) $display("FAIL: TEST 10 op2 | V=%b data=%h (exp=%h) rd=%0d",
-                      wb_valid_o, wb_o.data, exp_2, wb_o.ridx);
+    if (!ok)
+      $display(
+          "FAIL: TEST 10 op2 | V=%b data=%h (exp=%h) rd=%0d",
+          wb_valid_o,
+          wb_o.data,
+          exp_2,
+          wb_o.ridx
+      );
     `NOTE_CASE(ok)
 
     @(posedge clk_i);
@@ -774,24 +776,42 @@ module adn_riscv_exe_i64_alu_tb;
   task automatic test_12_rv32_mode();
     rv_op_t rv32_ops[21];
     rv_op_t rv64_word_ops[9];
-    logic   ok;
+    logic ok;
 
     $display("\n========== TEST 12: RV32 MODE (EXT_64=0) ==========");
     reset_dut();
 
     rv32_ops = '{
-      LUI, AUIPC,
-      ADDI, SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI, SRAI,
-      ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND
+        LUI,
+        AUIPC,
+        ADDI,
+        SLTI,
+        SLTIU,
+        XORI,
+        ORI,
+        ANDI,
+        SLLI,
+        SRLI,
+        SRAI,
+        ADD,
+        SUB,
+        SLL,
+        SLT,
+        SLTU,
+        XOR,
+        SRL,
+        SRA,
+        OR,
+        AND
     };
     rv64_word_ops = '{ADDIW, SLLIW, SRLIW, SRAIW, ADDW, SUBW, SLLW, SRLW, SRAW};
 
     for (int i = 0; i < 21; i++) begin
-      run_rv32_op(rv32_ops[i], 32'h8000_0005, 32'h0000_003F, 32'hFFFF_F005, 32'h8000_1000,
-                  i[4:0], $sformatf("TEST 12.%0d: RV32 dir", i + 1));
+      run_rv32_op(rv32_ops[i], 32'h8000_0005, 32'h0000_003F, 32'hFFFF_F005, 32'h8000_1000, i[4:0],
+                  $sformatf("TEST 12.%0d: RV32 dir", i + 1));
       for (int k = 0; k < 4; k++) begin
-        run_rv32_op(rv32_ops[i], $urandom(), $urandom(), $urandom(), $urandom(), k[4:0],
-                    $sformatf("TEST 12.%0d: RV32 rand %0d", i + 1, k));
+        run_rv32_op(rv32_ops[i], $urandom(), $urandom(), $urandom(), $urandom(), k[4:0], $sformatf(
+                    "TEST 12.%0d: RV32 rand %0d", i + 1, k));
       end
     end
 
@@ -812,7 +832,8 @@ module adn_riscv_exe_i64_alu_tb;
       @(posedge clk_i);
       #1;
       if (wb_valid32_o !== 1'b0) begin
-        $display("FAIL: TEST 12 wb_valid32_o=%b for RV64 op %s", wb_valid32_o, rv64_word_ops[i].name);
+        $display("FAIL: TEST 12 wb_valid32_o=%b for RV64 op %s", wb_valid32_o,
+                 rv64_word_ops[i].name);
         ok = 1'b0;
       end
     end
@@ -829,22 +850,48 @@ module adn_riscv_exe_i64_alu_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   task automatic test_13_randomized();
-    rv_op_t      all_ops[30];
-    logic [63:0] rand_rs1;
-    logic [63:0] rand_rs2;
-    logic [63:0] rand_imm;
-    logic [31:0] rand_pc;
-    logic [31:0] imm32;
-    int          iters;
+    rv_op_t        all_ops  [30];
+    logic   [63:0] rand_rs1;
+    logic   [63:0] rand_rs2;
+    logic   [63:0] rand_imm;
+    logic   [31:0] rand_pc;
+    logic   [31:0] imm32;
+    int            iters;
 
     $display("\n========== TEST 13: RANDOMIZED ==========");
     reset_dut();
 
     all_ops = '{
-      LUI, AUIPC,
-      ADDI, SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI, SRAI,
-      ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND,
-      ADDIW, SLLIW, SRLIW, SRAIW, ADDW, SUBW, SLLW, SRLW, SRAW
+        LUI,
+        AUIPC,
+        ADDI,
+        SLTI,
+        SLTIU,
+        XORI,
+        ORI,
+        ANDI,
+        SLLI,
+        SRLI,
+        SRAI,
+        ADD,
+        SUB,
+        SLL,
+        SLT,
+        SLTU,
+        XOR,
+        SRL,
+        SRA,
+        OR,
+        AND,
+        ADDIW,
+        SLLIW,
+        SRLIW,
+        SRAIW,
+        ADDW,
+        SUBW,
+        SLLW,
+        SRLW,
+        SRAW
     };
 
     iters = (test_count > 1) ? test_count : 300;
@@ -865,15 +912,8 @@ module adn_riscv_exe_i64_alu_tb;
         default: ;
       endcase
 
-      run_rv64_op(
-          all_ops[i % 30],
-          rand_rs1,
-          rand_rs2,
-          rand_imm,
-          rand_pc,
-          i[5:0],
-          $sformatf("TEST 13.%0d: RANDOM", i + 1)
-      );
+      run_rv64_op(all_ops[i%30], rand_rs1, rand_rs2, rand_imm, rand_pc, i[5:0], $sformatf(
+                  "TEST 13.%0d: RANDOM", i + 1));
     end
   endtask
 

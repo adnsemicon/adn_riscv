@@ -21,9 +21,7 @@ See LICENSE file in the project root for full license information
 
 module adn_riscv_wb_mux_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS & INCLUDES
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS & TYPEDEFS
@@ -74,10 +72,10 @@ module adn_riscv_wb_mux_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   adn_riscv_wb_mux #(
-      .NUM_REQ            (NUM_REQ),
-      .wb_t               (wb_t),
-      .ridx_t             (logic [5:0]),
-      .data_t             (logic [63:0])
+      .NUM_REQ(NUM_REQ),
+      .wb_t   (wb_t),
+      .ridx_t (logic [5:0]),
+      .data_t (logic [63:0])
   ) u_dut (
       .wb_i     (wb_i),
       .req_i    (req_i),
