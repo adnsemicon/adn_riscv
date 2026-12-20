@@ -115,6 +115,7 @@ module adn_riscv_instr_decoder_tb;
       .encoded_instr_t(logic [31:0]),              // Decoded instruction type
       .decoded_instr_t(adn_riscv_decoded_instr_t)  // Decoded instruction type
   ) dut (
+      .pc_i           (),
       .encoded_instr_i(encoded_instr),  // Encoded instruction input
       .decoded_instr_o(decoded_instr),  // Decoded instruction output
       .found_o        (found)           // Instruction match output
