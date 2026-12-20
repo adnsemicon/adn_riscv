@@ -254,7 +254,7 @@ module adn_riscv_exe_i64_lsu_tb;
         repeat (100) @(posedge clk);
         if (!hs_done) begin
           `NOTE_CASE(0)
-          $display("[%s] [FAIL] LSU ready_o timed out (DUT stuck busy)! [%0t]", test_name,
+          $display("[%s] [FAIL] LSU ready_o timed out (DUT stuck busy)! [%0t]", `TEST_NAME,
                    $realtime);
         end
       end
@@ -292,17 +292,17 @@ module adn_riscv_exe_i64_lsu_tb;
           if (ready_o && valid_i) begin
             if (dmem_pmi_req_o.mstrb === exp_strb) begin
               `NOTE_CASE(1)
-              if (debug)
+              if (`DEBUG)
                 $display(
                     "[%s] [PASS] mstrb match: Got=%b Exp=%b [%0t]",
-                    test_name,
+                    `TEST_NAME,
                     dmem_pmi_req_o.mstrb,
                     exp_strb,
                     $realtime
                 );
             end else begin
               `NOTE_CASE(0)
-              $display("[%s] [FAIL] mstrb mismatch! Got=%b Exp=%b [%0t]", test_name,
+              $display("[%s] [FAIL] mstrb mismatch! Got=%b Exp=%b [%0t]", `TEST_NAME,
                        dmem_pmi_req_o.mstrb, exp_strb, $realtime);
             end
             @(posedge clk);
@@ -316,7 +316,7 @@ module adn_riscv_exe_i64_lsu_tb;
         repeat (100) @(posedge clk);
         if (!hs_done) begin
           `NOTE_CASE(0)
-          $display("[%s] [FAIL] Handshake timeout in check_mstrb! [%0t]", test_name, $realtime);
+          $display("[%s] [FAIL] Handshake timeout in check_mstrb! [%0t]", `TEST_NAME, $realtime);
         end
       end
     join_any
@@ -341,17 +341,17 @@ module adn_riscv_exe_i64_lsu_tb;
                 `NOTE_CASE(1)
               end else begin
                 `NOTE_CASE(0)
-                $display("[%s] [FAIL] rd mismatch! Got: %0d, Exp: %0d [%0t]", test_name, wr_addr_o,
+                $display("[%s] [FAIL] rd mismatch! Got: %0d, Exp: %0d [%0t]", `TEST_NAME, wr_addr_o,
                          exp.exp_rd_addr, $realtime);
               end
 
               if (wr_data === exp.exp_wr_data) begin
                 `NOTE_CASE(1)
-                if (debug)
-                  $display("[%s] [PASS] Data match: 0x%016x [%0t]", test_name, wr_data, $realtime);
+                if (`DEBUG)
+                  $display("[%s] [PASS] Data match: 0x%016x [%0t]", `TEST_NAME, wr_data, $realtime);
               end else begin
                 `NOTE_CASE(0)
-                $display("[%s] [FAIL] Data mismatch! Got: 0x%016x, Exp: 0x%016x [%0t]", test_name,
+                $display("[%s] [FAIL] Data mismatch! Got: 0x%016x, Exp: 0x%016x [%0t]", `TEST_NAME,
                          wr_data, exp.exp_wr_data, $realtime);
               end
             end else begin
@@ -364,13 +364,13 @@ module adn_riscv_exe_i64_lsu_tb;
             //   `NOTE_CASE(1)
             // end else begin
             //   `NOTE_CASE(0)
-            //   $display("[%s] [FAIL] Fault mismatch! Got: %b, Exp: %b [%0t]", test_name,
+            //   $display("[%s] [FAIL] Fault mismatch! Got: %b, Exp: %b [%0t]", `TEST_NAME,
             //            u_dut.mem_fault, exp.exp_fault, $realtime);
             // end
           end else begin
             `NOTE_CASE(0)
             $display("[%s] [FAIL] Unexpected valid_o assertion with empty scoreboard! [%0t]",
-                     test_name, $realtime);
+                     `TEST_NAME, $realtime);
           end
         end
       end
@@ -387,7 +387,7 @@ module adn_riscv_exe_i64_lsu_tb;
       `NOTE_CASE(1)
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] Reset state invalid! valid_o=%b ready_o=%b fault=%b [%0t]", test_name,
+      $display("[%s] [FAIL] Reset state invalid! valid_o=%b ready_o=%b fault=%b [%0t]", `TEST_NAME,
                valid_o, ready_o, u_dut.mem_fault, $realtime);
     end
   endtask
@@ -489,7 +489,7 @@ module adn_riscv_exe_i64_lsu_tb;
       `NOTE_CASE(1)
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] AQ/RL mismatch for 00 [%0t]", test_name, $realtime);
+      $display("[%s] [FAIL] AQ/RL mismatch for 00 [%0t]", `TEST_NAME, $realtime);
     end
     @(posedge clk);
     valid_i <= 1'b0;
@@ -516,7 +516,7 @@ module adn_riscv_exe_i64_lsu_tb;
       `NOTE_CASE(1)
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] AQ/RL mismatch for 10 [%0t]", test_name, $realtime);
+      $display("[%s] [FAIL] AQ/RL mismatch for 10 [%0t]", `TEST_NAME, $realtime);
     end
     @(posedge clk);
     valid_i <= 1'b0;
@@ -543,7 +543,7 @@ module adn_riscv_exe_i64_lsu_tb;
       `NOTE_CASE(1)
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] AQ/RL mismatch for 01 [%0t]", test_name, $realtime);
+      $display("[%s] [FAIL] AQ/RL mismatch for 01 [%0t]", `TEST_NAME, $realtime);
     end
     @(posedge clk);
     valid_i <= 1'b0;
@@ -570,7 +570,7 @@ module adn_riscv_exe_i64_lsu_tb;
       `NOTE_CASE(1)
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] AQ/RL mismatch for 11 [%0t]", test_name, $realtime);
+      $display("[%s] [FAIL] AQ/RL mismatch for 11 [%0t]", `TEST_NAME, $realtime);
     end
     @(posedge clk);
     valid_i <= 1'b0;
@@ -618,10 +618,10 @@ module adn_riscv_exe_i64_lsu_tb;
     #1ps;
     if (!valid_o && !dmem_pmi_req_o.mreq) begin
       `NOTE_CASE(1)
-      if (debug) $display("[%s] [PASS] LSU cleared during reset [%0t]", test_name, $realtime);
+      if (`DEBUG) $display("[%s] [PASS] LSU cleared during reset [%0t]", `TEST_NAME, $realtime);
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] LSU did not clear during reset! valid_o=%b mreq=%b [%0t]", test_name,
+      $display("[%s] [FAIL] LSU did not clear during reset! valid_o=%b mreq=%b [%0t]", `TEST_NAME,
                valid_o, dmem_pmi_req_o.mreq, $realtime);
     end
 
@@ -660,12 +660,12 @@ module adn_riscv_exe_i64_lsu_tb;
     #1ps;
     if (!dmem_pmi_req_o.mreq && !valid_o) begin
       `NOTE_CASE(1)
-      if (debug)
-        $display("[%s] [PASS] Invalid opcode correctly blocked [%0t]", test_name, $realtime);
+      if (`DEBUG)
+        $display("[%s] [PASS] Invalid opcode correctly blocked [%0t]", `TEST_NAME, $realtime);
     end else begin
       `NOTE_CASE(0)
       $display("[%s] [FAIL] Invalid opcode generated transaction! mreq=%b valid_o=%b [%0t]",
-               test_name, dmem_pmi_req_o.mreq, valid_o, $realtime);
+               `TEST_NAME, dmem_pmi_req_o.mreq, valid_o, $realtime);
     end
 
     valid_i <= 1'b0;
@@ -693,9 +693,9 @@ module adn_riscv_exe_i64_lsu_tb;
     start_clock();
     start_checking();
 
-    if (test_name == "default") test_name = "TC_ALL";
+    if (`TEST_NAME == "default") `TEST_NAME = "TC_ALL";
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01":             run_tc_rst_01();
       "TC_LD_01":              run_tc_ld_01();
       "TC_ST_01":              run_tc_st_01();
@@ -728,7 +728,7 @@ module adn_riscv_exe_i64_lsu_tb;
       end
 
       default: begin
-        $fatal(1, "Unrecognized test_name '%s'", test_name);
+        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
       end
     endcase
 

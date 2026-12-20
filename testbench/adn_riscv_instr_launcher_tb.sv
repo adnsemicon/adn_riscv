@@ -241,10 +241,10 @@ module adn_riscv_instr_launcher_tb;
   task automatic check(input string label, input bit cond);
     if (cond) begin
       `NOTE_CASE(1)
-      $display("[%s] [PASS] %s [%0t]", test_name, label, $realtime);
+      $display("[%s] [PASS] %s [%0t]", `TEST_NAME, label, $realtime);
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] %s [%0t]", test_name, label, $realtime);
+      $display("[%s] [FAIL] %s [%0t]", `TEST_NAME, label, $realtime);
     end
   endtask
 
@@ -320,9 +320,9 @@ module adn_riscv_instr_launcher_tb;
 
   initial begin  // main initial
 
-    // Wait for reset/setup done inside each task's apply_reset(); dispatch by test_name
+    // Wait for reset/setup done inside each task's apply_reset(); dispatch by `TEST_NAME
     // (TN=... plusarg from adn_common_tb_headers.sv). TC_ALL runs the whole regression.
-    case (test_name)
+    case (`TEST_NAME)
       "TC_001": tc_001_reset_state();
       "TC_002": tc_002_single_passthrough();
       "TC_003": tc_003_depth_and_backpressure();
@@ -367,11 +367,11 @@ module adn_riscv_instr_launcher_tb;
       end
 
       default: begin
-        $fatal(1, "\033[1;31m[TB FATAL] Unrecognized test_name '%s'\033[0m", test_name);
+        $fatal(1, "\033[1;31m[TB FATAL] Unrecognized `TEST_NAME '%s'\033[0m", `TEST_NAME);
       end
     endcase
 
-    if (debug) $display("hazard violations observed across whole run: %0d", g_hazard_violations);
+    if (`DEBUG) $display("hazard violations observed across whole run: %0d", g_hazard_violations);
 
     #100ns;
     $finish;

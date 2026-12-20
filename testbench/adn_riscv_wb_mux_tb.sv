@@ -196,7 +196,7 @@ module adn_riscv_wb_mux_tb;
             `NOTE_CASE(1)
           end else begin
             `NOTE_CASE(0)
-            $display("[%s] [FAIL] Grant mismatch! Got: %b, Exp: %b [%0t]", test_name, gnt_o,
+            $display("[%s] [FAIL] Grant mismatch! Got: %b, Exp: %b [%0t]", `TEST_NAME, gnt_o,
                      exp.exp_gnt, $realtime);
           end
 
@@ -205,7 +205,7 @@ module adn_riscv_wb_mux_tb;
             `NOTE_CASE(1)
           end else begin
             `NOTE_CASE(0)
-            $display("[%s] [FAIL] Write enable mismatch! Got: %b, Exp: %b [%0t]", test_name,
+            $display("[%s] [FAIL] Write enable mismatch! Got: %b, Exp: %b [%0t]", `TEST_NAME,
                      rd_en_o, exp.exp_rd_en, $realtime);
           end
 
@@ -216,19 +216,19 @@ module adn_riscv_wb_mux_tb;
             end else begin
               `NOTE_CASE(0)
               $display("[%s] [FAIL] Selected ridxess mismatch! Got: 0x%02x, Exp: 0x%02x [%0t]",
-                       test_name, rd_ridx_o, exp.exp_rd_ridx, $realtime);
+                       `TEST_NAME, rd_ridx_o, exp.exp_rd_ridx, $realtime);
             end
 
             if (rd_data_o === exp.exp_rd_data) begin
               `NOTE_CASE(1)
-              if (debug) begin
+              if (`DEBUG) begin
                 $display("[%s] [PASS] Mux output match! ridx: 0x%02x, Data: 0x%016x [%0t]",
-                         test_name, rd_ridx_o, rd_data_o, $realtime);
+                         `TEST_NAME, rd_ridx_o, rd_data_o, $realtime);
               end
             end else begin
               `NOTE_CASE(0)
               $display("[%s] [FAIL] Selected data mismatch! Got: 0x%016x, Exp: 0x%016x [%0t]",
-                       test_name, rd_data_o, exp.exp_rd_data, $realtime);
+                       `TEST_NAME, rd_data_o, exp.exp_rd_data, $realtime);
             end
           end
         end
@@ -247,7 +247,7 @@ module adn_riscv_wb_mux_tb;
     end else begin
       `NOTE_CASE(0)
       $display("[%s] [FAIL] Default reset state check failed! gnt_o=%b, rd_en_o=%b [%0t]",
-               test_name, gnt_o, rd_en_o, $realtime);
+               `TEST_NAME, gnt_o, rd_en_o, $realtime);
     end
     repeat (5) @(posedge clk);
   endtask
@@ -390,7 +390,7 @@ module adn_riscv_wb_mux_tb;
     start_clock();
     start_checking();
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01":  run_tc_rst_01();
       "TC_PRIO_01": run_tc_prio_01();
       "TC_PRIO_02": run_tc_prio_02();
@@ -405,7 +405,7 @@ module adn_riscv_wb_mux_tb;
       end
 
       default: begin
-        $fatal(1, "Unrecognized test_name '%s'", test_name);
+        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
       end
     endcase
 

@@ -301,7 +301,7 @@ module adn_riscv_exe_i64_alu_tb;
            (wb_o.sign  === 1'b1);
 
     if (pass) begin
-      if (debug) begin
+      if (`DEBUG) begin
         $display("PASS: %-42s | OP=%-6s | DATA=%h | RD=%0d | SIZE=%b", case_name, op.name,
                  wb_o.data, wb_o.ridx, wb_o.size);
       end
@@ -354,7 +354,7 @@ module adn_riscv_exe_i64_alu_tb;
            (wb32_o.sign  === 1'b1);
 
     if (pass) begin
-      if (debug) begin
+      if (`DEBUG) begin
         $display("PASS: %-42s | OP=%-6s | DATA=%h | RD=%0d | SIZE=%b", case_name, op.name,
                  wb32_o.data, wb32_o.ridx, wb32_o.size);
       end
@@ -894,7 +894,7 @@ module adn_riscv_exe_i64_alu_tb;
         SRAW
     };
 
-    iters = (test_count > 1) ? test_count : 300;
+    iters = (`TEST_COUNT > 1) ? `TEST_COUNT : 300;
 
     for (int i = 0; i < iters; i++) begin
       rand_rs1 = {$urandom(), $urandom()};
@@ -948,7 +948,7 @@ module adn_riscv_exe_i64_alu_tb;
     $display("DATA_WIDTH = 64 / 32");
     $display("PIPELINE   = SINGLE-STAGE");
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_001", "reset_idle":           test_1_reset_idle();
       "TC_002", "lui_auipc":            test_2_lui_auipc();
       "TC_003", "add_sub":              test_3_add_sub();
@@ -980,7 +980,7 @@ module adn_riscv_exe_i64_alu_tb;
       end
 
       default: begin
-        $display("ERROR: Unknown test name %s", test_name);
+        $display("ERROR: Unknown test name %s", `TEST_NAME);
         `NOTE_CASE(1'b0)
       end
     endcase

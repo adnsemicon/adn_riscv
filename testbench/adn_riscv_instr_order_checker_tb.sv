@@ -171,13 +171,13 @@ module adn_riscv_instr_order_checker_tb;
         (locks_out   === exp_locks)   &&
         (mem_busy_out === exp_mem_busy)) begin
       `NOTE_CASE(1)
-      if (debug) begin
-        $display("[%s] [PASS] %s | arb_req=%0b, locks=0x%08h, mem_busy=%0b [%0t]", test_name,
+      if (`DEBUG) begin
+        $display("[%s] [PASS] %s | arb_req=%0b, locks=0x%08h, mem_busy=%0b [%0t]", `TEST_NAME,
                  case_desc, arb_req_out, locks_out, mem_busy_out, $realtime);
       end
     end else begin
       `NOTE_CASE(0)
-      $display("[%s] [FAIL] %s Mismatch detected! [%0t]", test_name, case_desc, $realtime);
+      $display("[%s] [FAIL] %s Mismatch detected! [%0t]", `TEST_NAME, case_desc, $realtime);
       if (arb_req_out !== exp_arb_req) begin
         $display("       arb_req: Got %0b, Expected %0b", arb_req_out, exp_arb_req);
       end
@@ -422,7 +422,7 @@ module adn_riscv_instr_order_checker_tb;
     start_clock();
 
     // Execute requested test scenario
-    case (test_name)
+    case (`TEST_NAME)
       // Group suites
       "TC_DIR_01": run_tc_dir_01();
       "TC_RAW_01": run_tc_raw_01();
@@ -484,7 +484,7 @@ module adn_riscv_instr_order_checker_tb;
       end
 
       default: begin
-        $fatal(1, "\033[1;31m[TB FATAL] Unrecognized test_name '%s'\033[0m", test_name);
+        $fatal(1, "\033[1;31m[TB FATAL] Unrecognized `TEST_NAME '%s'\033[0m", `TEST_NAME);
       end
     endcase
 

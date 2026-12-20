@@ -283,7 +283,7 @@ module adn_riscv_exe_m64_div_tb;
            (wb_o.sign === 1'b1);
 
     if (pass) begin
-      if (debug) begin
+      if (`DEBUG) begin
         $display("PASS: %-40s | DATA=%h | RD=%0d | SIZE=%b | SIGN=%b", case_name, wr_data_o,
                  wr_addr_o, wr_size_o, wb_o.sign);
       end
@@ -656,7 +656,7 @@ module adn_riscv_exe_m64_div_tb;
     all_ops[6] = REMW;
     all_ops[7] = REMUW;
 
-    iters = (test_count > 1) ? test_count : 50;
+    iters = (`TEST_COUNT > 1) ? `TEST_COUNT : 50;
 
     for (int op_idx = 0; op_idx < 8; op_idx++) begin
       for (int i = 0; i < iters; i++) begin
@@ -698,7 +698,7 @@ module adn_riscv_exe_m64_div_tb;
     $display("DATA_WIDTH = 64");
     $display("ARCH       = RADIX-4 RESTORING");
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_001", "reset_idle":         test_1_reset_idle();
       "TC_002", "div_basic":          test_2_div_basic();
       "TC_003", "div_sign_cases":     test_3_div_sign_cases();
@@ -734,7 +734,7 @@ module adn_riscv_exe_m64_div_tb;
       end
 
       default: begin
-        $display("ERROR: Unknown test name %s", test_name);
+        $display("ERROR: Unknown test name %s", `TEST_NAME);
         `NOTE_CASE(1'b0)
       end
     endcase

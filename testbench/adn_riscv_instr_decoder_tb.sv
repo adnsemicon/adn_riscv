@@ -136,7 +136,7 @@ module adn_riscv_instr_decoder_tb;
     tc_fail_count = 0;  // Clear current test failures
     total_tc_run++;  // Count executed test case
 
-    if (debug) $display("[%0t] ---- START %s ----", $time, tc_name);
+    if (`DEBUG) $display("[%0t] ---- START %s ----", $time, tc_name);
   endtask
 
   // Report the current test-case result
@@ -199,7 +199,7 @@ module adn_riscv_instr_decoder_tb;
       check_field(tc_name, "imm", (decoded_instr.imm == exp.imm), $sformatf(
                   "0x%0h", decoded_instr.imm), $sformatf("0x%0h", exp.imm));
 
-    if (debug)
+    if (`DEBUG)
       $display(
           "[%0t] op=%s rd=%0d rs1=%0d rs2=%0d imm=%0h",
           $time,
@@ -373,7 +373,7 @@ module adn_riscv_instr_decoder_tb;
     check_field("TC_REG_03", "reg_reqs[3] (rs2)", (decoded_instr.reg_reqs[3] == 1'b1), $sformatf(
                 "%0b", decoded_instr.reg_reqs[3]), "1");
 
-    if (debug)
+    if (`DEBUG)
       $display(
           "[%0t] ADD op=%s reg_reqs=%b", $time, decoded_instr.op.name(), decoded_instr.reg_reqs
       );
@@ -510,7 +510,7 @@ module adn_riscv_instr_decoder_tb;
     check_field("TC_CORNER_11", "reg_reqs[0]", (decoded_instr.reg_reqs[0] == 1'b1), $sformatf(
                 "%0b", decoded_instr.reg_reqs[0]), "1");
 
-    if (debug) $display("[%0t] ADD x0,x0,x0 reg_reqs=%b", $time, decoded_instr.reg_reqs);
+    if (`DEBUG) $display("[%0t] ADD x0,x0,x0 reg_reqs=%b", $time, decoded_instr.reg_reqs);
 
     tc_end("TC_CORNER_11");
 
@@ -534,7 +534,7 @@ module adn_riscv_instr_decoder_tb;
     check_field("TC_CORNER_13", "found", (decoded_instr.op == INVALID_INSTRUCTION),
                 decoded_instr.op.name(), "INVALID_INSTRUCTION");
 
-    if (debug) $display("[%0t] illegal instruction found=%0b", $time, found);
+    if (`DEBUG) $display("[%0t] illegal instruction found=%0b", $time, found);
 
     tc_end("TC_CORNER_13");
 
@@ -549,7 +549,7 @@ module adn_riscv_instr_decoder_tb;
     check_field("TC_CORNER_14", "found", (decoded_instr.op == INVALID_INSTRUCTION),
                 decoded_instr.op.name(), "INVALID_INSTRUCTION");
 
-    if (debug) $display("[%0t] invalid R-type found=%0b", $time, found);
+    if (`DEBUG) $display("[%0t] invalid R-type found=%0b", $time, found);
 
     tc_end("TC_CORNER_14");
 
@@ -617,7 +617,7 @@ module adn_riscv_instr_decoder_tb;
     total_tc_run    = 0;  // Initialize test counter
     total_tc_failed = 0;  // Initialize failed-test counter
 
-    case (test_name)
+    case (`TEST_NAME)
 
       "TC_RTYPE_01": tc_rtype_01_add_decode();
       "TC_RTYPE_02": tc_rtype_02_sub_decode();
@@ -723,7 +723,7 @@ module adn_riscv_instr_decoder_tb;
 
       end
 
-      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", test_name);
+      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST_NAME);
 
     endcase
 

@@ -165,7 +165,7 @@ module adn_riscv_core_tb;
         end
       end
     end
-    if (debug) begin
+    if (`DEBUG) begin
       $display(" [DEBUG] Loaded symbols:");
       foreach (sym[key]) begin
         $display(" [DEBUG]   0x%08x %s", sym[key], key);

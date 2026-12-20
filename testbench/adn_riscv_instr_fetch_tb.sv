@@ -423,7 +423,7 @@ module adn_riscv_instr_fetch_tb;
   end
 
   initial begin
-    $dumpfile("fetch_unit.vcd");
+    $dumpfile("fetch_unit.`VCD");
     $dumpvars;
   end
 

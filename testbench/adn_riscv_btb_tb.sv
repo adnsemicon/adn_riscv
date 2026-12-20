@@ -99,7 +99,7 @@ module adn_riscv_btb_tb;
   task automatic check_bit(input string label, input logic expected, input logic actual);
     if (actual === expected) begin
       `NOTE_CASE(1'b1)  // Record pass
-      if (debug) $display("[PASS] %s: %0b", label, actual);  // Optional pass trace
+      if (`DEBUG) $display("[PASS] %s: %0b", label, actual);  // Optional pass trace
     end else begin
       `NOTE_CASE(1'b0)  // Record fail
       $error("[FAIL] %s: got=%0b expected=%0b", label, actual, expected);  // Report mismatch
@@ -110,7 +110,7 @@ module adn_riscv_btb_tb;
                             input logic [XLEN-1:0] actual);
     if (actual === expected) begin
       `NOTE_CASE(1'b1)  // Record pass
-      if (debug) $display("[PASS] %s: 0x%016h", label, actual);  // Optional pass trace
+      if (`DEBUG) $display("[PASS] %s: 0x%016h", label, actual);  // Optional pass trace
     end else begin
       `NOTE_CASE(1'b0)  // Record fail
       $error("[FAIL] %s: got=0x%016h expected=0x%016h", label, actual,
@@ -284,7 +284,7 @@ module adn_riscv_btb_tb;
     is_jump_i      = 1'b0;  // Idle jump flag
     #1ns;  // Let the common testbench header collect command-line plusargs first
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_001": tc_001_btb_hit();  // Dispatch: hit
       "TC_002": tc_002_btb_miss();  // Dispatch: miss
       "TC_003": tc_003_btb_reset();  // Dispatch: reset

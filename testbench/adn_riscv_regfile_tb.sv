@@ -238,7 +238,7 @@ module adn_riscv_regfile_tb;
   `define CHECK_EQ(__EXP__, __GOT__, __LABEL__)                                 \
     if (``__EXP__`` === ``__GOT__``) begin                                      \
       `NOTE_CASE(1)                                                             \
-      if (debug) begin                                                         \
+      if (`DEBUG) begin                                                         \
         $display(`"``__LABEL__`` MATCH: got=%0h exp=%0h [%0t]`",               \
                   ``__GOT__``, ``__EXP__``, $realtime);                        \
       end                                                                      \
@@ -251,7 +251,7 @@ module adn_riscv_regfile_tb;
   `define CHECK_BIT(__EXP__, __GOT__, __LABEL__)                                \
     if (``__EXP__`` === ``__GOT__``) begin                                      \
       `NOTE_CASE(1)                                                             \
-      if (debug) begin                                                         \
+      if (`DEBUG) begin                                                         \
         $display(`"``__LABEL__`` MATCH: got=%0b exp=%0b [%0t]`",               \
                   ``__GOT__``, ``__EXP__``, $realtime);                        \
       end                                                                      \
@@ -518,7 +518,7 @@ module adn_riscv_regfile_tb;
 
     start_checking();
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01":   run_tc_rst_01();
       "TC_RST_02":   run_tc_rst_02();
       "TC_RST_03":   run_tc_rst_03();
