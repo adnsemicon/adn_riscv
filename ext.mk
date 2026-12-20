@@ -19,15 +19,15 @@ export ADN_COMMON=$(REPO_ROOT)/submodule/adn_common
 compile_all_submodules:
 	@make -s compile_submodule SUB=adn_common
 
-# @make -s __PRE_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
+# @make -s __PRE_SIMULATE__ TOP=$(TOP) TEST=$(TEST) COUNT=$(COUNT)
 .PHONY: __PRE_SIMULATE__
 __PRE_SIMULATE__:
 ifeq ($(TOP), adn_riscv_core_tb)
 	@make -s $(BUILD_DIR)
 	@rm -rf build/prog.*
-	@$(eval TEST_PATH := $(shell find asm -type f -name "*${TN}*"))
-	@if [ -z "${TEST_PATH}" ]; then echo -e "\033[1;31mTest file ${TN} not found!\033[0m"; exit 1; fi
-	@if [ $$(echo "${TEST_PATH}" | wc -w) -gt 1 ]; then echo -e "\033[1;31mMultiple test files found for ${TN}:\n${TEST_PATH}\033[0m"; exit 1; fi
+	@$(eval TEST_PATH := $(shell find asm -type f -name "*${TEST}*"))
+	@if [ -z "${TEST_PATH}" ]; then echo -e "\033[1;31mTest file ${TEST} not found!\033[0m"; exit 1; fi
+	@if [ $$(echo "${TEST_PATH}" | wc -w) -gt 1 ]; then echo -e "\033[1;31mMultiple test files found for ${TEST}:\n${TEST_PATH}\033[0m"; exit 1; fi
 	@echo -e "\033[1;33m#\033[0m Compiling test program ${TEST_PATH}"
 	@${RISCV64_GCC} -march=$(MARCH) -mabi=$(MABI) -nostdlib -nostartfiles -o build/prog.elf ${TEST_PATH}
 	@${RISCV64_OBJCOPY} -O verilog build/prog.elf build/prog.hex
@@ -37,7 +37,7 @@ else
 	@true
 endif
 
-# @make -s __POST_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
+# @make -s __POST_SIMULATE__ TOP=$(TOP) TEST=$(TEST) COUNT=$(COUNT)
 .PHONY: __POST_SIMULATE__
 __POST_SIMULATE__:
 	@true
