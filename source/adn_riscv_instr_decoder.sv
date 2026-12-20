@@ -110,7 +110,7 @@ module adn_riscv_instr_decoder
 
   always_comb simm[4:0]   = encoded_instr_i[11:7];
   always_comb simm[11:5]  = encoded_instr_i[31:25];
-  always_comb simm[31:12] = {20{encoded_instr_i[31:25]}};
+  always_comb simm[31:12] = {20{encoded_instr_i[31]}};
 
   always_comb timm[0]     = encoded_instr_i[25:25];
   always_comb timm[1]     = encoded_instr_i[26:26];
@@ -185,6 +185,7 @@ module adn_riscv_instr_decoder
     // RV32I
     ////////////////////////////////////////////////////////////////////////////////////////////////
 
+    //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
     `INSTR_USAGE(0000007F, 00000037, uimm, '0, '0, '0, '0, '0, '0, '1, '0, '0, LUI)
     `INSTR_USAGE(0000007F, 00000017, uimm, '0, '0, '0, '0, '0, '0, '1, '0, '0, AUIPC)
     `INSTR_USAGE(0000007F, 0000006F, jimm, '0, '0, '0, '0, '0, '0, '1, '0, '1, JAL)
@@ -232,6 +233,7 @@ module adn_riscv_instr_decoder
 
     if (EXT_64) begin
 
+      //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
       `INSTR_USAGE(0000707F, 00006003, iimm, '0, '0, '0, '0, '0, '1, '1, '1, '0, LWU)
       `INSTR_USAGE(0000707F, 00003003, iimm, '0, '0, '0, '0, '0, '1, '1, '1, '0, LD)
       `INSTR_USAGE(0000707F, 00003023, simm, '0, '0, '0, '0, '1, '1, '0, '1, '0, SD)
@@ -252,6 +254,7 @@ module adn_riscv_instr_decoder
     ////////////////////////////////////////////////////////////////////////////////////////////////
 
     if (EXT_ZIFENCEI) begin
+      //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
       `INSTR_USAGE(0000707F, 0000100F, iimm, '0, '0, '0, '0, '0, '1, '1, '1, '0, FENCE_I)
     end
 
@@ -261,6 +264,7 @@ module adn_riscv_instr_decoder
 
     if (EXT_ZICSR) begin
 
+      //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
       `INSTR_USAGE(0000707F, 00001073, iimm, '0, '0, '0, '0, '0, '1, '1, '0, '0, CSRRW)
       `INSTR_USAGE(0000707F, 00002073, iimm, '0, '0, '0, '0, '0, '1, '1, '0, '0, CSRRS)
       `INSTR_USAGE(0000707F, 00003073, iimm, '0, '0, '0, '0, '0, '1, '1, '0, '0, CSRRC)
@@ -276,6 +280,7 @@ module adn_riscv_instr_decoder
 
     if (EXT_M) begin
 
+      //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
       `INSTR_USAGE(FE00707F, 02000033, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, MUL)
       `INSTR_USAGE(FE00707F, 02001033, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, MULH)
       `INSTR_USAGE(FE00707F, 02002033, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, MULHSU)
@@ -291,6 +296,7 @@ module adn_riscv_instr_decoder
 
       if (EXT_64) begin
 
+        //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
         `INSTR_USAGE(FE00707F, 0200003B, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, MULW)
         `INSTR_USAGE(FE00707F, 0200403B, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, DIVW)
         `INSTR_USAGE(FE00707F, 0200503B, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, DIVUW)
@@ -307,6 +313,7 @@ module adn_riscv_instr_decoder
 
     if (EXT_A) begin
 
+      //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
       `INSTR_USAGE(F9F0707F, 1000202F, timm, '0, '0, '0, '0, '0, '1, '1, '1, '0, LR_W)
       `INSTR_USAGE(F800707F, 1800202F, timm, '0, '0, '0, '0, '1, '1, '1, '1, '0, SC_W)
       `INSTR_USAGE(F800707F, 0800202F, timm, '0, '0, '0, '0, '1, '1, '1, '1, '0, AMOSWAP_W)
@@ -325,6 +332,7 @@ module adn_riscv_instr_decoder
 
       if (EXT_64) begin
 
+        //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
         `INSTR_USAGE(F9F0707F, 1000302F, timm, '0, '0, '0, '0, '0, '1, '1, '1, '0, LR_D)
         `INSTR_USAGE(F800707F, 1800302F, timm, '0, '0, '0, '0, '1, '1, '1, '1, '0, SC_D)
         `INSTR_USAGE(F800707F, 0800302F, timm, '0, '0, '0, '0, '1, '1, '1, '1, '0, AMOSWAP_D)
@@ -347,8 +355,9 @@ module adn_riscv_instr_decoder
 
     if (EXT_F) begin
 
+      //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
       `INSTR_USAGE(0000707F, 00002007, iimm, '0, '0, '0, '1, '0, '1, '0, '1, '0, FLW)
-      `INSTR_USAGE(0000707F, 00002027, simm, '0, '0, '1, '0, '0, '1, '0, '1, '0, FSW)
+      `INSTR_USAGE(0000707F, 00002027, simm, '0, '1, '0, '0, '0, '1, '0, '1, '0, FSW)
       `INSTR_USAGE(0600007F, 00000043, rimm, '1, '1, '1, '1, '0, '0, '0, '0, '0, FMADD_S)
       `INSTR_USAGE(0600007F, 00000047, rimm, '1, '1, '1, '1, '0, '0, '0, '0, '0, FMSUB_S)
       `INSTR_USAGE(0600007F, 0000004B, rimm, '1, '1, '1, '1, '0, '0, '0, '0, '0, FNMSUB_S)
@@ -380,6 +389,7 @@ module adn_riscv_instr_decoder
 
       if (EXT_64) begin
 
+        //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
         `INSTR_USAGE(FFF0007F, C0200053, rimm, '0, '0, '1, '0, '0, '0, '1, '0, '0, FCVT_L_S)
         `INSTR_USAGE(FFF0007F, C0300053, rimm, '0, '0, '1, '0, '0, '0, '1, '0, '0, FCVT_LU_S)
         `INSTR_USAGE(FFF0007F, D0200053, rimm, '0, '0, '0, '1, '0, '1, '0, '0, '0, FCVT_S_L)
@@ -395,8 +405,9 @@ module adn_riscv_instr_decoder
 
     if (EXT_D) begin
 
+      //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
       `INSTR_USAGE(0000707F, 00003007, iimm, '0, '0, '0, '1, '0, '1, '0, '1, '0, FLD)
-      `INSTR_USAGE(0000707F, 00003027, simm, '0, '0, '1, '0, '0, '1, '0, '1, '0, FSD)
+      `INSTR_USAGE(0000707F, 00003027, simm, '0, '1, '0, '0, '0, '1, '0, '1, '0, FSD)
       `INSTR_USAGE(0600007F, 02000043, rimm, '1, '1, '1, '1, '0, '0, '0, '0, '0, FMADD_D)
       `INSTR_USAGE(0600007F, 02000047, rimm, '1, '1, '1, '1, '0, '0, '0, '0, '0, FMSUB_D)
       `INSTR_USAGE(0600007F, 0200004B, rimm, '1, '1, '1, '1, '0, '0, '0, '0, '0, FNMSUB_D)
@@ -428,6 +439,7 @@ module adn_riscv_instr_decoder
 
       if (EXT_64) begin
 
+        //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
         `INSTR_USAGE(FFF0007F, C2200053, rimm, '0, '0, '1, '0, '0, '0, '1, '0, '0, FCVT_L_D)
         `INSTR_USAGE(FFF0007F, C2300053, rimm, '0, '0, '1, '0, '0, '0, '1, '0, '0, FCVT_LU_D)
         `INSTR_USAGE(FFF0707F, E2000053, zero, '0, '0, '1, '0, '0, '0, '1, '0, '0, FMV_X_D)
