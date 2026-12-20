@@ -51,7 +51,7 @@ module adn_riscv_exe_unknown_handler
 `ifdef SIMULATION
   always_ff @(posedge clk_i) begin
     if (task_valid_i & task_ready_o) begin
-      $display("\033[1;31m%m::%s\033[0m [%0t]", op_i.name, $realtime);
+      $display("\033[2;35m%m::%s\033[0m [%0t]", op_i.name, $realtime);
     end
   end
 `endif

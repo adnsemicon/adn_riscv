@@ -205,8 +205,7 @@ module adn_riscv_core_tb;
           exp_val[byt_idx] = u_cache.read_8(sym[$sformatf("_GPR_%02d", reg_idx)] + byt_idx);
         end
         got_val = u_dut.u_regfile.regs[reg_idx];
-        // $display("E:%h G:%h", exp_val, got_val);
-        `NOTE_CASE(exp_val === got_val)
+        `NOTE_CASE(exp_val === got_val, 1, ("x%-2d Exp:0x%h Got:0x%h", reg_idx, exp_val, got_val))
       end
 
       // ------------------------------------------- FPR -------------------------------------------
@@ -218,8 +217,7 @@ module adn_riscv_core_tb;
           exp_val[byt_idx] = u_cache.read_8(sym[$sformatf("_FPR_%02d", reg_idx)] + byt_idx);
         end
         got_val = u_dut.u_regfile.regs[reg_idx+32];
-        // $display("E:%h G:%h", exp_val, got_val);
-        `NOTE_CASE(exp_val === got_val)
+        `NOTE_CASE(exp_val === got_val, 1, ("f%-2d Exp:0x%h Got:0x%h", reg_idx, exp_val, got_val))
       end
     end
 
@@ -230,8 +228,9 @@ module adn_riscv_core_tb;
       $display("_GOT_MEM_START:%x _EXP_MEM_START:%x len:%0d", sym["_GOT_MEM_START"],
                sym["_EXP_MEM_START"], len);
       for (int addr = sym["_EXP_MEM_START"]; addr < sym["_GOT_MEM_START"]; addr++) begin
-        $display("addr:%x exp:%x got:%x", addr, u_cache.read_8(addr), u_cache.read_8(addr + len));
-        `NOTE_CASE(u_cache.read_8(addr) === u_cache.read_8(addr + len))
+        `NOTE_CASE(u_cache.read_8(addr) === u_cache.read_8(addr + len), 1,
+                   ("src[0x%x]:0x%x dst[0x%x]:0x%x", addr, u_cache.read_8(addr
+                   ), addr + len, u_cache.read_8(addr + len)))
       end
     end else if (sym.exists("_EXP_MEM_START") && sym.exists("_GOT_MEM_START"))
       $fatal(1, "Invalid memory checks configuration in assembly!");
