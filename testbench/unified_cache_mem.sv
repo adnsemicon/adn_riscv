@@ -46,7 +46,7 @@ module unified_cache_mem #(
   function automatic logic [7:0] read_8(input bit [AW-1:0] addr);
     bit [        AW-1:0] word_addr;
     bit [BYTE_IDX_W-1:0] byte_off;
-    word_addr = {addr[AW-1:BYTE_IDX_W], {BYTE_IDX_W{1'b0}}};
+    word_addr = addr[AW-1:BYTE_IDX_W];
     byte_off  = addr[BYTE_IDX_W-1:0];
     if (u_dcache.u_mem.mem_core.exists(word_addr)) begin
       return u_dcache.u_mem.mem_core[word_addr][byte_off*8+:8];
@@ -71,7 +71,7 @@ module unified_cache_mem #(
     bit   [        AW-1:0] word_addr;
     bit   [BYTE_IDX_W-1:0] byte_off;
     logic [        DW-1:0] word;
-    word_addr = {addr[AW-1:BYTE_IDX_W], {BYTE_IDX_W{1'b0}}};
+    word_addr = addr[AW-1:BYTE_IDX_W];
     byte_off = addr[BYTE_IDX_W-1:0];
     word = u_dcache.u_mem.mem_core.exists(word_addr) ? u_dcache.u_mem.mem_core[word_addr] : 'x;
     word[byte_off*8+:8] = data;
