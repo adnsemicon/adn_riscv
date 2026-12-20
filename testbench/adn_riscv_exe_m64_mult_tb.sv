@@ -1233,7 +1233,7 @@ module adn_riscv_exe_m64_mult_tb;
     $display("PIPELINE   = MULTI-STAGE");
 
     // Only the selected test is executed unless TC_ALL is specified.
-    case (`TEST_NAME)
+    case (`TEST)
 
       "TC_001", "reset_idle":
         test_1_reset_idle();

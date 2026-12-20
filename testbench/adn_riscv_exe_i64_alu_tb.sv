@@ -894,7 +894,7 @@ module adn_riscv_exe_i64_alu_tb;
         SRAW
     };
 
-    iters = (`TEST_COUNT > 1) ? `TEST_COUNT : 300;
+    iters = (`COUNT > 1) ? `COUNT : 300;
 
     for (int i = 0; i < iters; i++) begin
       rand_rs1 = {$urandom(), $urandom()};
@@ -948,7 +948,7 @@ module adn_riscv_exe_i64_alu_tb;
     $display("DATA_WIDTH = 64 / 32");
     $display("PIPELINE   = SINGLE-STAGE");
 
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_001", "reset_idle":           test_1_reset_idle();
       "TC_002", "lui_auipc":            test_2_lui_auipc();
       "TC_003", "add_sub":              test_3_add_sub();
@@ -980,7 +980,7 @@ module adn_riscv_exe_i64_alu_tb;
       end
 
       default: begin
-        $display("ERROR: Unknown test name %s", `TEST_NAME);
+        $display("ERROR: Unknown test name %s", `TEST);
         `NOTE_CASE(1'b0)
       end
     endcase

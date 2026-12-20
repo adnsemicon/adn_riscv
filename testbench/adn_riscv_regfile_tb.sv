@@ -518,7 +518,7 @@ module adn_riscv_regfile_tb;
 
     start_checking();
 
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_RST_01":   run_tc_rst_01();
       "TC_RST_02":   run_tc_rst_02();
       "TC_RST_03":   run_tc_rst_03();

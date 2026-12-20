@@ -284,7 +284,7 @@ module adn_riscv_btb_tb;
     is_jump_i      = 1'b0;  // Idle jump flag
     #1ns;  // Let the common testbench header collect command-line plusargs first
 
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_001": tc_001_btb_hit();  // Dispatch: hit
       "TC_002": tc_002_btb_miss();  // Dispatch: miss
       "TC_003": tc_003_btb_reset();  // Dispatch: reset

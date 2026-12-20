@@ -617,7 +617,7 @@ module adn_riscv_instr_decoder_tb;
     total_tc_run    = 0;  // Initialize test counter
     total_tc_failed = 0;  // Initialize failed-test counter
 
-    case (`TEST_NAME)
+    case (`TEST)
 
       "TC_RTYPE_01": tc_rtype_01_add_decode();
       "TC_RTYPE_02": tc_rtype_02_sub_decode();
@@ -723,7 +723,7 @@ module adn_riscv_instr_decoder_tb;
 
       end
 
-      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST_NAME);
+      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST);
 
     endcase
 
