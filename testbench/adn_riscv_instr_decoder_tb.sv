@@ -35,12 +35,12 @@ See LICENSE file in the project root for full license information
 +---------------+---------+------------------------------------------------------------------------+
 | `FAILED_CASES | longint | Counter for the number of failed test cases                            |
 +---------------+---------+------------------------------------------------------------------------+
-| `TOP_NAME     | string  | Name of the top module being simulated                                 |
+| `TOP          | string  | Name of the top module being simulated                                 |
 +---------------+---------+------------------------------------------------------------------------+
-| `TEST_NAME    | string  | Name of the test being executed, can be set via command line argument  |
+| `TEST         | string  | Name of the test being executed, can be set via command line argument  |
 |               |         | `TN` (default `"default"`)                                             |
 +---------------+---------+------------------------------------------------------------------------+
-| `TEST_COUNT   | int     | Number of test iterations to run, can be set via command line argument |
+| `COUNT        | int     | Number of test iterations to run, can be set via command line argument |
 |               |         | `TC` (default `1`)                                                     |
 +---------------+---------+------------------------------------------------------------------------+
 | `VCD          | int     | Flag to indicate whether to generate VCD file, can be set via command  |
@@ -330,7 +330,7 @@ module adn_riscv_instr_decoder_tb;
    $display("===================================\n");
 
   //  while (cov_inst.cp_op.get_inst_coverage() < 60.00) begin
-  repeat(`TEST_COUNT) begin
+  repeat(`COUNT) begin
 
     encoded_instr = gen_random($urandom,1,5);
 
@@ -498,7 +498,7 @@ module adn_riscv_instr_decoder_tb;
     $display("|                         SIMULATION END                          |");
     $display("+-----------------------------------------------------------------+");
     $display("| Runtime Options Used:                                           |");
-    $display("|   TC        : %0d                                       \033[67G|", `TEST_COUNT);
+    $display("|   TC        : %0d                                       \033[67G|", `COUNT);
     $display("|   DEBUG     : %0d                                       \033[67G|", `DEBUG);
     $display("+-----------------------------------------------------------------+");
 
