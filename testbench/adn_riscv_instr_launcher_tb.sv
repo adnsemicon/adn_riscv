@@ -46,8 +46,6 @@ module adn_riscv_instr_launcher_tb;
   // IMPORTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
 
   // real architecture types: rv_op_t (opcode enum) and the ADN_RISCV_T struct macro
   import adn_riscv_pkg::*;

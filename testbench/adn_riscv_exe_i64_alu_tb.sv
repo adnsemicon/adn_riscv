@@ -37,7 +37,6 @@ module adn_riscv_exe_i64_alu_tb;
   // IMPORTS & TYPEDEFS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  `include "vip/adn_common_tb_headers.sv"
 
   import adn_riscv_pkg::*;
 

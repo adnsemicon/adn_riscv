@@ -31,8 +31,6 @@ module adn_riscv_btb_tb;
   // IMPORTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
   `include "adn_riscv/typedef.svh"
   `include "adn_riscv_pkg.sv"
   import adn_riscv_pkg::*;

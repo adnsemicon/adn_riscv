@@ -67,7 +67,6 @@ module adn_riscv_instr_decoder_tb;
   // IMPORTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  `include "vip/adn_common_tb_headers.sv"  // Common TB utilities and plusargs
   `include "adn_riscv/typedef.svh"  // RISC-V typedef macros
   `include "adn_riscv_pkg.sv"  // RISC-V package
   import adn_riscv_pkg::*;  // Import decoder types and enums
