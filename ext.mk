@@ -32,7 +32,7 @@ ifeq ($(TOP), adn_riscv_core_tb)
 	@${RISCV64_GCC} -march=$(MARCH) -mabi=$(MABI) -nostdlib -nostartfiles -o build/prog.elf ${TEST_PATH}
 	@${RISCV64_OBJCOPY} -O verilog build/prog.elf build/prog.hex
 	@${RISCV64_NM} -n build/prog.elf > build/prog.sym
-	@${RISCV64_OBJDUMP} -d build/prog.elf > build/prog.dis
+	@${RISCV64_OBJDUMP} -d -M numeric,no-aliases build/prog.elf > build/prog.dis
 else
 	@true
 endif
