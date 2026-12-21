@@ -20,6 +20,7 @@ See LICENSE file in the project root for full license information
 
 **Supported Instruction:** LUI AUIPC ADDI SLTI SLTIU XORI ORI ANDI SLLI SRLI SRAI ADD SUB SLL SLT
                            SLTU XOR SRL SRA OR AND ADDIW SLLIW SRLIW SRAIW ADDW SUBW SLLW SRLW SRAW
+                           FENCE FENCE_I
 
 */
 
@@ -105,7 +106,8 @@ module adn_riscv_exe_i64_alu
     is_rv32i_alu = op_i inside {
       LUI, AUIPC,
       ADDI, SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI, SRAI,
-      ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND
+      ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND,
+      FENCE, FENCE_I
     };
     is_rv64i_alu = EXT_64 && (op_i inside {
       ADDIW, SLLIW, SRLIW, SRAIW,
