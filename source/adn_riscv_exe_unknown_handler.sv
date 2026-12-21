@@ -82,10 +82,7 @@ module adn_riscv_exe_unknown_handler
     INVALID_INSTRUCTION,
 
     // RV32I
-    FENCE, ECALL, EBREAK,
-
-    // Zifencei
-    FENCE_I,
+    ECALL, EBREAK,
 
     // Zicsr
     CSRRW, CSRRS, CSRRC, CSRRWI, CSRRSI, CSRRCI,
