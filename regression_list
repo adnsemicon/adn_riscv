@@ -8,3 +8,8 @@ ci_simulate adn_riscv_instr_fetch_tb TC_ALL 1000
 # ci_simulate adn_riscv_instr_launcher_tb TC_ALL 1000 # NOS seems to be hard coded
 # ci_simulate adn_riscv_instr_order_checker_tb TC_ALL 1000 # This is also a failing case
 ci_simulate adn_riscv_wb_mux_tb TC_ALL 1000
+
+ci_simulate adn_riscv_core_tb default.S 1
+ci_simulate adn_riscv_core_tb test_101.S 1
+ci_simulate adn_riscv_core_tb test_102.S 1
+ci_simulate adn_riscv_core_tb test_103.S 1
