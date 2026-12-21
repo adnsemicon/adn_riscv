@@ -223,9 +223,9 @@ module adn_riscv_instr_decoder
     `INSTR_USAGE(FE00707F, 40005033, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, SRA)
     `INSTR_USAGE(FE00707F, 00006033, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, OR)
     `INSTR_USAGE(FE00707F, 00007033, zero, '0, '0, '0, '0, '1, '1, '1, '0, '0, AND)
-    `INSTR_USAGE(0000707F, 0000000F, iimm, '0, '0, '0, '0, '0, '1, '1, '1, '0, FENCE)
-    `INSTR_USAGE(FFFFFFFF, 00000073, iimm, '0, '0, '0, '0, '0, '0, '0, '0, '1, ECALL)
-    `INSTR_USAGE(FFFFFFFF, 00100073, iimm, '0, '0, '0, '0, '0, '0, '0, '0, '1, EBREAK)
+    `INSTR_USAGE(0000707F, 0000000F, zero, '0, '0, '0, '0, '0, '0, '0, '1, '0, FENCE)
+    `INSTR_USAGE(FFFFFFFF, 00000073, zero, '0, '0, '0, '0, '0, '0, '0, '0, '1, ECALL)
+    `INSTR_USAGE(FFFFFFFF, 00100073, zero, '0, '0, '0, '0, '0, '0, '0, '0, '1, EBREAK)
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
     // RV64I
@@ -255,7 +255,7 @@ module adn_riscv_instr_decoder
 
     if (EXT_ZIFENCEI) begin
       //           MASK      EXPF      IMM,  F3  F2  F1  FD  X2  X1  XD, MM  BK FUN
-      `INSTR_USAGE(0000707F, 0000100F, iimm, '0, '0, '0, '0, '0, '1, '1, '1, '0, FENCE_I)
+      `INSTR_USAGE(0000707F, 0000100F, zero, '0, '0, '0, '0, '0, '0, '0, '1, '0, FENCE_I)
     end
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
