@@ -38,10 +38,10 @@ See LICENSE file in the project root for full license information
 | `TOP          | string  | Name of the top module being simulated                                 |
 +---------------+---------+------------------------------------------------------------------------+
 | `TEST         | string  | Name of the test being executed, can be set via command line argument  |
-|               |         | `TN` (default `"default"`)                                             |
+|               |         | `TEST` (default `"default"`)                                           |
 +---------------+---------+------------------------------------------------------------------------+
 | `COUNT        | int     | Number of test iterations to run, can be set via command line argument |
-|               |         | `TC` (default `1`)                                                     |
+|               |         | `COUNT` (default `1`)                                                  |
 +---------------+---------+------------------------------------------------------------------------+
 | `VCD          | int     | Flag to indicate whether to generate VCD file, can be set via command  |
 |               |         | line argument `VCD` (default `0`)                                      |
@@ -96,6 +96,7 @@ module adn_riscv_instr_decoder_tb;
   `include "adn_riscv_pkg.sv"
   `include "adn_riscv/typedef.svh"
   `include "vip/riscv_decode.sv"
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -324,6 +325,8 @@ module adn_riscv_instr_decoder_tb;
 
    automatic int instr_cnt = '0;
    cov_inst = new();
+   `TEST = "LUI";
+
    pc = $urandom;
   //  pc               = 32'h4000_0000;
    $display("\nPC: 0x%0h", pc);
@@ -396,8 +399,7 @@ module adn_riscv_instr_decoder_tb;
     end
 
     // Instruction Counter //////////////////////////////
-    if (decoded_instr.op == LUI) instr_cnt++; //////////
-    // instr_cnt++;
+    if (decoded_instr.op.name() == `TEST) instr_cnt++;
     ///////////////////////////////////////////////////
 
     `NOTE_CASE(model_decoded.func == decoded_instr.op, 3, ("\nFUNC: model: %s <::::::::::> RTL: %s",
@@ -445,19 +447,20 @@ module adn_riscv_instr_decoder_tb;
 
    end
 
-    $display("instr_count = %0d",instr_cnt);
+    $display("Number of %s = %0d",`TEST, instr_cnt);
     $display("+---------------------+-------+");
     $display("| Instruction         | Count |");
     $display("+---------------------+-------+");
     foreach (hits[i]) begin
       $display("| %-19s : %0d\033[31G |",i.name,hits[i]);
     end
-    $display("+-------------+-------+");
+    $display("+---------------------+--------+");
 
 
     $display("\n\n\n");
 
 
+    $display("All instructions List:");
     $display("+---------------------+-------+");
     $display("| Instruction         | Count |");
     $display("+---------------------+-------+");
@@ -474,31 +477,24 @@ module adn_riscv_instr_decoder_tb;
     // COVERAGE //
     //////////////
 
-    $display("+-----------------------------------------------------------------+");
-    $display("|                        COVERAGE SUMMARY                         |");
-    $display("+-----------------------------------------------------------------+");
-    $display("|   rd        : %6.2f%%                                           \033[67G|",
-                                                cov_inst.reg_rd.get_inst_coverage());
-    $display("|   rs1       : %6.2f%%                                           \033[67G|",
-                                                cov_inst.reg_rs1.get_inst_coverage());
-    $display("|   rs2       : %6.2f%%                                           \033[67G|",
-                                                cov_inst.reg_rs2.get_inst_coverage());
-    $display("|   rs3       : %6.2f%%                                           \033[67G|",
-                                                cov_inst.reg_rs3.get_inst_coverage());
-    $display("|   oprtn     : %6.2f%%                                           \033[67G|",
-                                                cov_inst.cp_op.get_inst_coverage());
-    $display("|   imm       : %6.2f%%                                           \033[67G|",
-                                                cov_inst.cp_imm.get_inst_coverage());
-    $display("+-----------------------------------------------------------------+");
-    $display("|   Total     : %6.2f%%                                     \033[67G|"
-                                                                , cov_inst.get_coverage());
-    $display("+-----------------------------------------------------------------+");
+    $display("+-----------------------------------------------------------------+" );
+    $display("|                        COVERAGE SUMMARY                         |" );
+    $display("+-----------------------------------------------------------------+" );
+    $display("|  rd      : %6.2f%% \033[67G|", cov_inst.reg_rd.get_inst_coverage() );
+    $display("|  rs1     : %6.2f%%\033[67G|",  cov_inst.reg_rs1.get_inst_coverage());
+    $display("|  rs2     : %6.2f%%\033[67G|",  cov_inst.reg_rs2.get_inst_coverage());
+    $display("|  rs3     : %6.2f%% \033[67G|", cov_inst.reg_rs3.get_inst_coverage());
+    $display("|  oprtn   : %6.2f%% \033[67G|", cov_inst.cp_op.get_inst_coverage()  );
+    $display("|  imm     : %6.2f%% \033[67G|", cov_inst.cp_imm.get_inst_coverage() );
+    $display("+-----------------------------------------------------------------+" );
+    $display("|   Total     : %6.2f%% \033[67G|", cov_inst.get_coverage()          );
+    $display("+-----------------------------------------------------------------+" );
 
     $display("+-----------------------------------------------------------------+");
     $display("|                         SIMULATION END                          |");
     $display("+-----------------------------------------------------------------+");
     $display("| Runtime Options Used:                                           |");
-    $display("|   TC        : %0d                                       \033[67G|", `COUNT);
+    $display("|   COUNT     : %0d                                       \033[67G|", `COUNT);
     $display("|   DEBUG     : %0d                                       \033[67G|", `DEBUG);
     $display("+-----------------------------------------------------------------+");
 
@@ -507,15 +503,16 @@ module adn_riscv_instr_decoder_tb;
   end
 
   initial begin
-    $display("+-----------------------------------------------------------------+");
-    $display("|                     INSTRUCTION DECODER TB                      |");
-    $display("+-----------------------------------------------------------------+");
-    $display("| Options:                                                        |");
-    $display("|   TC=<#>    : number of testcases                               |");
-    $display("|   COV=1     : turn on the coverage report                       |");
-    $display("|   DEBUG=2   : prints the structs from model and rtl             |");
-    $display("|   DEBUG=3   : prints each field regardless of PASS or FAIL case |");
-    $display("+-----------------------------------------------------------------+");
+    $display("+-------------------------------------------------------------------------------+");
+    $display("|                     INSTRUCTION DECODER TB                                    |");
+    $display("+-------------------------------------------------------------------------------+");
+    $display("| Options:                                                                      |");
+    $display("|   TEST= <string> : name of the instruction you want to count; default: LUI    |");
+    $display("|   COUNT=<#>      : number of testcases                                        |");
+    $display("|   COV=1          : turn on the coverage report                                |");
+    $display("|   DEBUG=2        : prints the structs from model and rtl                      |");
+    $display("|   DEBUG=3        : prints each field regardless of PASS or FAIL case          |");
+    $display("+-------------------------------------------------------------------------------+");
   end
 
 endmodule
