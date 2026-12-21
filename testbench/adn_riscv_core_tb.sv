@@ -126,7 +126,7 @@ module adn_riscv_core_tb;
       .pmi_rsp_t(pmi_rsp_t),
       .ICACHE_DELAY_MIN(0),
       .ICACHE_DELAY_MAX(1),
-      .DCACHE_LATENCY(2)
+      .DCACHE_LATENCY(12)
   ) u_cache (
       .arst_ni(arst_n),
       .clk_i(clk),
@@ -275,7 +275,7 @@ module adn_riscv_core_tb;
     #100ns @(posedge clk);
     u_dut.exe_task_ready <= '1;  // TODO REMOVE
 
-    wait_invalids(8);
+    wait_invalids(64);
 
     validate();
 
