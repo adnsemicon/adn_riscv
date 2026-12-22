@@ -8,7 +8,7 @@ with open("build/temp", "r", encoding="utf-8") as file:
         if nr > 31:
           regtype = "F"
           idx = nr - 32
-        print(f".global _{regtype}PR_{idx:02d};    {regtype}PR_{idx:02d}: .dword 0x{txt};")
+        print(f".global _{regtype}PR_{idx:02d};    _{regtype}PR_{idx:02d}: .dword 0x{txt};")
         nr += 1
         if (nr % 32) == 0:
             print("")
