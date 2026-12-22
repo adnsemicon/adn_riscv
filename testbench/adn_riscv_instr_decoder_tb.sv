@@ -1,14 +1,22 @@
 /*
+How to run the testbench:
+  make simulate TOP=adn_riscv_instr_decoder_tb
+  Options:
+    TEST= <string> : name of the instruction you want to count; default: LUI
+    COUNT=<#>      : number of testcases
+    COV=1          : turn on the coverage report
+    DEBUG=2        : prints the structs from model and rtl
+    DEBUG=3        : prints each field regardless of PASS or FAIL case
 
 | TEST CASE | DATE       | AUTHOR          | DESCRIPTION                                           |
 |-----------|------------|-----------------|-------------------------------------------------------|
-| TC_001    | 2026-12-13 | Reyad07 | Test case description goes here                       |
-| TC_002    | 2026-12-13 | Reyad07 | Test case description goes here                       |
+| TC_001    | 2026-12-13 | Reyad07 | Test case description goes here                               |
+| TC_002    | 2026-12-13 | Reyad07 | Test case description goes here                               |
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-12-13 | Reyad07 | Initial version                                        |
-| 1.0      | 2026-12-13 | Reyad07 | Stable release                                         |
+| 0.1      | 2026-12-13 | Reyad07 | Initial version                                                |
+| 1.0      | 2026-12-13 | Reyad07 | Stable release                                                 |
 
 Author : Reyad07 (mreyad30207@gmail.com)
 This file is part of adnsemicon/adn_riscv
@@ -323,89 +331,79 @@ module adn_riscv_instr_decoder_tb;
 
   initial begin  // main initial
 
-   automatic int instr_cnt = '0;
-   cov_inst = new();
-   `TEST = "LUI";
+    automatic int instr_cnt = '0;
+    cov_inst = new();
 
-   pc = $urandom;
-  //  pc               = 32'h4000_0000;
-   $display("\nPC: 0x%0h", pc);
-   $display("===================================\n");
+    `TEST = "LUI";
 
-  //  while (cov_inst.cp_op.get_inst_coverage() < 60.00) begin
-  repeat(`COUNT) begin
+    pc = $urandom;
 
-    encoded_instr = gen_random($urandom,1,5);
+    $display("\nPC: 0x%0h", pc);
+    $display("--------------------------------\n");
 
-    //encoded_instr = 32'b10101110101110100101011101111;
-    model_decoded = decode(encoded_instr);
-    #10;
+    repeat(`COUNT) begin
 
-    hits[model_decoded.func]++;
+      encoded_instr = gen_random($urandom,5,5); // equally weighted for randomization
 
-    // COVERAGE:
-    cov_inst.sample(decoded_instr.rd, decoded_instr.rs1, decoded_instr.rs2, decoded_instr.rs3,
+      model_decoded = decode(encoded_instr);
+      #10;
+
+      hits[model_decoded.func]++;
+
+      // COVERAGE:
+      cov_inst.sample(decoded_instr.rd, decoded_instr.rs1, decoded_instr.rs2, decoded_instr.rs3,
                     decoded_instr.imm, decoded_instr.op);
 
-    expected_reg_req = func_reg_req(model_decoded);
-    if(model_decoded.func inside {mem_ops}) begin
+      // Model Data Matching
+      expected_reg_req = func_reg_req(model_decoded);
+      if(model_decoded.func inside {mem_ops}) begin
         mem_op = 1'b1;
-    end
-    else mem_op = 1'b0;
+      end
+      else mem_op = 1'b0;
+      if(model_decoded.func inside {block}) blk = 1'b1;
+      else blk = 1'b0;
 
-    if(model_decoded.func inside {block}) blk = 1'b1;
-    else blk = 1'b0;
+      // Only print the fields if the DEBUG flag is set to 2
+      if (`DEBUG == 2) begin
+        $display("-                     DEUBG                          -\n");
+        $display("encoded_instr: 0b%0b",encoded_instr);
 
-    if (`DEBUG == 2) begin
-     $display("-                     DEUBG                          -\n");
-     $display("encoded_instr: 0b%0b",encoded_instr);
+        if ( decoded_instr.op !== INVALID_INSTRUCTION) begin
+          $display("->           MODEL\t\t\t\t\t RTL");
+          $display("Instruction:  %s\t\t\t\t\t %s"     ,
+                    model_decoded.func.name(),  decoded_instr.op.name());
+          $display("Immediate:    %0d\t\t\t\t\t%0d"    ,
+                    model_decoded.imm,          decoded_instr.imm);
+          $display("rd:          x%0d\t\t\t\t\tx%0d"   ,
+                    model_decoded.rd,           decoded_instr.rd);
+          $display("rs1:         x%0d\t\t\t\t\tx%0d"   ,
+                    model_decoded.rs1,          decoded_instr.rs1);
+          $display("rs2:         x%0d\t\t\t\t\tx%0d"   ,
+                    model_decoded.rs2,          decoded_instr.rs2);
+          $display("rs3:         x%0d\t\t\t\t\tx%0d"   ,
+                    model_decoded.rs3,          decoded_instr.rs3);
+          $display("Reg_reqs:   0b%0b\t\t\t\t\t0b%0b"  ,
+                    expected_reg_req,           decoded_instr.reg_reqs);
+          $display("mem_op:     0b%0b\t\t\t\t\t0b%0b"  ,
+                    mem_op,                     decoded_instr.mem_op);
+          $display("blocking:   0b%0b\t\t\t\t\t0b%0b\n",
+                    blk, decoded_instr.blocking);
+        end
+        else begin
+          $display("Instruction: Model: %s\t RTL: %s",
+                      model_decoded.func.name(), decoded_instr.op.name());
+        end
+        $display("------------------- DEUBG DONE -----------------------\n");
+      end
 
-     if ( decoded_instr.op !== INVALID_INSTRUCTION) begin
-        $display("->           MODEL\t\t\t\t\t RTL");
+      // Instruction Counter //////////////////////////////
+      if (decoded_instr.op.name() == `TEST) instr_cnt++;
+      ///////////////////////////////////////////////////
 
-        $display("Instruction:  %s\t\t\t\t\t %s"     ,
-                  model_decoded.func.name(),  decoded_instr.op.name());
-
-        $display("Immediate:    %0d\t\t\t\t\t%0d"    ,
-                  model_decoded.imm,          decoded_instr.imm);
-
-        $display("rd:          x%0d\t\t\t\t\tx%0d"   ,
-                  model_decoded.rd,           decoded_instr.rd);
-
-        $display("rs1:         x%0d\t\t\t\t\tx%0d"   ,
-                  model_decoded.rs1,          decoded_instr.rs1);
-
-        $display("rs2:         x%0d\t\t\t\t\tx%0d"   ,
-                  model_decoded.rs2,          decoded_instr.rs2);
-
-        $display("rs3:         x%0d\t\t\t\t\tx%0d"   ,
-                  model_decoded.rs3,          decoded_instr.rs3);
-
-        $display("Reg_reqs:   0b%0b\t\t\t\t\t0b%0b"  ,
-                  expected_reg_req,           decoded_instr.reg_reqs);
-
-        $display("mem_op:     0b%0b\t\t\t\t\t0b%0b"  ,
-                  mem_op,                     decoded_instr.mem_op);
-
-        $display("blocking:   0b%0b\t\t\t\t\t0b%0b\n",
-                  blk, decoded_instr.blocking);
-
-     end
-     else begin
-        $display("Instruction: Model: %s\t RTL: %s",
-                  model_decoded.func.name(), decoded_instr.op.name());
-     end
-     $display("------------------- DEUBG DONE -----------------------\n");
-    end
-
-    // Instruction Counter //////////////////////////////
-    if (decoded_instr.op.name() == `TEST) instr_cnt++;
-    ///////////////////////////////////////////////////
-
-    `NOTE_CASE(model_decoded.func == decoded_instr.op, 3, ("\nFUNC: model: %s <::::::::::> RTL: %s",
+      `NOTE_CASE(model_decoded.func == decoded_instr.op, 3, ("\nFUNC: model: %s <----------> RTL: %s",
                   model_decoded.func.name(), decoded_instr.op.name()))
 
-    if (decoded_instr.op !== INVALID_INSTRUCTION) begin
+      if (decoded_instr.op !== INVALID_INSTRUCTION) begin
 
         `NOTE_CASE(model_decoded.imm == decoded_instr.imm, 3, (
                    "\nEncoded_instr: 0b%0b\n\t\tmodel\t\t\t\t RTL\n",encoded_instr,
@@ -443,22 +441,22 @@ module adn_riscv_instr_decoder_tb;
                    "block :  0b%0b\t\t\t\t\t0b%0b\n", blk,              decoded_instr.blocking))
 
         `NOTE_CASE(pc == decoded_instr.pc, 3, ("PC: TB: 0x%0h\t\tRTL: 0x%0h", pc, decoded_instr.pc))
-    end
+      end
 
-   end
+    end
 
     $display("Number of %s = %0d",`TEST, instr_cnt);
     $display("+---------------------+-------+");
     $display("| Instruction         | Count |");
     $display("+---------------------+-------+");
+
     foreach (hits[i]) begin
       $display("| %-19s : %0d\033[31G |",i.name,hits[i]);
     end
+
     $display("+---------------------+--------+");
 
-
-    $display("\n\n\n");
-
+    $display("\n\n");
 
     $display("All instructions List:");
     $display("+---------------------+-------+");
