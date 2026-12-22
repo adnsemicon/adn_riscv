@@ -144,10 +144,11 @@ module stress_gen;
 
     #1ns;
 
-    fd = $fopen($sformatf("%s.txt", `TEST), "w");
+    fd = $fopen($sformatf("%s.S", `TEST), "w");
 
     $fdisplay(fd, ".align 2");
     $fdisplay(fd, ".global _start");
+    $fdisplay(fd, "_start:");
 
     repeat (`COUNT) begin
       case (`TEST)

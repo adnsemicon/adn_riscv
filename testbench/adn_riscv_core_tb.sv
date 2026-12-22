@@ -261,6 +261,8 @@ module adn_riscv_core_tb;
 
     arst_n <= '1;
 
+    $display("BOOT_ADDR:0x%h", bootaddr);
+
     #100ns;
 
     fork

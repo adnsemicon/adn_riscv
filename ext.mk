@@ -46,10 +46,18 @@ gen_prog:
 	@${RISCV64_NM} -n build/prog.elf > build/prog.sym
 	@${RISCV64_OBJDUMP} -d -M numeric,no-aliases build/prog.elf > build/prog.dis
 
+START_ADDR = $$(grep -w "_start" build/prog.sym | sed "s/ .*//g" | sed "s/^0*/0x0/g")
+
 .PHONY: spike
 spike:
 	@make -s clean_build
+	@$(eval TEST_PATH := $(shell find asm -type f -name "*${TEST}*"))
+	@if [ -z "${TEST_PATH}" ]; then echo -e "\033[1;31mTest file ${TEST} not found!\033[0m"; exit 1; fi
+	@if [ $$(echo "${TEST_PATH}" | wc -w) -gt 1 ]; then echo -e "\033[1;31mMultiple test files found for ${TEST}:\n${TEST_PATH}\033[0m"; exit 1; fi
 	@make -s gen_prog TEST=$(TEST)
-	@$(eval START_ADDR=$(shell grep -w "_start" build/prog.sym | sed "s/ .*//g" | sed "s/^0*/0x0/g"))
 	@${SPIKE} -d --debug-cmd=asm/run_cmd --isa=$(MARCH) -m0x2000:0x800000 --pc=$(START_ADDR) build/prog.elf &> build/temp
 # 	@${SPIKE} -d --isa=$(MARCH) -m0x2000:0x800000 --pc=$(START_ADDR) -l --log-commits build/prog.elf
+	@sed -i "/tohost and fromhost/d" $(BUILD_DIR)/temp
+	@${PYTHON} asm/extract.py > $(BUILD_DIR)/$$(basename $(TEST_PATH))
+	@cat $(TEST_PATH) >> $(BUILD_DIR)/$$(basename $(TEST_PATH))
+	@rm $(BUILD_DIR)/temp
