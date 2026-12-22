@@ -253,15 +253,17 @@ module adn_riscv_core_tb;
     clk <= '0;
     arst_n <= '0;
 
-    // TODO SATARMATA REMOVE
-
     bootaddr <= sym["_start"];
 
     #100ns;
 
     arst_n <= '1;
 
-    $display("BOOT_ADDR:0x%h", bootaddr);
+    // SPIKE Preset
+    for (int i = 32; i < 64; i++)
+    u_dut.u_regfile.regs[10] = '0;
+    u_dut.u_regfile.regs[10] = 'h0x0000000000001020;
+    u_dut.u_regfile.regs[5] = sym["_start"];
 
     #100ns;
 
@@ -275,7 +277,6 @@ module adn_riscv_core_tb;
     join_none
 
     #100ns @(posedge clk);
-    u_dut.exe_task_ready <= '1;  // TODO REMOVE
 
     wait_invalids(64);
 
