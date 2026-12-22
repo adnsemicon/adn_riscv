@@ -20,6 +20,12 @@ Bare-metal tests compiled without a standard library or OS run directly on Spike
 riscv64-unknown-elf-gcc -march=rv64g -mabi=lp64d -nostdlib -nostartfiles -o prog.elf test.S
 ```
 
+In order to extract the tests symbolic address run the following command:
+
+```bash
+riscv64-unknown-elf-nm -n prog.elf
+```
+
 Key flags when running bare-metal ELFs:
 
 - **`-m<base>:<size>`** — Maps custom memory regions (both base and size in bytes, 4 KiB-aligned) to cover ELF sections outside Spike's default `0x80000000` DRAM base.
