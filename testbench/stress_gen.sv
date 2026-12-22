@@ -140,17 +140,42 @@ module stress_gen;
   initial begin  // main initial
 
     int fd;
+    int val;
+
     #1ns;
 
     fd = $fopen($sformatf("%s.txt", `TEST), "w");
 
+    $fdisplay(fd, ".align 2");
+    $fdisplay(fd, ".global _start");
+
     repeat (`COUNT) begin
       case (`TEST)
-        "ADDI": begin
-          // addi rd, rs1, imm12
-          $fdisplay(fd, "  addi x%0d, x%0d, 0x%03h", $urandom_range(0, 31), $urandom_range(0, 31),
-                    $urandom_range(0, 'h0FFF));
+
+    
+        "addi": begin
+
+          // instruction
+          $fwrite(fd, "        %s    ", `TEST);
+          
+          // rd
+          val = $urandom_range(0,31);
+          $fwrite(fd, "x%0d,    ", val);
+          if (val < 10) $fwrite(fd, " ");
+          
+          // rs1
+          val = $urandom_range(0,31);
+          $fwrite(fd, "x%0d,    ", val);
+          if (val < 10) $fwrite(fd, " ");
+
+          // imm
+          val = $urandom_range(0,'h0FFF);
+          val = val - 'h800;
+          $fwrite(fd, "%0d\n", val);
+
         end
+
+
         default: $fatal(1, "Hamain nai pata");
       endcase
     end

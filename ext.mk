@@ -23,6 +23,18 @@ compile_all_submodules:
 .PHONY: __PRE_SIMULATE__
 __PRE_SIMULATE__:
 ifeq ($(TOP), adn_riscv_core_tb)
+	@make -s gen_prog TEST=$(TEST)
+else
+	@true
+endif
+
+# @make -s __POST_SIMULATE__ TOP=$(TOP) TEST=$(TEST) COUNT=$(COUNT)
+.PHONY: __POST_SIMULATE__
+__POST_SIMULATE__:
+	@true
+
+.PHONY: gen_prog
+gen_prog:
 	@make -s $(BUILD_DIR)
 	@rm -rf build/prog.*
 	@$(eval TEST_PATH := $(shell find asm -type f -name "*${TEST}*"))
@@ -33,11 +45,11 @@ ifeq ($(TOP), adn_riscv_core_tb)
 	@${RISCV64_OBJCOPY} -O verilog build/prog.elf build/prog.hex
 	@${RISCV64_NM} -n build/prog.elf > build/prog.sym
 	@${RISCV64_OBJDUMP} -d -M numeric,no-aliases build/prog.elf > build/prog.dis
-else
-	@true
-endif
 
-# @make -s __POST_SIMULATE__ TOP=$(TOP) TEST=$(TEST) COUNT=$(COUNT)
-.PHONY: __POST_SIMULATE__
-__POST_SIMULATE__:
-	@true
+.PHONY: spike
+spike:
+	@make -s clean_build
+	@make -s gen_prog TEST=$(TEST)
+	@$(eval START_ADDR=$(shell grep -w "_start" build/prog.sym | sed "s/ .*//g" | sed "s/^0*/0x0/g"))
+	@${SPIKE} -d --debug-cmd=asm/run_cmd --isa=$(MARCH) -m0x2000:0x800000 --pc=$(START_ADDR) build/prog.elf &> build/temp
+# 	@${SPIKE} -d --isa=$(MARCH) -m0x2000:0x800000 --pc=$(START_ADDR) -l --log-commits build/prog.elf
