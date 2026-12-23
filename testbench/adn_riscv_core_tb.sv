@@ -234,7 +234,7 @@ module adn_riscv_core_tb;
       foreach (xlogs[i]) commit += xlogs[i].size();
       foreach (flogs[i]) commit += flogs[i].size();
       commit += mlogs.size();
-      $display("@ [%0t] %0d commits remain\033[1A\033[0G", $realtime, commit);
+      $display("@ [%0t] %0d commits remain               \033[1A\033[0G", $realtime, commit);
       #200us;
     end
     `NOTE_CASE(0, 0, ("TESTTIME OUT"))
