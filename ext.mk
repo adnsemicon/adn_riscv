@@ -73,7 +73,6 @@ endif
 	@sed -i "s/.*) ... 0x//g" $(BUILD_DIR)/commits/*
 	@sed -i "s/ .*//g" $(BUILD_DIR)/commits/*_commits
 	@sed -i "s/^........\(........\)$$/\1/g" $(BUILD_DIR)/commits/f*_commits
-	@sed -i "s/.*) mem 0x//g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(..\)$$/ 0 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(....\)$$/ 1 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(........\)$$/ 2 \1/g" $(BUILD_DIR)/commits/memory
