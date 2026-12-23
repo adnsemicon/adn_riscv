@@ -1,6 +1,42 @@
+#include "rand_lib.S"
+
 .align 2
 .global _start
 _start:
+
+        li      x0,     __RAND64__
+        li      x1,     __RAND64__
+        li      x2,     __RAND64__
+        li      x3,     __RAND64__
+        li      x4,     __RAND64__
+        li      x5,     __RAND64__
+        li      x6,     __RAND64__
+        li      x7,     __RAND64__
+        li      x8,     __RAND64__
+        li      x9,     __RAND64__
+        li      x10,    __RAND64__
+        li      x11,    __RAND64__
+        li      x12,    __RAND64__
+        li      x13,    __RAND64__
+        li      x14,    __RAND64__
+        li      x15,    __RAND64__
+        li      x16,    __RAND64__
+        li      x17,    __RAND64__
+        li      x18,    __RAND64__
+        li      x19,    __RAND64__
+        li      x20,    __RAND64__
+        li      x21,    __RAND64__
+        li      x22,    __RAND64__
+        li      x23,    __RAND64__
+        li      x24,    __RAND64__
+        li      x25,    __RAND64__
+        li      x26,    __RAND64__
+        li      x27,    __RAND64__
+        li      x28,    __RAND64__
+        li      x29,    __RAND64__
+        li      x30,    __RAND64__
+        li      x31,    __RAND64__
+
         addi    x27,    x4,     -1796
         addi    x14,    x28,    1757
         addi    x30,    x4,     -1127
