@@ -22,7 +22,7 @@ task automatic tc_014_register_lock_release();
   check("TC014_locked_instruction_not_visible", instr_out_valid_o == 1'b0);
 
   // Release x2.
-  locks_i = '0;
+  locks_i <= '0;
 
   wait_launch_count(1, 20, ok);
 
