@@ -229,7 +229,7 @@ module adn_riscv_core_tb;
   initial begin
     #200us;
     $timeformat(-3, 1, "ms");
-    while ($realtime < 10ms) begin
+    while ($realtime < 100ms) begin
       $display("@%0t\033[1A\033[0G", $realtime);
       #200us;
     end
