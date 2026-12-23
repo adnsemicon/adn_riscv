@@ -2,102 +2,105 @@
 .global _start
 _start:
 
-    li x4, 0x00000000ffffffff
-    li x16, 0x00000000ffffffff
-    j .Lblt_0_entry
-.Lblt_0_bwd:
-    addi x16, x16, -494
-    j .Lblt_0_done
-.Lblt_0_entry:
-    blt x4, x16, .Lblt_0_bwd
-    addi x16, x16, 621
-.Lblt_0_done:
+    li x23, 0xd758594e1e022143
+    li x3, 0xd758594e1e02a143
+    blt x23, x3, .Lblt_0_fwd
+    addi x5, x5, 1251
+.Lblt_0_fwd:
 
-    li x24, 0xd9110d2c008a05a6
-    li x27, 0x623238acc324c985
-    j .Lblt_1_entry
-.Lblt_1_bwd:
-    addi x24, x24, -1111
-    addi x1, x1, -1957
-    addi x1, x1, 613
-    j .Lblt_1_done
-.Lblt_1_entry:
-    blt x24, x27, .Lblt_1_bwd
-    addi x24, x24, 1237
-.Lblt_1_done:
+    li x1, 0x0000000000000001
+    li x30, 0xffffffffffffffff
+    blt x1, x30, .Lblt_1_fwd
+    addi x19, x19, -283
+.Lblt_1_fwd:
 
-    li x24, 0xc381e88f8712b8bc
-    li x13, 0x38c0c8fd8712b8bc
-    blt x24, x13, .Lblt_2_fwd
-    addi x16, x16, 217
-    addi x31, x31, -862
-    addi x30, x30, -1960
-    addi x14, x14, 1383
-.Lblt_2_fwd:
+    li x25, 0x0000000100000000
+    li x26, 0x0000000100000000
+    j .Lblt_2_entry
+.Lblt_2_bwd:
+    addi x13, x13, 1363
+    j .Lblt_2_done
+.Lblt_2_entry:
+    blt x25, x26, .Lblt_2_bwd
+    addi x13, x13, -92
+.Lblt_2_done:
 
-    li x6, 0x4be03db0dc2574bd
-    li x11, 0xb94067edfe175330
+    li x23, 0x8000000000000000
+    li x6, 0x7fffffffffffffff
     j .Lblt_3_entry
 .Lblt_3_bwd:
-    addi x11, x11, 908
-    addi x17, x17, 1352
-    addi x30, x30, 698
-    addi x7, x7, -806
+    addi x30, x30, -1593
     j .Lblt_3_done
 .Lblt_3_entry:
-    blt x6, x11, .Lblt_3_bwd
-    addi x11, x11, 1621
+    blt x23, x6, .Lblt_3_bwd
+    addi x30, x30, -1246
 .Lblt_3_done:
 
-    li x31, 0x046b57abda711448
-    li x25, 0x9f121a717af027bc
-    blt x31, x25, .Lblt_4_fwd
-    addi x13, x13, -351
-    addi x3, x3, -251
-    addi x22, x22, 35
-.Lblt_4_fwd:
+    li x15, 0x9c8210927cd1686b
+    li x5, 0x9c8210937cd1686b
+    j .Lblt_4_entry
+.Lblt_4_bwd:
+    addi x13, x13, -1881
+    addi x15, x15, -1152
+    addi x9, x9, 1677
+    addi x28, x28, -731
+    j .Lblt_4_done
+.Lblt_4_entry:
+    blt x15, x5, .Lblt_4_bwd
+    addi x13, x13, 525
+.Lblt_4_done:
 
-    li x25, 0x07923986bb968a43
+    li x30, 0x226abb770e0321fe
+    li x28, 0x963f7a4b83806fc9
     j .Lblt_5_entry
 .Lblt_5_bwd:
-    addi x16, x16, -785
-    addi x21, x21, -1351
-    addi x6, x6, 10
-    addi x8, x8, 1975
+    addi x15, x15, -837
+    addi x25, x25, 1914
+    addi x22, x22, 789
+    addi x14, x14, 2002
     j .Lblt_5_done
 .Lblt_5_entry:
-    blt x25, x25, .Lblt_5_bwd
-    addi x16, x16, -1870
+    blt x30, x28, .Lblt_5_bwd
+    addi x15, x15, -183
 .Lblt_5_done:
 
-    li x14, 0xf3d4e7115804f922
-    blt x14, x14, .Lblt_6_fwd
-    addi x28, x28, 319
-.Lblt_6_fwd:
+    li x25, 0x4e6db796387ec319
+    li x30, 0x102bba69046129f1
+    j .Lblt_6_entry
+.Lblt_6_bwd:
+    addi x16, x16, 1317
+    addi x28, x28, 1388
+    addi x10, x10, 1187
+    j .Lblt_6_done
+.Lblt_6_entry:
+    blt x25, x30, .Lblt_6_bwd
+    addi x16, x16, 1937
+.Lblt_6_done:
 
-    li x8, 0xdeb8fc4c7b297d0b
-    li x13, 0x5d5f576c7b297d0b
-    blt x8, x13, .Lblt_7_fwd
-    addi x7, x7, 1807
-    addi x12, x12, -2042
-    addi x18, x18, 165
-    addi x20, x20, 1174
+    li x19, 0x00000000ffffffff
+    li x8, 0x0000000100000000
+    blt x19, x8, .Lblt_7_fwd
+    addi x15, x15, 1438
+    addi x18, x18, -528
+    addi x5, x5, 865
 .Lblt_7_fwd:
 
-    li x29, 0x2d5db79ba2a7ae1f
-    li x1, 0x2d5db79ba2a7ae1e
+    li x12, 0xbb21bcbac8f6d742
+    li x17, 0x084a84e8cf7083e8
     j .Lblt_8_entry
 .Lblt_8_bwd:
-    addi x26, x26, 1217
+    addi x21, x21, 922
+    addi x4, x4, -1648
+    addi x22, x22, -729
+    addi x20, x20, 491
     j .Lblt_8_done
 .Lblt_8_entry:
-    blt x29, x1, .Lblt_8_bwd
-    addi x26, x26, 210
+    blt x12, x17, .Lblt_8_bwd
+    addi x21, x21, -959
 .Lblt_8_done:
 
-    li x4, 0x0000000080000000
-    li x5, 0x000000007fffffff
-    blt x4, x5, .Lblt_9_fwd
-    addi x25, x25, -897
-    addi x12, x12, -859
+    li x28, 0x43cf34ca7f943543
+    li x5, 0xcb6521b857ff76e1
+    blt x28, x5, .Lblt_9_fwd
+    addi x2, x2, -1279
 .Lblt_9_fwd:

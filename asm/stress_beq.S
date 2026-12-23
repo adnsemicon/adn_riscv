@@ -2,112 +2,94 @@
 .global _start
 _start:
 
-    li x4, 0x00000000ffffffff
-    li x16, 0x00000000ffffffff
-    j .Lbeq_0_entry
-.Lbeq_0_bwd:
-    addi x16, x16, -494
-    j .Lbeq_0_done
-.Lbeq_0_entry:
-    beq x4, x16, .Lbeq_0_bwd
-    addi x16, x16, 621
-.Lbeq_0_done:
+    li x13, 0x01a5f41eaea6035c
+    li x18, 0x01a5f41eaea6035c
+    beq x13, x18, .Lbeq_0_fwd
+    addi x27, x27, 1972
+    addi x20, x20, 1587
+.Lbeq_0_fwd:
 
-    li x24, 0xd9110d2c008a05a6
-    li x27, 0x623238acc324c985
+    li x28, 0x15cdd3570dd49263
+    li x23, 0x15cdd3570dd49263
     j .Lbeq_1_entry
 .Lbeq_1_bwd:
-    addi x24, x24, -1111
-    addi x1, x1, -1957
-    addi x1, x1, 613
+    addi x24, x24, -1650
+    addi x6, x6, -103
+    addi x15, x15, 90
+    addi x28, x28, 384
     j .Lbeq_1_done
 .Lbeq_1_entry:
-    beq x24, x27, .Lbeq_1_bwd
-    addi x24, x24, 1237
+    beq x28, x23, .Lbeq_1_bwd
+    addi x24, x24, -1609
 .Lbeq_1_done:
 
-    li x24, 0xc381e88f8712b8bc
-    li x13, 0x38c0c8fd8712b8bc
-    beq x24, x13, .Lbeq_2_fwd
-    addi x16, x16, 217
-    addi x31, x31, -862
-    addi x30, x30, -1960
-    addi x14, x14, 1383
+    li x28, 0xe9a33aee4a6d4bfd
+    beq x28, x28, .Lbeq_2_fwd
+    addi x12, x12, 1130
+    addi x29, x29, 1130
 .Lbeq_2_fwd:
 
-    li x6, 0x4be03db0dc2574bd
-    li x11, 0xb94067edfe175330
-    j .Lbeq_3_entry
-.Lbeq_3_bwd:
-    addi x11, x11, 908
-    addi x17, x17, 1352
-    addi x30, x30, 698
-    addi x7, x7, -806
-    j .Lbeq_3_done
-.Lbeq_3_entry:
-    beq x6, x11, .Lbeq_3_bwd
-    addi x11, x11, 1621
-.Lbeq_3_done:
+    li x4, 0x3ad4e5cb8cd262ee
+    beq x4, x4, .Lbeq_3_fwd
+    addi x15, x15, 1433
+.Lbeq_3_fwd:
 
-    li x31, 0x7af027bc08d6af57
-    li x25, 0x7af027bc08d6af57
-    beq x31, x25, .Lbeq_4_fwd
-    addi x8, x8, 999
-    addi x18, x18, 1568
-    addi x23, x23, 1130
-.Lbeq_4_fwd:
+    li x17, 0x18955b0b81e9acce
+    li x26, 0x18955b0b81e9acce
+    j .Lbeq_4_entry
+.Lbeq_4_bwd:
+    addi x6, x6, 169
+    addi x17, x17, -1438
+    addi x11, x11, -1451
+    addi x12, x12, 1931
+    j .Lbeq_4_done
+.Lbeq_4_entry:
+    beq x17, x26, .Lbeq_4_bwd
+    addi x6, x6, -405
+.Lbeq_4_done:
 
-    li x23, 0xc74803e31ba16215
-    li x5, 0x29e821a41ba16215
-    j .Lbeq_5_entry
-.Lbeq_5_bwd:
-    addi x13, x13, -43
-    addi x23, x23, 1427
-    addi x20, x20, 382
-    j .Lbeq_5_done
-.Lbeq_5_entry:
-    beq x23, x5, .Lbeq_5_bwd
-    addi x13, x13, -531
-.Lbeq_5_done:
+    li x13, 0xe08e9cd2a64bfcaf
+    beq x13, x13, .Lbeq_5_fwd
+    addi x5, x5, -1625
+    addi x12, x12, 247
+.Lbeq_5_fwd:
 
-    li x10, 0xffffffffffffffff
-    li x14, 0x0000000000000001
-    beq x10, x14, .Lbeq_6_fwd
-    addi x30, x30, 1476
-    addi x15, x15, 1679
-    addi x9, x9, 653
+    li x24, 0x0000000000000000
+    beq x0, x24, .Lbeq_6_fwd
+    addi x16, x16, 888
+    addi x11, x11, 1431
+    addi x25, x25, -862
+    addi x6, x6, -1638
 .Lbeq_6_fwd:
 
-    li x24, 0xf463b337d20b5d59
+    li x28, 0x1f962d50518ef8c9
+    li x9, 0x1f962d5089405803
     j .Lbeq_7_entry
 .Lbeq_7_bwd:
-    addi x29, x29, 986
-    addi x14, x14, 1843
+    addi x27, x27, 1850
+    addi x24, x24, 334
+    addi x11, x11, 256
     j .Lbeq_7_done
 .Lbeq_7_entry:
-    beq x0, x24, .Lbeq_7_bwd
-    addi x29, x29, 1796
+    beq x28, x9, .Lbeq_7_bwd
+    addi x27, x27, -24
 .Lbeq_7_done:
 
-    li x12, 0x6a17b9af5b569643
-    li x26, 0x6a17b9af5b569643
+    li x29, 0xe85d4a78d2e0f22e
+    li x20, 0x89484847d2e0f22e
     j .Lbeq_8_entry
 .Lbeq_8_bwd:
-    addi x12, x12, 158
-    addi x15, x15, 410
-    addi x1, x1, 1248
+    addi x8, x8, -1229
     j .Lbeq_8_done
 .Lbeq_8_entry:
-    beq x12, x26, .Lbeq_8_bwd
-    addi x12, x12, -2042
+    beq x29, x20, .Lbeq_8_bwd
+    addi x8, x8, 150
 .Lbeq_8_done:
 
-    li x11, 0x8d103ed3cc667e97
-    j .Lbeq_9_entry
-.Lbeq_9_bwd:
-    addi x26, x26, 1297
-    j .Lbeq_9_done
-.Lbeq_9_entry:
-    beq x11, x11, .Lbeq_9_bwd
-    addi x26, x26, 1439
-.Lbeq_9_done:
+    li x3, 0x5c0972b15822f194
+    li x21, 0x5c8f8d9a5822f194
+    beq x3, x21, .Lbeq_9_fwd
+    addi x29, x29, 659
+    addi x30, x30, -1129
+    addi x11, x11, -421
+.Lbeq_9_fwd:

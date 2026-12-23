@@ -2,102 +2,93 @@
 .global _start
 _start:
 
-    li x4, 0x00000000ffffffff
-    li x16, 0x00000000ffffffff
-    j .Lbgeu_0_entry
-.Lbgeu_0_bwd:
-    addi x16, x16, -494
-    j .Lbgeu_0_done
-.Lbgeu_0_entry:
-    bgeu x4, x16, .Lbgeu_0_bwd
-    addi x16, x16, 621
-.Lbgeu_0_done:
+    li x20, 0x659b13c151936b51
+    li x9, 0x659b13c151936b50
+    bgeu x20, x9, .Lbgeu_0_fwd
+    addi x24, x24, 1372
+.Lbgeu_0_fwd:
 
-    li x24, 0xd9110d2c008a05a6
-    li x27, 0x623238acc324c985
-    j .Lbgeu_1_entry
-.Lbgeu_1_bwd:
-    addi x24, x24, -1111
-    addi x1, x1, -1957
-    addi x1, x1, 613
-    j .Lbgeu_1_done
-.Lbgeu_1_entry:
-    bgeu x24, x27, .Lbgeu_1_bwd
-    addi x24, x24, 1237
-.Lbgeu_1_done:
+    li x2, 0xc5ab8c2363bd9972
+    li x8, 0x45e0c9c46927a663
+    bgeu x2, x8, .Lbgeu_1_fwd
+    addi x2, x2, -1157
+    addi x30, x30, 74
+    addi x1, x1, 1772
+.Lbgeu_1_fwd:
 
-    li x24, 0xc381e88f8712b8bc
-    li x13, 0x38c0c8fd8712b8bc
-    bgeu x24, x13, .Lbgeu_2_fwd
-    addi x16, x16, 217
-    addi x31, x31, -862
-    addi x30, x30, -1960
-    addi x14, x14, 1383
-.Lbgeu_2_fwd:
+    li x12, 0x35ffd0b31682971a
+    li x10, 0x35ffd0b316829719
+    j .Lbgeu_2_entry
+.Lbgeu_2_bwd:
+    addi x22, x22, -400
+    j .Lbgeu_2_done
+.Lbgeu_2_entry:
+    bgeu x12, x10, .Lbgeu_2_bwd
+    addi x22, x22, 1397
+.Lbgeu_2_done:
 
-    li x6, 0x4be03db0dc2574bd
-    li x11, 0xb94067edfe175330
-    j .Lbgeu_3_entry
-.Lbgeu_3_bwd:
-    addi x11, x11, 908
-    addi x17, x17, 1352
-    addi x30, x30, 698
-    addi x7, x7, -806
-    j .Lbgeu_3_done
-.Lbgeu_3_entry:
-    bgeu x6, x11, .Lbgeu_3_bwd
-    addi x11, x11, 1621
-.Lbgeu_3_done:
+    li x2, 0xd19cbd76f117d587
+    li x27, 0x37d59d17f117d587
+    bgeu x2, x27, .Lbgeu_3_fwd
+    addi x26, x26, 658
+    addi x28, x28, -1131
+    addi x3, x3, -1528
+    addi x11, x11, 25
+.Lbgeu_3_fwd:
 
-    li x31, 0x046b57abda711448
-    li x25, 0x9f121a717af027bc
-    bgeu x31, x25, .Lbgeu_4_fwd
-    addi x13, x13, -351
-    addi x3, x3, -251
-    addi x22, x22, 35
-.Lbgeu_4_fwd:
+    li x23, 0xb8b69c4df39711fd
+    li x27, 0x6c5e31fc3f81c608
+    j .Lbgeu_4_entry
+.Lbgeu_4_bwd:
+    addi x13, x13, -466
+    addi x29, x29, 495
+    addi x28, x28, -1613
+    addi x6, x6, 766
+    j .Lbgeu_4_done
+.Lbgeu_4_entry:
+    bgeu x23, x27, .Lbgeu_4_bwd
+    addi x13, x13, -591
+.Lbgeu_4_done:
 
-    li x25, 0x07923986bb968a43
+    li x22, 0x000000007fffffff
+    li x4, 0x0000000080000000
     j .Lbgeu_5_entry
 .Lbgeu_5_bwd:
-    addi x16, x16, -785
-    addi x21, x21, -1351
-    addi x6, x6, 10
-    addi x8, x8, 1975
+    addi x16, x16, 1959
+    addi x15, x15, -610
     j .Lbgeu_5_done
 .Lbgeu_5_entry:
-    bgeu x25, x25, .Lbgeu_5_bwd
-    addi x16, x16, -1870
+    bgeu x22, x4, .Lbgeu_5_bwd
+    addi x16, x16, -1799
 .Lbgeu_5_done:
 
-    li x14, 0xf3d4e7115804f922
-    bgeu x14, x14, .Lbgeu_6_fwd
-    addi x28, x28, 319
+    li x21, 0x96e3bf71d7b3f4ea
+    li x2, 0x96e3bb71d7b3f4ea
+    bgeu x21, x2, .Lbgeu_6_fwd
+    addi x6, x6, -288
+    addi x16, x16, 1024
 .Lbgeu_6_fwd:
 
-    li x8, 0xdeb8fc4c7b297d0b
-    li x13, 0x5d5f576c7b297d0b
-    bgeu x8, x13, .Lbgeu_7_fwd
-    addi x7, x7, 1807
-    addi x12, x12, -2042
-    addi x18, x18, 165
-    addi x20, x20, 1174
+    li x16, 0x06597db0427fcc02
+    li x7, 0x06597fb0427fcc02
+    bgeu x16, x7, .Lbgeu_7_fwd
+    addi x22, x22, -1307
+    addi x12, x12, -415
+    addi x21, x21, 1285
+    addi x25, x25, 1900
 .Lbgeu_7_fwd:
 
-    li x29, 0x2d5db79ba2a7ae1f
-    li x1, 0x2d5db79ba2a7ae1e
-    j .Lbgeu_8_entry
-.Lbgeu_8_bwd:
-    addi x26, x26, 1217
-    j .Lbgeu_8_done
-.Lbgeu_8_entry:
-    bgeu x29, x1, .Lbgeu_8_bwd
-    addi x26, x26, 210
-.Lbgeu_8_done:
+    li x30, 0x4800db327d1fcd46
+    li x6, 0xf769fb7c1557617f
+    bgeu x30, x6, .Lbgeu_8_fwd
+    addi x2, x2, -1972
+    addi x20, x20, 891
+    addi x22, x22, -667
+    addi x1, x1, -186
+.Lbgeu_8_fwd:
 
-    li x4, 0x0000000080000000
-    li x5, 0x000000007fffffff
-    bgeu x4, x5, .Lbgeu_9_fwd
-    addi x25, x25, -897
-    addi x12, x12, -859
+    li x15, 0xd8439943bc2a4064
+    li x14, 0xd8439943bc2a40e4
+    bgeu x15, x14, .Lbgeu_9_fwd
+    addi x17, x17, -1237
 .Lbgeu_9_fwd:
