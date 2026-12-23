@@ -17,13 +17,14 @@ See LICENSE file in the project root for full license information
 
 */
 
+/* verilog_format: off */
+`define CORE    u_dut
+`define REGFILE `CORE.u_regfile
+/* verilog_format: on */
+
 module adn_riscv_core_tb;
 
   `TESTBENCH_SETUP
-
-  `define CORE u_dut
-  `define REGFILE `CORE.u_regfile
-
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // IMPORTS
@@ -180,6 +181,13 @@ module adn_riscv_core_tb;
     end
   end
 
+  function automatic longint get_commits();
+    foreach (xlogs[i]) get_commits += xlogs[i].size();
+    foreach (flogs[i]) get_commits += flogs[i].size();
+    get_commits += mlogs.size();
+    return get_commits;
+  endfunction
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // PROCEDURALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -189,6 +197,43 @@ module adn_riscv_core_tb;
     load_symbols("prog.sym");
     load_program("prog.hex");
     load_refs();
+
+    fork
+      begin
+        localparam int BAR_WIDTH = 100;
+        real    progress;
+        longint total;
+        longint remaining;
+        int     filled;
+        string  bar;
+
+        total = get_commits();
+        $timeformat(-3, 1, "ms");
+
+        while ($realtime < 100ms) begin
+          remaining = get_commits();
+
+          if (total > 0) begin
+            progress = 100.0 * (total - remaining) / real'(total);
+          end else begin
+            progress = 100.0;
+          end
+
+          filled = int'((progress / 100.0) * BAR_WIDTH);
+          bar = "";
+          for (int i = 0; i < BAR_WIDTH; i++) begin
+            bar = {bar, (i < filled) ? "#" : "_"};
+          end
+
+          $display("  %s %0d [%0t]                   \033[1A\033[0G", bar, remaining,
+                   $realtime);
+          #200us;
+        end
+
+        `NOTE_CASE(0, 0, ("TESTTIME OUT"))
+        $finish;
+      end
+    join_none
 
     #100ns;
 
@@ -224,21 +269,6 @@ module adn_riscv_core_tb;
 
     $finish;
 
-  end
-
-  initial begin
-    #200us;
-    $timeformat(-3, 1, "ms");
-    while ($realtime < 100ms) begin
-      automatic int commit;
-      foreach (xlogs[i]) commit += xlogs[i].size();
-      foreach (flogs[i]) commit += flogs[i].size();
-      commit += mlogs.size();
-      $display("@ [%0t] %0d commits remain               \033[1A\033[0G", $realtime, commit);
-      #200us;
-    end
-    `NOTE_CASE(0, 0, ("TESTTIME OUT"))
-    $finish;
   end
 
 endmodule
