@@ -230,7 +230,11 @@ module adn_riscv_core_tb;
     #200us;
     $timeformat(-3, 1, "ms");
     while ($realtime < 100ms) begin
-      $display("@%0t\033[1A\033[0G", $realtime);
+      automatic int commit;
+      foreach (xlogs[i]) commit += xlogs[i].size();
+      foreach (flogs[i]) commit += flogs[i].size();
+      commit += mlogs.size();
+      $display("@ [%0t] %0d commits remain\033[1A\033[0G", $realtime, commit);
       #200us;
     end
     `NOTE_CASE(0, 0, ("TESTTIME OUT"))
