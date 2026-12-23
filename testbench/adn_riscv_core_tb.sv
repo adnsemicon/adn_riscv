@@ -260,10 +260,10 @@ module adn_riscv_core_tb;
     arst_n <= '1;
 
     // SPIKE Preset
-    for (int i = 32; i < 64; i++)
-    u_dut.u_regfile.regs[10] = '0;
-    u_dut.u_regfile.regs[10] = 'h0x0000000000001020;
-    u_dut.u_regfile.regs[5] = sym["_start"];
+    for (int i = 32; i < 64; i++) u_dut.u_regfile.regs[i] = '1;
+    u_dut.u_regfile.regs[10] = 'h0000000000000000;
+    u_dut.u_regfile.regs[10] = 'h0000000000001020;
+    u_dut.u_regfile.regs[5]  = sym["_start"];
 
     #100ns;
 
