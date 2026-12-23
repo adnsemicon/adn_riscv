@@ -6,6 +6,8 @@ RISCV64_NM ?= riscv64-unknown-elf-nm
 RISCV64_OBJDUMP ?= riscv64-unknown-elf-objdump
 SPIKE ?= spike
 
+PYTHON ?= python
+
 MARCH := rv64g
 MABI  := lp64d
 
@@ -77,3 +79,7 @@ endif
 	@sed -i "s/ 0x\(....\)$$/ 1 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(........\)$$/ 2 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(................\)$$/ 3 \1/g" $(BUILD_DIR)/commits/memory
+
+.PHONY: stress_tests
+stress_tests:
+	@cd asm && ${PYTHON} stress_gen.py
