@@ -21,6 +21,10 @@ module adn_riscv_core_tb;
 
   `TESTBENCH_SETUP
 
+  `define CORE u_dut
+  `define REGFILE `CORE.u_regfile
+
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // IMPORTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -45,6 +49,12 @@ module adn_riscv_core_tb;
   // local_pmi_req_t
   // local_pmi_rsp_t
 
+  typedef struct packed {
+    logic [AW-1:0] addr;
+    logic [1:0] size;
+    logic [DW-1:0] data;
+  } mlogs_t;
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -53,26 +63,31 @@ module adn_riscv_core_tb;
   // DUT SIGNALS
   ////////////////////////////////////////////////
 
-  logic                              arst_n;
-  logic                              clk;
+  logic arst_n;
+  logic clk;
 
-  logic                     [AW-1:0] bootaddr;
+  logic [AW-1:0] bootaddr;
 
-  logic                     [AW-1:0] icache_addr;
-  logic                              icache_req;
+  logic [AW-1:0] icache_addr;
+  logic icache_req;
 
-  logic                     [  31:0] icache_data;
-  logic                              icache_gnt;
+  logic [31:0] icache_data;
+  logic icache_gnt;
 
-  adn_riscv_pkg::sideband_t          dcache_sideband;
-  pmi_req_t                          dcache_pmi_req;
-  pmi_rsp_t                          dcache_pmi_rsp;
+  adn_riscv_pkg::sideband_t dcache_sideband;
+  pmi_req_t dcache_pmi_req;
+  pmi_rsp_t dcache_pmi_rsp;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  longint                            sym             [string];
+  longint sym[string];
+
+  logic [XLEN-1:0] xlogs[32][$];
+  logic [FLEN-1:0] flogs[32][$];
+  mlogs_t mlogs[$];
+
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // INTERFACES
@@ -104,7 +119,7 @@ module adn_riscv_core_tb;
       .SUPER       (0),
       .pmi_req_t   (pmi_req_t),
       .pmi_rsp_t   (pmi_rsp_t)
-  ) u_dut (
+  ) `CORE(
       .arst_ni(arst_n),
       .clk_i  (clk),
 
@@ -118,8 +133,7 @@ module adn_riscv_core_tb;
 
       .dcache_sideband_o(dcache_sideband),
       .dcache_pmi_req_o (dcache_pmi_req),
-      .dcache_pmi_rsp_i (dcache_pmi_rsp)
-  );
+      .dcache_pmi_rsp_i (dcache_pmi_rsp));
 
   unified_cache_mem #(
       .pmi_req_t(pmi_req_t),
@@ -142,102 +156,29 @@ module adn_riscv_core_tb;
   // METHODS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // LOAD SYMBOL FILE
-  function automatic void load_symbols(string filename);
-    int file, r;
-    string line;
-    string key;
-    int value;
-
-    file = $fopen(filename, "r");
-    if (file == 0) begin
-      $fatal(1, " [FATAL] Could not open file %s", filename);
-    end
-
-    while (!$feof(
-        file
-    )) begin
-      r = $fgets(line, file);
-      if (r != 0) begin
-        r = $sscanf(line, "%h %*s %s", value, key);
-        if (r == 2) begin
-          sym[key] = value;
-        end
-      end
-    end
-    if (`DEBUG) begin
-      $display(" [DEBUG] Loaded symbols:");
-      foreach (sym[key]) begin
-        $display(" [DEBUG]   0x%08x %s", sym[key], key);
-      end
-    end
-    $fclose(file);
-  endfunction
-
-  // LOAD PROGRAM
-  task automatic load_program(string filename);
-    automatic bit [7:0] bmem[int];
-    bmem.delete();
-    $readmemh(filename, bmem);
-    foreach (bmem[i]) u_cache.write_8(i, bmem[i]);
-  endtask
-
-  task automatic wait_invalids(input int cnt = 64);
-    int x = 0;
-    while (x < cnt) begin
-      x++;
-      do @(posedge clk); while (u_dut.exe_task_valid !== 1 || u_dut.exe_task_ready !== 1);
-      if (u_dut.exe_task.op != adn_riscv_pkg::INVALID_INSTRUCTION) x = 0;
-    end
-  endtask
-
-  task automatic validate();
-
-    // ========================================== REGFILE ==========================================
-    for (int reg_idx = 0; reg_idx < 32; reg_idx++) begin
-
-      // ------------------------------------------- GPR -------------------------------------------
-      if (sym.exists($sformatf("_GPR_%02d", reg_idx))) begin
-        logic [XLEN/8-1:0][7:0] exp_val;
-        logic [XLEN/8-1:0][7:0] got_val;
-        exp_val = '0;
-        foreach (exp_val[byt_idx]) begin
-          exp_val[byt_idx] = u_cache.read_8(sym[$sformatf("_GPR_%02d", reg_idx)] + byt_idx);
-        end
-        got_val = u_dut.u_regfile.regs[reg_idx];
-        `NOTE_CASE(exp_val === got_val, 1, ("x%-2d Exp:0x%h Got:0x%h", reg_idx, exp_val, got_val))
-      end
-
-      // ------------------------------------------- FPR -------------------------------------------
-      if (sym.exists($sformatf("_FPR_%02d", reg_idx))) begin
-        logic [FLEN/8-1:0][7:0] exp_val;
-        logic [FLEN/8-1:0][7:0] got_val;
-        exp_val = '0;
-        foreach (exp_val[byt_idx]) begin
-          exp_val[byt_idx] = u_cache.read_8(sym[$sformatf("_FPR_%02d", reg_idx)] + byt_idx);
-        end
-        got_val = u_dut.u_regfile.regs[reg_idx+32];
-        `NOTE_CASE(exp_val === got_val, 1, ("f%-2d Exp:0x%h Got:0x%h", reg_idx, exp_val, got_val))
-      end
-    end
-
-    // ============================================ MEM ============================================
-    if (sym.exists("_EXP_MEM_START") && sym.exists("_GOT_MEM_START")) begin
-      int len;
-      len = sym["_GOT_MEM_START"] - sym["_EXP_MEM_START"];
-      for (int addr = sym["_EXP_MEM_START"]; addr < sym["_GOT_MEM_START"]; addr++) begin
-        `NOTE_CASE(u_cache.read_8(addr) === u_cache.read_8(addr + len), 1,
-                   ("src[0x%x]:0x%x dst[0x%x]:0x%x", addr, u_cache.read_8(addr
-                   ), addr + len, u_cache.read_8(addr + len)))
-      end
-    end else if (sym.exists("_EXP_MEM_START") && sym.exists("_GOT_MEM_START"))
-      $fatal(1, "Invalid memory checks configuration in assembly!");
-
-  endtask
+  `include "adn_riscv_core_tb/methods.sv"
+  // function automatic void load_symbols(string filename);
+  // task automatic load_program(string filename);
+  // task automatic wait_invalids(input int cnt = 64);
+  // task automatic load_refs();
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  always @(posedge `REGFILE.clk_i or negedge `REGFILE.arst_ni) begin
+    logic [   5:0] dut_ridx;
+    logic [DW-1:0] dut_data;
+    logic [DW-1:0] ref_data;
+    dut_ridx = `REGFILE.rd_addr_i[0];
+    dut_data = `REGFILE.rd_data_i[0];
+    if (`REGFILE.arst_ni && `REGFILE.rd_we_i[0] && (dut_ridx != 0)) begin
+      if (dut_ridx < 32) ref_data = xlogs[dut_ridx].pop_front();
+      else ref_data = flogs[dut_ridx%32].pop_front();
+      `NOTE_CASE(dut_data === ref_data, 2,
+                 ("REGFILE REG:%02d EXP:0x%016h GOT:0x%016h", dut_ridx, ref_data, dut_data))
+    end
+  end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // PROCEDURALS
@@ -247,6 +188,7 @@ module adn_riscv_core_tb;
 
     load_symbols("prog.sym");
     load_program("prog.hex");
+    load_refs();
 
     #100ns;
 
@@ -260,10 +202,10 @@ module adn_riscv_core_tb;
     arst_n <= '1;
 
     // SPIKE Preset
-    for (int i = 32; i < 64; i++) u_dut.u_regfile.regs[i] = '1;
-    u_dut.u_regfile.regs[10] = 'h0000000000000000;
-    u_dut.u_regfile.regs[11] = 'h0000000000001020;
-    u_dut.u_regfile.regs[5]  = sym["_start"];
+    for (int i = 32; i < 64; i++) `REGFILE.regs[i] = '1;
+    `REGFILE.regs[10] = 'h0000000000000000;
+    `REGFILE.regs[11] = 'h0000000000001020;
+    `REGFILE.regs[5]  = sym["_start"];
 
     #100ns;
 
@@ -280,10 +222,19 @@ module adn_riscv_core_tb;
 
     wait_invalids(64);
 
-    validate();
-
     $finish;
 
+  end
+
+  initial begin
+    #200us;
+    $timeformat(-3, 1, "ms");
+    while ($realtime < 10ms) begin
+      $display("@%0t\033[1A\033[0G", $realtime);
+      #200us;
+    end
+    `NOTE_CASE(0, 0, ("TESTTIME OUT"))
+    $finish;
   end
 
 endmodule

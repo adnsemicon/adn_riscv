@@ -144,7 +144,7 @@ module stress_gen;
 
     #1ns;
 
-    fd = $fopen($sformatf("%s.S", `TEST), "w");
+    fd = $fopen($sformatf("../asm/stress_%s.S", `TEST), "w");
 
     $fdisplay(fd, ".align 2");
     $fdisplay(fd, ".global _start");
@@ -165,7 +165,7 @@ module stress_gen;
           if (val < 10) $fwrite(fd, " ");
           
           // rs1
-          val = $urandom_range(0,31);
+          val = $urandom_range(1,31);
           $fwrite(fd, "x%0d,    ", val);
           if (val < 10) $fwrite(fd, " ");
 
