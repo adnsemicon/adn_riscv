@@ -140,44 +140,44 @@ module stress_gen;
   initial begin  // main initial
 
     int fd;
-    int val;
+    int rd;
+    int rs1;
+    int imm12;
+    int imm12u;
+    int imm20u;
+    longint imm64;
 
     #1ns;
 
     fd = $fopen($sformatf("../asm/stress_%s.S", `TEST), "w");
 
-    $fdisplay(fd, ".align 2");
-    $fdisplay(fd, ".global _start");
-    $fdisplay(fd, "_start:");
+    $fdisplay(fd, ".align 2\n.global _start\n_start:");
 
     repeat (`COUNT) begin
+      rd = $urandom_range(0, 31);
+      rs1 = $urandom_range(0, 31);
+      imm12 = $urandom_range(0, 'h0FFF) - 'h0800;
+      imm20u = $urandom_range(0, 'h0FFFFF);
+      imm64 = {$urandom, $urandom};
+
       case (`TEST)
 
-    
-        "addi": begin
-
-          // instruction
-          $fwrite(fd, "        %s    ", `TEST);
-          
-          // rd
-          val = $urandom_range(0,31);
-          $fwrite(fd, "x%0d,    ", val);
-          if (val < 10) $fwrite(fd, " ");
-          
-          // rs1
-          val = $urandom_range(1,31);
-          $fwrite(fd, "x%0d,    ", val);
-          if (val < 10) $fwrite(fd, " ");
-
-          // imm
-          val = $urandom_range(0,'h0FFF);
-          val = val - 'h800;
-          $fwrite(fd, "%0d\n", val);
-
+        "lui", "auipc": begin
+          $fdisplay(fd, "    lui x%0d, %0d", rd, imm20u);
         end
 
+        "addi", "slti", "andi", "ori", "xori": begin
+          $fdisplay(fd, "\n    li x%0d, 0x%16h", rs1, imm64);
+          $fdisplay(fd, "    %s x%0d, x%0d, %0d", `TEST, rd, rs1, imm12);
+        end
+
+        "sltiu": begin
+          $fdisplay(fd, "\n    li x%0d, 0x%16h", rs1, $urandom_range(0, 'h0FFF));
+          $fdisplay(fd, "    %s x%0d, x%0d, %0d", `TEST, rd, rs1, imm12);
+        end
 
         default: $fatal(1, "Hamain nai pata");
+
       endcase
     end
 
