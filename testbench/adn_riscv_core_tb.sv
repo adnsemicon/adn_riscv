@@ -162,6 +162,14 @@ module adn_riscv_core_tb;
   // task automatic load_program(string filename);
   // task automatic wait_invalids(input int cnt = 64);
   // task automatic load_refs();
+    function automatic logic [DW-1:0] lanes_to_mask(input logic [DW/8-1:0] strb);
+    logic [DW-1:0] mask;
+    mask = '0;
+    for (int b = 0; b < (DW / 8); b++) begin
+      if (strb[b]) mask[b*8+:8] = 8'hFF;
+    end
+    return mask;
+  endfunction
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
@@ -178,6 +186,36 @@ module adn_riscv_core_tb;
       else ref_data = flogs[dut_ridx%32].pop_front();
       `NOTE_CASE(dut_data === ref_data, 2,
                  ("REGFILE REG:%02d EXP:0x%016h GOT:0x%016h", dut_ridx, ref_data, dut_data))
+    end
+  end
+
+ // MEMORY WRITE CHECKER
+  always @(posedge clk) begin
+    mlogs_t          ref_m;
+    int              off;
+    logic [DW/8-1:0] exp_strb;
+    logic [DW-1:0]   mask, exp_data, got_data;
+
+    if (arst_n && dcache_pmi_req.mreq && dcache_pmi_req.mwe && dcache_pmi_rsp.mgnt) begin
+      if (mlogs.size() == 0) begin
+        `NOTE_CASE(0, 0, ("PMI WR UNEXPECTED addr=0x%0h", dcache_pmi_req.maddr))
+      end else begin
+        ref_m    = mlogs.pop_front();
+        off      = ref_m.addr % (DW / 8);
+        exp_strb = ((1 << (1 << ref_m.size)) - 1) << off;
+        mask     = lanes_to_mask(exp_strb);
+        exp_data = (ref_m.data << (off * 8)) & mask;
+        got_data = dcache_pmi_req.mwdata & mask;
+
+        `NOTE_CASE(dcache_pmi_req.maddr === ref_m.addr, 2,
+                   ("PMI WR ADDR EXP:0x%0h GOT:0x%0h", ref_m.addr, dcache_pmi_req.maddr))
+        `NOTE_CASE(dcache_pmi_req.mstrb === exp_strb, 2,
+                   ("PMI WR STRB addr=0x%0h EXP:0x%0h GOT:0x%0h",
+                    ref_m.addr, exp_strb, dcache_pmi_req.mstrb))
+        `NOTE_CASE(got_data === exp_data, 2,
+                   ("PMI WR DATA addr=0x%0h EXP:0x%016h GOT:0x%016h",
+                    ref_m.addr, exp_data, got_data))
+      end
     end
   end
 
@@ -270,5 +308,4 @@ module adn_riscv_core_tb;
     $finish;
 
   end
-
 endmodule
