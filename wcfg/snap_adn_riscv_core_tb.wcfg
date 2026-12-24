@@ -12,184 +12,123 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="553.994 ns"></ZoomStartTime>
-      <ZoomEndTime time="619.795 ns"></ZoomEndTime>
-      <Cursor1Time time="573.994 ns"></Cursor1Time>
+      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="991.299 ns"></ZoomEndTime>
+      <Cursor1Time time="313.488 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="355"></NameColumnWidth>
-      <ValueColumnWidth column_width="263"></ValueColumnWidth>
+      <NameColumnWidth column_width="143"></NameColumnWidth>
+      <ValueColumnWidth column_width="197"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="10" />
-   <wvobject type="group" fp_name="group3">
+   <WVObjectSize size="8" />
+   <wvobject fp_name="group3" type="group">
       <obj_property name="label">GLOBAL</obj_property>
       <obj_property name="DisplayName">label</obj_property>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/arst_ni">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/arst_ni" type="logic">
          <obj_property name="ElementShortName">arst_ni</obj_property>
          <obj_property name="ObjectShortName">arst_ni</obj_property>
       </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/clk_i">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/clk_i" type="logic">
          <obj_property name="ElementShortName">clk_i</obj_property>
          <obj_property name="ObjectShortName">clk_i</obj_property>
       </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/exe_task.op" type="array">
+         <obj_property name="ElementShortName">.op[7:0]</obj_property>
+         <obj_property name="ObjectShortName">.op[7:0]</obj_property>
+      </wvobject>
    </wvobject>
-   <wvobject type="group" fp_name="group9">
+   <wvobject fp_name="group9" type="group">
       <obj_property name="label">ICACHE</obj_property>
       <obj_property name="DisplayName">label</obj_property>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/icache_addr_o">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/icache_addr_o" type="array">
          <obj_property name="ElementShortName">icache_addr_o[39:0]</obj_property>
          <obj_property name="ObjectShortName">icache_addr_o[39:0]</obj_property>
       </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/icache_req_o">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/icache_req_o" type="logic">
          <obj_property name="ElementShortName">icache_req_o</obj_property>
          <obj_property name="ObjectShortName">icache_req_o</obj_property>
       </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/icache_data_i">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/icache_data_i" type="array">
          <obj_property name="ElementShortName">icache_data_i[31:0]</obj_property>
          <obj_property name="ObjectShortName">icache_data_i[31:0]</obj_property>
       </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/icache_gnt_i">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/icache_gnt_i" type="logic">
          <obj_property name="ElementShortName">icache_gnt_i</obj_property>
          <obj_property name="ObjectShortName">icache_gnt_i</obj_property>
       </wvobject>
    </wvobject>
-   <wvobject type="group" fp_name="group37">
-      <obj_property name="label">exe_lsu</obj_property>
+   <wvobject fp_name="group162" type="group">
+      <obj_property name="label">FETCH</obj_property>
       <obj_property name="DisplayName">label</obj_property>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/clk_i">
-         <obj_property name="ElementShortName">clk_i</obj_property>
-         <obj_property name="ObjectShortName">clk_i</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/exe_curr_addr_i" type="array">
+         <obj_property name="ElementShortName">exe_curr_addr_i[39:0]</obj_property>
+         <obj_property name="ObjectShortName">exe_curr_addr_i[39:0]</obj_property>
       </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/arst_ni">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/exe_next_addr_i" type="array">
+         <obj_property name="ElementShortName">exe_next_addr_i[39:0]</obj_property>
+         <obj_property name="ObjectShortName">exe_next_addr_i[39:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/exe_direct_load_next_i" type="logic">
+         <obj_property name="ElementShortName">exe_direct_load_next_i</obj_property>
+         <obj_property name="ObjectShortName">exe_direct_load_next_i</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/exe_is_jump_i" type="logic">
+         <obj_property name="ElementShortName">exe_is_jump_i</obj_property>
+         <obj_property name="ObjectShortName">exe_is_jump_i</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_pc_o" type="array">
+         <obj_property name="ElementShortName">pipeline_pc_o[39:0]</obj_property>
+         <obj_property name="ObjectShortName">pipeline_pc_o[39:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_valid_o" type="logic">
+         <obj_property name="ElementShortName">pipeline_valid_o</obj_property>
+         <obj_property name="ObjectShortName">pipeline_valid_o</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_ready_i" type="logic">
+         <obj_property name="ElementShortName">pipeline_ready_i</obj_property>
+         <obj_property name="ObjectShortName">pipeline_ready_i</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_clear_o" type="logic">
+         <obj_property name="ElementShortName">pipeline_clear_o</obj_property>
+         <obj_property name="ObjectShortName">pipeline_clear_o</obj_property>
+      </wvobject>
+   </wvobject>
+   <wvobject fp_name="group138" type="group">
+      <obj_property name="label">EXE</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/arst_ni" type="logic">
          <obj_property name="ElementShortName">arst_ni</obj_property>
          <obj_property name="ObjectShortName">arst_ni</obj_property>
       </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/op_i">
-         <obj_property name="ElementShortName">op_i[7:0]</obj_property>
-         <obj_property name="ObjectShortName">op_i[7:0]</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/rs1_i">
-         <obj_property name="ElementShortName">rs1_i[63:0]</obj_property>
-         <obj_property name="ObjectShortName">rs1_i[63:0]</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/rs2_i">
-         <obj_property name="ElementShortName">rs2_i[63:0]</obj_property>
-         <obj_property name="ObjectShortName">rs2_i[63:0]</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/imm_i">
-         <obj_property name="ElementShortName">imm_i[63:0]</obj_property>
-         <obj_property name="ObjectShortName">imm_i[63:0]</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/rd_i">
-         <obj_property name="ElementShortName">rd_i[5:0]</obj_property>
-         <obj_property name="ObjectShortName">rd_i[5:0]</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/task_valid_i">
-         <obj_property name="ElementShortName">task_valid_i</obj_property>
-         <obj_property name="ObjectShortName">task_valid_i</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/task_ready_o">
-         <obj_property name="ElementShortName">task_ready_o</obj_property>
-         <obj_property name="ObjectShortName">task_ready_o</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/dmem_sideband_o">
-         <obj_property name="ElementShortName">dmem_sideband_o</obj_property>
-         <obj_property name="ObjectShortName">dmem_sideband_o</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/dmem_pmi_req_o">
-         <obj_property name="ElementShortName">dmem_pmi_req_o</obj_property>
-         <obj_property name="ObjectShortName">dmem_pmi_req_o</obj_property>
-         <obj_property name="isExpanded"></obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/dmem_pmi_rsp_i">
-         <obj_property name="ElementShortName">dmem_pmi_rsp_i</obj_property>
-         <obj_property name="ObjectShortName">dmem_pmi_rsp_i</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/wb_o">
-         <obj_property name="ElementShortName">wb_o</obj_property>
-         <obj_property name="ObjectShortName">wb_o</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/wb_valid_o">
-         <obj_property name="ElementShortName">wb_valid_o</obj_property>
-         <obj_property name="ObjectShortName">wb_valid_o</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/u_exe_i64_lsu/wb_ready_i">
-         <obj_property name="ElementShortName">wb_ready_i</obj_property>
-         <obj_property name="ObjectShortName">wb_ready_i</obj_property>
-      </wvobject>
-   </wvobject>
-   <wvobject type="group" fp_name="group36">
-      <obj_property name="label">exe_math_mult</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /arst_ni">
-         <obj_property name="ElementShortName">arst_ni</obj_property>
-         <obj_property name="ObjectShortName">arst_ni</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /clk_i">
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/clk_i" type="logic">
          <obj_property name="ElementShortName">clk_i</obj_property>
          <obj_property name="ObjectShortName">clk_i</obj_property>
       </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /op_i">
-         <obj_property name="ElementShortName">op_i[7:0]</obj_property>
-         <obj_property name="ObjectShortName">op_i[7:0]</obj_property>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/exe_task_valid" type="logic">
+         <obj_property name="ElementShortName">exe_task_valid</obj_property>
+         <obj_property name="ObjectShortName">exe_task_valid</obj_property>
       </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /rd_i">
-         <obj_property name="ElementShortName">rd_i[5:0]</obj_property>
-         <obj_property name="ObjectShortName">rd_i[5:0]</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /rs1_i">
-         <obj_property name="ElementShortName">rs1_i[63:0]</obj_property>
-         <obj_property name="ObjectShortName">rs1_i[63:0]</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /rs2_i">
-         <obj_property name="ElementShortName">rs2_i[63:0]</obj_property>
-         <obj_property name="ObjectShortName">rs2_i[63:0]</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /task_valid_i">
-         <obj_property name="ElementShortName">task_valid_i</obj_property>
-         <obj_property name="ObjectShortName">task_valid_i</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /task_ready_o">
-         <obj_property name="ElementShortName">task_ready_o</obj_property>
-         <obj_property name="ObjectShortName">task_ready_o</obj_property>
-      </wvobject>
-      <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /wb_o">
-         <obj_property name="ElementShortName">wb_o</obj_property>
-         <obj_property name="ObjectShortName">wb_o</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /wb_valid_o">
-         <obj_property name="ElementShortName">wb_valid_o</obj_property>
-         <obj_property name="ObjectShortName">wb_valid_o</obj_property>
-      </wvobject>
-      <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_dut/\genblk1.u_exe_math_mult /wb_ready_i">
-         <obj_property name="ElementShortName">wb_ready_i</obj_property>
-         <obj_property name="ObjectShortName">wb_ready_i</obj_property>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/exe_task_ready" type="logic">
+         <obj_property name="ElementShortName">exe_task_ready</obj_property>
+         <obj_property name="ObjectShortName">exe_task_ready</obj_property>
       </wvobject>
    </wvobject>
-   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_dut/u_regfile/locks_o">
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_regfile/locks_o" type="array">
       <obj_property name="ElementShortName">locks_o[63:0]</obj_property>
       <obj_property name="ObjectShortName">locks_o[63:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="divider61" type="divider">
+   <wvobject type="divider" fp_name="divider61">
       <obj_property name="label">New Divider</obj_property>
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="BkColor">#808080</obj_property>
    </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_cache/arst_ni">
-      <obj_property name="ElementShortName">arst_ni</obj_property>
-      <obj_property name="ObjectShortName">arst_ni</obj_property>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instr_launcher/clears" type="array">
+      <obj_property name="ElementShortName">clears[0:7]</obj_property>
+      <obj_property name="ObjectShortName">clears[0:7]</obj_property>
    </wvobject>
-   <wvobject type="logic" fp_name="/adn_riscv_core_tb/u_cache/clk_i">
-      <obj_property name="ElementShortName">clk_i</obj_property>
-      <obj_property name="ObjectShortName">clk_i</obj_property>
-   </wvobject>
-   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_cache/dcache_pmi_req_i">
-      <obj_property name="ElementShortName">dcache_pmi_req_i</obj_property>
-      <obj_property name="ObjectShortName">dcache_pmi_req_i</obj_property>
-      <obj_property name="isExpanded"></obj_property>
-   </wvobject>
-   <wvobject type="array" fp_name="/adn_riscv_core_tb/u_cache/dcache_pmi_rsp_o">
-      <obj_property name="ElementShortName">dcache_pmi_rsp_o</obj_property>
-      <obj_property name="ObjectShortName">dcache_pmi_rsp_o</obj_property>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instr_launcher/locks" type="array">
+      <obj_property name="ElementShortName">locks[0:7][63:0]</obj_property>
+      <obj_property name="ObjectShortName">locks[0:7][63:0]</obj_property>
    </wvobject>
 </wave_config>

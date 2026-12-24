@@ -282,6 +282,17 @@ module adn_riscv_core_tb;
         `NOTE_CASE(0, 0, ("TESTTIME OUT"))
         $finish;
       end
+
+      if (`DEBUG >= 3) begin
+        forever begin
+          @(posedge `CORE.clk_i);
+          if (`CORE.exe_task_valid && `CORE.exe_task_ready) begin
+            $display("\033[0;33mEXECUTING - PC:0x%h - INS:%s\033[0m", `CORE.exe_task.pc,
+                     `CORE.exe_task.op.name);
+          end
+        end
+      end
+
     join_none
 
     #100ns;

@@ -124,7 +124,7 @@ module adn_riscv_instr_fetch #(
   // Output instruction and PC come directly from cache data and selected PC
   assign pipeline_code_o  = icache_data_i;
   // Valid only when cache grants data AND no execute-stage redirect (avoid stale instructions)
-  assign pipeline_valid_o = icache_gnt_i & ~(exe_direct_load_next_i | pipeline_clear_o);
+  assign pipeline_valid_o = icache_gnt_i & ~exe_is_jump_i & ~pipeline_clear_o;
   // Cache enable: advance PC only when cache returns data AND pipeline accepts it
   assign i_cen            = icache_gnt_i & pipeline_ready_i;
   // s1 = execute stage demands direct PC load (misprediction recovery or jump)
