@@ -200,7 +200,7 @@ module adn_riscv_core_tb;
         `NOTE_CASE(0, 0, ("Unexpected write at 0x%0h", dcache_pmi_req.maddr))
       end else begin
         ref_m = mlogs.pop_front();
-        off   = ref_m.addr % 8;
+        off = ref_m.addr % (DW / 8);
         size  = $clog2($countones(dcache_pmi_req.mstrb));
         data  = dcache_pmi_req.mwdata >> (off * 8);
 
