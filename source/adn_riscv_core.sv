@@ -255,7 +255,7 @@ module adn_riscv_core #(
       .rd_data_i(rf_rd_data_i),
       .rd_we_i(rf_rd_we_i),
       .rl_addr_i(exe_task.rd),
-      .rl_en_i(exe_task_valid),
+      .rl_en_i(exe_task_valid & exe_task_ready),
       .locks_o(locks)
   );
 
