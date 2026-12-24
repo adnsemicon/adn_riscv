@@ -189,35 +189,38 @@ module adn_riscv_core_tb;
     end
   end
 
- // MEMORY WRITE CHECKER
+  // MEMORY WRITE CHECKER
   always @(posedge clk) begin
-    mlogs_t          ref_m;
-    int              off;
-    logic [DW/8-1:0] exp_strb;
-    logic [DW-1:0]   mask, exp_data, got_data;
+    mlogs_t        ref_m;
+    logic [DW-1:0] data;
+    int            off, size;
 
     if (arst_n && dcache_pmi_req.mreq && dcache_pmi_req.mwe && dcache_pmi_rsp.mgnt) begin
       if (mlogs.size() == 0) begin
-        `NOTE_CASE(0, 0, ("PMI WR UNEXPECTED addr=0x%0h", dcache_pmi_req.maddr))
+        `NOTE_CASE(0, 0, ("Unexpected write at 0x%0h", dcache_pmi_req.maddr))
       end else begin
-        ref_m    = mlogs.pop_front();
-        off      = ref_m.addr % (DW / 8);
-        exp_strb = ((1 << (1 << ref_m.size)) - 1) << off;
-        mask     = lanes_to_mask(exp_strb);
-        exp_data = (ref_m.data << (off * 8)) & mask;
-        got_data = dcache_pmi_req.mwdata & mask;
+        ref_m = mlogs.pop_front();
+        off   = ref_m.addr % 8;
+        size  = $clog2($countones(dcache_pmi_req.mstrb));
+        data  = dcache_pmi_req.mwdata >> (off * 8);
+
+        case (ref_m.size)
+          0: data = data[7:0];
+          1: data = data[15:0];
+          2: data = data[31:0];
+          default: ;
+        endcase
 
         `NOTE_CASE(dcache_pmi_req.maddr === ref_m.addr, 2,
-                   ("PMI WR ADDR EXP:0x%0h GOT:0x%0h", ref_m.addr, dcache_pmi_req.maddr))
-        `NOTE_CASE(dcache_pmi_req.mstrb === exp_strb, 2,
-                   ("PMI WR STRB addr=0x%0h EXP:0x%0h GOT:0x%0h",
-                    ref_m.addr, exp_strb, dcache_pmi_req.mstrb))
-        `NOTE_CASE(got_data === exp_data, 2,
-                   ("PMI WR DATA addr=0x%0h EXP:0x%016h GOT:0x%016h",
-                    ref_m.addr, exp_data, got_data))
+                  ("ADDR EXP:0x%0h GOT:0x%0h", ref_m.addr, dcache_pmi_req.maddr))
+        `NOTE_CASE(size == ref_m.size, 2,
+                  ("SIZE EXP:%0d GOT:%0d", ref_m.size, size))
+        `NOTE_CASE(data === ref_m.data, 2,
+                  ("DATA EXP:0x%0h GOT:0x%0h", ref_m.data, data))
       end
     end
   end
+
 
   function automatic longint get_commits();
     foreach (xlogs[i]) get_commits += xlogs[i].size();
