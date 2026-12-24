@@ -8,42 +8,53 @@
 
 <img src="./adn_riscv_btb_top.svg">
 
-<img src="./adn_riscv_btb_des.svg">
-
 ## Parameters
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|NUM_BTB|int||adn_riscv_pkg::generic_NUM_BTB|Number of entries in the Branch Target Buffer|
-|addr_t|type||adn_riscv_pkg::generic_addr_t|Address type for program counter and target addresses|
+|NUM_BTB|int||adn_riscv_pkg::generic_NUM_BTB||
+|addr_t|type||adn_riscv_pkg::generic_addr_t||
 
 
 ## Ports
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
-|clk_i|input|logic||Clock input|
-|arst_ni|input|logic||Asynchronous reset input|
-|current_addr_i|input|addr_t||Current address (EXEC) input|
-|next_addr_i|input|addr_t||Next address (EXEC) input|
-|pc_i|input|addr_t||Program counter (IF) input|
-|is_jump_i|input|logic||Is jump/branch (IF) input|
-|match_found_o|output|logic||Found match in buffer output|
-|flush_o|output|logic||Pipeline flush signal output|
-|next_pc_o|output|addr_t||Next program counter (in case of jump) output|
+|arst_ni|input|logic||Active-low asynchronous reset for the BTB state|
+|clk_i|input|logic||Clock for BTB lookup state and updates|
+|current_addr_i|input|addr_t|||
+|next_addr_i|input|addr_t|||
+|is_jump_i|input|logic|||
+|pc_i|input|addr_t|||
+|found_o|output|logic|||
+|flush_o|output|logic|||
+|next_pc_o|output|addr_t|||
 
 
 ## Description
 
-### Purpose
-The `adn_riscv_btb` module implements a Branch Target Buffer (BTB) designed to predict the outcomes of branch and jump instructions in a RISC-V processor. It caches target addresses for previously executed branches, allowing the pipeline to fetch the correct instruction stream early and minimize performance penalties associated with control flow changes.
+## Purpose
 
-### Use Case
-This module is utilized in the instruction fetch stage of a RISC-V pipeline. When the processor encounters a branch or jump instruction, the BTB is queried using the current program counter (PC). If a match is found, the module provides the predicted target address, allowing the fetch unit to redirect the instruction stream immediately. If the prediction is incorrect or a new branch is encountered, the module updates its internal buffer using a state-based replacement policy to improve future prediction accuracy.
+The `adn_riscv_btb` module stores branch instruction addresses and their resolved
+target addresses in a small Branch Target Buffer (BTB). It looks up the current
+fetch PC and, on a hit, supplies the recorded target for speculative instruction
+fetch. When execute resolves a jump or branch, the module updates the selected
+entry's valid and strength state and indicates when the fetch pipeline should be
+flushed.
+
+## Use Case
+
+Instantiate this module in the instruction-fetch stage of a processor. Connect
+`pc_i` to the PC being fetched, and connect `current_addr_i`, `next_addr_i`, and
+`is_jump_i` to the execute-stage branch/jump resolution signals. Use `found_o`
+and `next_pc_o` to select a predicted target for fetch, and use `flush_o` to
+clear stale pipeline instructions when the BTB's resolution logic requests it.
+`NUM_BTB` controls the number of stored entries; `addr_t` sets the address type
+to match the rest of the processor.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-08-29 | Foez Ahmed      | Initial version                                        |
-| 1.0      | 2026-08-29 | Foez Ahmed      | Stable release                                         |
+| 0.1      | 2026-12-25 | Foez Ahmed | Initial version                                        |
+| 1.0      | 2026-12-25 | Foez Ahmed | Stable release                                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
