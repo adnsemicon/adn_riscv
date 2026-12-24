@@ -167,7 +167,7 @@ module adn_riscv_btb #(
       strengths[idx] <= strength_next;
       valids[idx]    <= valid_next;
       c_addr[idx]    <= current_addr_i;
-      n_addr[idx]    <= (~valids[idx] & valid_next) ? next_addr_i : n_addr[idx];
+      n_addr[idx]    <= (is_sequential) ? n_addr[idx] : next_addr_i ;
     end
   end
 

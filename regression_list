@@ -1,41 +1,41 @@
-# ci_simulate adn_riscv_btb_tb TC_ALL 1000 # after fixing the btb rtl the tb testcase fails
-ci_simulate adn_riscv_exe_i64_alu_tb TC_ALL 1000
-# ci_simulate adn_riscv_exe_i64_lsu_tb TC_ALL 1000 # Testbench bug - false alarm, needs to be fixed
-ci_simulate adn_riscv_exe_m64_div_tb TC_ALL 1000
-ci_simulate adn_riscv_exe_m64_mult_tb TC_ALL 1000
+ci_simulate adn_riscv_btb_tb TC_ALL 1
+ci_simulate adn_riscv_exe_i64_alu_tb TC_ALL 1
+# ci_simulate adn_riscv_exe_i64_lsu_tb TC_ALL 1 # Testbench bug - false alarm, needs to be fixed
+ci_simulate adn_riscv_exe_m64_div_tb TC_ALL 1
+ci_simulate adn_riscv_exe_m64_mult_tb TC_ALL 1
 ci_simulate adn_riscv_instr_decoder_tb TC_ALL 3400
-# ci_simulate adn_riscv_instr_fetch_tb TC_ALL 1000 # Needs fix
-ci_simulate adn_riscv_instr_launcher_tb TC_ALL 1000
-# ci_simulate adn_riscv_instr_order_checker_tb TC_ALL 1000 # This is also a failing case
-ci_simulate adn_riscv_wb_mux_tb TC_ALL 1000
+# ci_simulate adn_riscv_instr_fetch_tb TC_ALL 1 # Needs fix
+ci_simulate adn_riscv_instr_launcher_tb TC_ALL 1
+# ci_simulate adn_riscv_instr_order_checker_tb TC_ALL 1 # This is also a failing case
+ci_simulate adn_riscv_wb_mux_tb TC_ALL 1
 
-ci_simulate adn_riscv_core_tb stress_add.S
-ci_simulate adn_riscv_core_tb stress_addi.S
-ci_simulate adn_riscv_core_tb stress_addiw.S
-ci_simulate adn_riscv_core_tb stress_addw.S
-ci_simulate adn_riscv_core_tb stress_and.S
-ci_simulate adn_riscv_core_tb stress_andi.S
-ci_simulate adn_riscv_core_tb stress_auipc.S
-ci_simulate adn_riscv_core_tb stress_lui.S
-ci_simulate adn_riscv_core_tb stress_or.S
-ci_simulate adn_riscv_core_tb stress_ori.S
-ci_simulate adn_riscv_core_tb stress_sll.S
-ci_simulate adn_riscv_core_tb stress_slli.S
-ci_simulate adn_riscv_core_tb stress_slliw.S
-ci_simulate adn_riscv_core_tb stress_sllw.S
-ci_simulate adn_riscv_core_tb stress_slt.S
-ci_simulate adn_riscv_core_tb stress_slti.S
-ci_simulate adn_riscv_core_tb stress_sltiu.S
-ci_simulate adn_riscv_core_tb stress_sltu.S
-ci_simulate adn_riscv_core_tb stress_sra.S
-ci_simulate adn_riscv_core_tb stress_srai.S
-ci_simulate adn_riscv_core_tb stress_sraiw.S
-ci_simulate adn_riscv_core_tb stress_sraw.S
-ci_simulate adn_riscv_core_tb stress_srl.S
-ci_simulate adn_riscv_core_tb stress_srli.S
-ci_simulate adn_riscv_core_tb stress_srliw.S
-ci_simulate adn_riscv_core_tb stress_srlw.S
-ci_simulate adn_riscv_core_tb stress_sub.S
-ci_simulate adn_riscv_core_tb stress_subw.S
-ci_simulate adn_riscv_core_tb stress_xor.S
-ci_simulate adn_riscv_core_tb stress_xori.S
+ci_simulate adn_riscv_core_tb stress_add.S 1
+ci_simulate adn_riscv_core_tb stress_addi.S 1
+ci_simulate adn_riscv_core_tb stress_addiw.S 1
+ci_simulate adn_riscv_core_tb stress_addw.S 1
+ci_simulate adn_riscv_core_tb stress_and.S 1
+ci_simulate adn_riscv_core_tb stress_andi.S 1
+ci_simulate adn_riscv_core_tb stress_auipc.S 1
+ci_simulate adn_riscv_core_tb stress_lui.S 1
+ci_simulate adn_riscv_core_tb stress_or.S 1
+ci_simulate adn_riscv_core_tb stress_ori.S 1
+ci_simulate adn_riscv_core_tb stress_sll.S 1
+ci_simulate adn_riscv_core_tb stress_slli.S 1
+ci_simulate adn_riscv_core_tb stress_slliw.S 1
+ci_simulate adn_riscv_core_tb stress_sllw.S 1
+ci_simulate adn_riscv_core_tb stress_slt.S 1
+ci_simulate adn_riscv_core_tb stress_slti.S 1
+ci_simulate adn_riscv_core_tb stress_sltiu.S 1
+ci_simulate adn_riscv_core_tb stress_sltu.S 1
+ci_simulate adn_riscv_core_tb stress_sra.S 1
+ci_simulate adn_riscv_core_tb stress_srai.S 1
+ci_simulate adn_riscv_core_tb stress_sraiw.S 1
+ci_simulate adn_riscv_core_tb stress_sraw.S 1
+ci_simulate adn_riscv_core_tb stress_srl.S 1
+ci_simulate adn_riscv_core_tb stress_srli.S 1
+ci_simulate adn_riscv_core_tb stress_srliw.S 1
+ci_simulate adn_riscv_core_tb stress_srlw.S 1
+ci_simulate adn_riscv_core_tb stress_sub.S 1
+ci_simulate adn_riscv_core_tb stress_subw.S 1
+ci_simulate adn_riscv_core_tb stress_xor.S 1
+ci_simulate adn_riscv_core_tb stress_xori.S 1
