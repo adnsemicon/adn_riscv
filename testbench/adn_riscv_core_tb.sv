@@ -162,7 +162,7 @@ module adn_riscv_core_tb;
   // task automatic load_program(string filename);
   // task automatic wait_invalids(input int cnt = 64);
   // task automatic load_refs();
-    function automatic logic [DW-1:0] lanes_to_mask(input logic [DW/8-1:0] strb);
+  function automatic logic [DW-1:0] lanes_to_mask(input logic [DW/8-1:0] strb);
     logic [DW-1:0] mask;
     mask = '0;
     for (int b = 0; b < (DW / 8); b++) begin
@@ -191,37 +191,45 @@ module adn_riscv_core_tb;
 
   // MEMORY WRITE CHECKER ADDR SIZE DATA
   always @(posedge clk) begin
-    mlogs_t        ref_m;
-    logic [DW-1:0] data;
-    int            off, size;
+    mlogs_t            mlog;
+    logic   [  AW-1:0] addr;
+    int                size;
+    logic   [  DW-1:0] data;
+    logic   [DW/8-1:0] strb;
 
-    if (arst_n && dcache_pmi_req.mreq && dcache_pmi_req.mwe && dcache_pmi_rsp.mgnt) begin
+    if (arst_n && dcache_pmi_req.mreq && dcache_pmi_req.mwe && dcache_pmi_req.mstrb && dcache_pmi_rsp.mgnt) begin
       if (mlogs.size() == 0) begin
         `NOTE_CASE(0, 0, ("Unexpected write at 0x%0h", dcache_pmi_req.maddr))
       end else begin
-        ref_m = mlogs.pop_front();
-        off = ref_m.addr % (DW / 8);
-        size  = $clog2($countones(dcache_pmi_req.mstrb));
-        data  = dcache_pmi_req.mwdata >> (off * 8);
 
-        case (ref_m.size)
-          0: data = data[7:0];
-          1: data = data[15:0];
-          2: data = data[31:0];
-          default: ;
+        addr = dcache_pmi_req.maddr;
+        strb = dcache_pmi_req.mstrb;
+        data = dcache_pmi_req.mwdata;
+
+        repeat (addr[$clog2(
+            DW/8
+        )-1:0]) begin
+          strb = strb >> 1;
+          data = data >> 8;
+        end
+
+        size = $clog2($countones(strb));
+
+        case (size)
+          0: data = {'0, data[7:0]};
+          1: data = {'0, data[15:0]};
+          2: data = {'0, data[31:0]};
+          default: data = data;
         endcase
 
-        `NOTE_CASE(dcache_pmi_req.maddr === ref_m.addr, 2,
-                  ("ADDR EXP:0x%0h GOT:0x%0h", ref_m.addr, dcache_pmi_req.maddr))
-        `NOTE_CASE(size == ref_m.size, 2,
-                  ("SIZE EXP:%0d GOT:%0d", ref_m.size, size))
-        `NOTE_CASE(data === ref_m.data, 2,
-                  ("DATA EXP:0x%0h GOT:0x%0h", ref_m.data, data))
+        mlog = mlogs.pop_front();
+        `NOTE_CASE(addr === mlog.addr, 2, ("ADDR EXP:0x%0h GOT:0x%0h", mlog.addr, addr))
+        `NOTE_CASE(size === mlog.size, 2, ("SIZE EXP:%0d GOT:%0d", mlog.size, size))
+        `NOTE_CASE(data === mlog.data, 2, ("DATA EXP:0x%0h GOT:0x%0h", mlog.data, data))
+
       end
     end
   end
-
-
 
   function automatic longint get_commits();
     foreach (xlogs[i]) get_commits += xlogs[i].size();
@@ -267,8 +275,7 @@ module adn_riscv_core_tb;
             bar = {bar, (i < filled) ? "#" : "_"};
           end
 
-          $display("  %s %0d [%0t]                   \033[1A\033[0G", bar, remaining,
-                   $realtime);
+          $display("  %s %0d [%0t]                   \033[1A\033[0G", bar, remaining, $realtime);
           #200us;
         end
 
