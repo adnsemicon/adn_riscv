@@ -189,7 +189,7 @@ module adn_riscv_core_tb;
     end
   end
 
-  // MEMORY WRITE CHECKER
+  // MEMORY WRITE CHECKER ADDR SIZE DATA
   always @(posedge clk) begin
     mlogs_t        ref_m;
     logic [DW-1:0] data;
@@ -220,6 +220,7 @@ module adn_riscv_core_tb;
       end
     end
   end
+
 
 
   function automatic longint get_commits();
