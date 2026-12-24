@@ -1,15 +1,28 @@
 /*
 
-### Purpose
-The `adn_riscv_btb` module implements a Branch Target Buffer (BTB) designed to predict the outcomes of branch and jump instructions in a RISC-V processor. It caches target addresses for previously executed branches, allowing the pipeline to fetch the correct instruction stream early and minimize performance penalties associated with control flow changes.
+## Purpose
 
-### Use Case
-This module is utilized in the instruction fetch stage of a RISC-V pipeline. When the processor encounters a branch or jump instruction, the BTB is queried using the current program counter (PC). If a match is found, the module provides the predicted target address, allowing the fetch unit to redirect the instruction stream immediately. If the prediction is incorrect or a new branch is encountered, the module updates its internal buffer using a state-based replacement policy to improve future prediction accuracy.
+The `adn_riscv_btb` module stores branch instruction addresses and their resolved
+target addresses in a small Branch Target Buffer (BTB). It looks up the current
+fetch PC and, on a hit, supplies the recorded target for speculative instruction
+fetch. When execute resolves a jump or branch, the module updates the selected
+entry's valid and strength state and indicates when the fetch pipeline should be
+flushed.
+
+## Use Case
+
+Instantiate this module in the instruction-fetch stage of a processor. Connect
+`pc_i` to the PC being fetched, and connect `current_addr_i`, `next_addr_i`, and
+`is_jump_i` to the execute-stage branch/jump resolution signals. Use `found_o`
+and `next_pc_o` to select a predicted target for fetch, and use `flush_o` to
+clear stale pipeline instructions when the BTB's resolution logic requests it.
+`NUM_BTB` controls the number of stored entries; `addr_t` sets the address type
+to match the rest of the processor.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-08-29 | Foez Ahmed      | Initial version                                        |
-| 1.0      | 2026-08-29 | Foez Ahmed      | Stable release                                         |
+| 0.1      | 2026-12-25 | Foez Ahmed | Initial version                                        |
+| 1.0      | 2026-12-25 | Foez Ahmed | Stable release                                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_riscv
@@ -22,137 +35,112 @@ See LICENSE file in the project root for full license information
 `include "adn_riscv_pkg.sv"
 
 module adn_riscv_btb #(
-    // Number of entries in the Branch Target Buffer
+    // Number of branch-address/target pairs stored in the BTB
     parameter int  NUM_BTB = adn_riscv_pkg::generic_NUM_BTB,
-    // Address type for program counter and target addresses
+    // Address type shared by the lookup PC, branch address, and target address
     parameter type addr_t  = adn_riscv_pkg::generic_addr_t
 ) (
-    input logic clk_i,   // Clock input
-    input logic arst_ni, // Asynchronous reset input
+    input logic arst_ni,  // Active-low asynchronous reset for the BTB state
+    input logic clk_i,    // Clock for BTB lookup state and updates
 
-    input addr_t current_addr_i,  // Current address (EXEC) input
-    input addr_t next_addr_i,     // Next address (EXEC) input
-    input addr_t pc_i,            // Program counter (IF) input
-    input logic  is_jump_i,       // Is jump/branch (IF) input
+    input addr_t current_addr_i,  // Resolved control-flow instruction address from execute (BTB tag)
+    input addr_t next_addr_i,  // Resolved next address from execute (target used to train the BTB)
+    input logic is_jump_i,  // Execute-stage indication that current_addr_i is a jump/branch
 
-    output logic  match_found_o,  // Found match in buffer output
-    output logic  flush_o,        // Pipeline flush signal output
-    output addr_t next_pc_o       // Next program counter (in case of jump) output
+    input addr_t pc_i,  // Fetch-stage PC used to look up a predicted target
+
+    output logic  found_o,   // Asserted when pc_i matches a valid BTB entry
+    output logic  flush_o,   // Requests a pipeline flush after execute-stage resolution
+    output addr_t next_pc_o  // Target from the selected entry for speculative fetch
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Buffer to store current addresses
-  addr_t current_addr_buffer[NUM_BTB];
-  // Buffer to store next addresses
-  addr_t next_addr_buffer[NUM_BTB];
-  // Valid bits for buffer entries
-  logic [NUM_BTB-1:0] valid_buffer;
-  // Strength bits for buffer entries
-  logic [NUM_BTB-1:0] strength_buffer;
-  // Valid + Strength bits for buffer entries
-  logic [1:0] valid_strength[NUM_BTB];
-  // Counter for buffer entries
-  logic [$clog2(NUM_BTB)-1:0] buffer_counter;
+  // Per-entry branch instruction addresses (tags) and their stored target addresses.
+  addr_t [        NUM_BTB-1:0] c_addr;  // current address
+  addr_t [        NUM_BTB-1:0] n_addr;  // next address
 
-  // Write enable signals for buffer entries
-  logic [NUM_BTB-1:0] write_enable;
-  // Flag to check if next address is not equal to current address + 4
-  logic addr_mismatch;
+  // Per-entry prediction confidence and allocation state, plus the selected entry's next state.
+  logic  [        NUM_BTB-1:0] strengths;  // Strength state for each BTB entry
+  logic                        strength_next;  // Updated strength for the selected entry
+  logic  [        NUM_BTB-1:0] valids;  // Indicates which BTB entries contain a prediction
+  logic                        valid_next;  // Updated valid state for the selected entry
 
-  // Match signals for program counter and current address
-  logic [NUM_BTB-1:0] pc_addr_match;
-  // Index of matching row in buffer
-  logic [$clog2(NUM_BTB)-1:0] match_index;
-  // Index of empty row in buffer
-  logic [$clog2(NUM_BTB)-1:0] empty_index;
-  // Index of row to write in buffer
-  logic [$clog2(NUM_BTB)-1:0] write_index;
-  // Input and Output state for State Decider - {valid, strength}
-  logic [1:0] input_state, output_state;
+  // Lookup results and selected indices for matching, allocation, and replacement.
+  logic  [        NUM_BTB-1:0] founds;  // Per-entry valid tag matches for pc_i
+  logic  [$clog2(NUM_BTB)-1:0] found_idx;  // Index of the matching entry, when found_o is high
 
-  // State Definitions
-  parameter logic [1:0] INVALID = 2'b00, VALID_WEAK = 2'b10, VALID_STRONG = 2'b11;
+  logic  [$clog2(NUM_BTB)-1:0] idx;  // Entry selected for lookup output or execute-stage update
 
-  // Flag to indicate if an empty row is found
-  logic empty_found;
-  // Flag to indicate if a match is found
-  logic match_found;
-  // Table update event
-  logic update_table;
+  logic  [$clog2(NUM_BTB)-1:0] empty_index;  // Index of an available invalid entry
+  logic  [$clog2(NUM_BTB)-1:0] random_idx;  // Cycling replacement index used when no entry is free
+  logic                        empty_found;  // Indicates that an invalid entry is available
+
+  logic                        is_sequential;  // Execute resolved to the sequential PC (not taken)
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Check for matches between program counter and current addresses in buffer
-  for (genvar i = 0; i < NUM_BTB; i++) begin : g_pc_addr_match
-    always_comb pc_addr_match[i] = valid_buffer[i] & (pc_i == current_addr_buffer[i]);
-  end
-
-  // Output match_found signal if a match is found or table is updated
-  always_comb match_found_o = match_found | flush_o;
-
-  // Output next program counter based on table update or buffer content
-  always_comb next_pc_o = flush_o ? next_addr_i : next_addr_buffer[match_index];
-
-  // Check if next address is not equal to current address + 4
-  always_comb addr_mismatch = (current_addr_i + 4 != next_addr_i);
-
-  // Flush buffer if there's a new jump or buffer entry is incorrect
-  always_comb flush_o = is_jump_i & (addr_mismatch ^ match_found);
-
-  // Update table if there's a flush EXCEPT when VALID_STRONG
-  // always_comb update_table = flush_o & ~(&input_state);
-  always_comb update_table = match_found_o;
-
-  // Determine the row index to write in buffer
-  always_comb
-    write_index = addr_mismatch ? (empty_found ? empty_index : buffer_counter) : match_index;
-
-  for (genvar i = 0; i < NUM_BTB; i++) begin : g_valid_strength
-    assign valid_strength[i] = {valid_buffer[i], strength_buffer[i]};
-  end
-
-  // Multiplexer for choosing input state for FSM
-  always_comb input_state = valid_strength[write_index];
-
-  // State Decider
+  // Compare the fetch PC against every valid BTB tag; the priority encoder selects a hit.
   always_comb begin
-    case (input_state)
-      INVALID:      output_state = addr_mismatch ? VALID_STRONG : INVALID;
-      VALID_WEAK:   output_state = addr_mismatch ? VALID_STRONG : INVALID;
-      VALID_STRONG: output_state = addr_mismatch ? VALID_STRONG : VALID_WEAK;
-      default:      output_state = INVALID;
-    endcase
+    for (int i = 0; i < NUM_BTB; i++) begin
+      founds[i] = (pc_i == c_addr[i]) ? valids[i] : '0;
+    end
   end
 
+  // Classify the execute-stage resolution as sequential or control-flow redirection.
+  always_comb is_sequential = ((current_addr_i + 4) == next_addr_i);
+
+  // Return the target from the hit entry, otherwise from the entry selected for allocation/replacement.
+  always_comb next_pc_o = n_addr[idx];
+
+  // Prefer a matching entry, then a free entry, and otherwise use the cycling replacement index.
+  always_comb idx = found_o ? found_idx : (empty_found ? empty_index : random_idx);
+
+  // Compute the selected entry's confidence/valid updates and whether resolution requests a flush.
   always_comb begin
-    write_enable = '0;
-    write_enable[write_index] = update_table;
+    strength_next = strengths[idx];
+    valid_next    = valids[idx];
+    flush_o       = '0;
+    if (is_jump_i) begin
+      casez ({
+        strengths[idx], valids[idx], is_sequential
+      })
+        /* verilog_format: off */
+        'b?00:   begin strength_next = 1; valid_next = 1; flush_o = 1; end
+        'b010:   begin strength_next = 1; valid_next = 1; flush_o = 1; end
+        'b011:   begin strength_next = 0; valid_next = 0; flush_o = 0; end
+        'b110:   begin strength_next = 1; valid_next = 1; flush_o = 0; end
+        'b111:   begin strength_next = 0; valid_next = 1; flush_o = 1; end
+        default: begin strength_next = 0; valid_next = 0; flush_o = 0; end
+        /* verilog_format: on */
+      endcase
+    end
   end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Instance of the encoder module to find matching row index
-  adn_common_encoder #(
-      .NUM_WIRE(NUM_BTB)
-  ) pc_addr_match_find (
-      .wire_in(pc_addr_match),
-      .index_o(match_index),
-      .index_valid_o(match_found)
+  // Finds a valid entry whose stored instruction address matches the fetch PC.
+  adn_common_priority_encoder #(
+      .NUM_WIRE(NUM_BTB),
+      .HIGH_INDEX_PRIORITY(0)
+  ) match_row_find (
+      .d_i(founds),
+      .addr_o(found_idx),
+      .addr_valid_o(found_o)
   );
 
-  // Instance of the priority encoder module to find empty row index
+  // Finds the first invalid entry so new predictions can be allocated before replacing an entry.
   adn_common_priority_encoder #(
       .NUM_WIRE(NUM_BTB),
       .HIGH_INDEX_PRIORITY(0)
   ) empty_row_find (
-      .d_i(~valid_buffer),
+      .d_i(~valids),
       .addr_o(empty_index),
       .addr_valid_o(empty_found)
   );
@@ -161,45 +149,25 @@ module adn_riscv_btb #(
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Sequential logic to update buffer entries
-  for (genvar i = 0; i < NUM_BTB; i++) begin : g_regs
-    always @(posedge clk_i) begin
-      if (write_enable[i]) begin
-        current_addr_buffer[i] <= current_addr_i;
-      end
-    end
-
-    always @(posedge clk_i) begin
-      if (write_enable[i]) begin
-        next_addr_buffer[i] <= next_addr_i;
-      end
-    end
-
-    // Sequential logic to update valid bits for buffer entries
-    always_ff @(posedge clk_i or negedge arst_ni) begin
-      if (~arst_ni) begin
-        valid_buffer[i] <= '0;
-      end else if (write_enable[i]) begin
-        valid_buffer[i] <= output_state[1];
-      end
-    end
-
-    // Sequential logic to update strength bits for buffer entries
-    always_ff @(posedge clk_i or negedge arst_ni) begin
-      if (~arst_ni) begin
-        strength_buffer[i] <= '0;
-      end else if (write_enable[i]) begin
-        strength_buffer[i] <= output_state[0];
-      end
+  // Advance the replacement candidate each cycle; asynchronous reset starts replacement at entry zero.
+  always_ff @(posedge clk_i or negedge arst_ni) begin
+    if (~arst_ni) begin
+      random_idx <= '0;
+    end else begin
+      random_idx <= random_idx + 1;
     end
   end
 
-  // Sequential logic to update counter
+  // Clear validity/confidence on reset, then train the selected entry on each resolved jump/branch.
   always_ff @(posedge clk_i or negedge arst_ni) begin
     if (~arst_ni) begin
-      buffer_counter <= '0;
-    end else begin
-      if (~empty_found & is_jump_i) buffer_counter <= buffer_counter + 1;
+      strengths <= '0;
+      valids    <= '0;
+    end else if (is_jump_i) begin
+      strengths[idx] <= strength_next;
+      valids[idx]    <= valid_next;
+      c_addr[idx]    <= current_addr_i;
+      n_addr[idx]    <= (~valids[idx] & valid_next) ? next_addr_i : n_addr[idx];
     end
   end
 

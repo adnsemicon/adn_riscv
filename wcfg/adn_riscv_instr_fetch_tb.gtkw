@@ -1,0 +1,33 @@
+[*]
+[*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
+[*] Thu Dec 24 19:28:32 2026
+[*]
+[dumpfile] "C:\Users\Foez\Documents\ADN\ADN-MASTER\adn_riscv\build\adn_riscv_instr_fetch_tb.vcd"
+[dumpfile_mtime] "Thu Dec 24 19:28:25 2026"
+[dumpfile_size] 94367
+[savefile] "C:\Users\Foez\Documents\ADN\ADN-MASTER\adn_riscv\wcfg\adn_riscv_instr_fetch_tb.gtkw"
+[timestart] 0
+[size] 1920 1129
+[pos] -1 -1
+*-17.598146 25075 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] adn_riscv_instr_fetch_tb.
+[sst_width] 276
+[signals_width] 206
+[sst_expanded] 1
+[sst_vpaned_height] 339
+@28
+adn_riscv_instr_fetch_tb.u_dut_fetch.arst_ni
+adn_riscv_instr_fetch_tb.u_dut_fetch.clk_i
+@22
+adn_riscv_instr_fetch_tb.u_dut_fetch.bootaddr_i[31:0]
+@200
+-
+@22
+adn_riscv_instr_fetch_tb.u_dut_fetch.exe_curr_addr_i[31:0]
+adn_riscv_instr_fetch_tb.u_dut_fetch.exe_next_addr_i[31:0]
+@28
+adn_riscv_instr_fetch_tb.u_dut_fetch.exe_is_jump_i
+@29
+adn_riscv_instr_fetch_tb.u_dut_fetch.exe_direct_load_next_i
+[pattern_trace] 1
+[pattern_trace] 0

@@ -98,7 +98,7 @@ module adn_riscv_instr_fetch_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   task automatic start_clk();
     fork
-      forever #5 clk_i = ~clk_i;
+      forever #5ns clk_i = ~clk_i;
     join_none
     @(posedge clk_i);
   endtask

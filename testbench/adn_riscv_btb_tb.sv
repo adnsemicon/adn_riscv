@@ -68,7 +68,7 @@ module adn_riscv_btb_tb;
   logic [XLEN-1:0] pc_i;  // Program counter (IF) stimulus
   logic            is_jump_i;  // Is jump/branch (IF) stimulus
 
-  logic            match_found_o;  // DUT: found match in buffer
+  logic            found_o;  // DUT: found match in buffer
   logic            flush_o;  // DUT: pipeline flush request
   logic [XLEN-1:0] next_pc_o;  // DUT: next program counter
 
@@ -87,7 +87,7 @@ module adn_riscv_btb_tb;
       .next_addr_i   (next_addr_i),     // Drive EXEC next address
       .pc_i          (pc_i),            // Drive IF-stage PC
       .is_jump_i     (is_jump_i),       // Drive IF-stage jump flag
-      .match_found_o (match_found_o),   // Sample match found
+      .found_o       (found_o),         // Sample match found
       .flush_o       (flush_o),         // Sample flush request
       .next_pc_o     (next_pc_o)        // Sample next PC
   );
@@ -144,8 +144,7 @@ module adn_riscv_btb_tb;
   task automatic train_entry(input logic [XLEN-1:0] branch_pc,
                              input logic [XLEN-1:0] branch_target);
     drive(branch_pc, branch_target, branch_pc, 1'b1);  // Query as a taken branch
-    check_bit("training match_found_o", 1'b1,
-              match_found_o);  // Miss still reports found (via flush)
+    check_bit("training found_o", 1'b1, found_o);  // Miss still reports found (via flush)
     check_bit("training flush_o", 1'b1, flush_o);  // First sighting must request correction
     check_addr("training next_pc_o", branch_target, next_pc_o);  // Corrected target passed through
     @(posedge clk_i);  // Commit the write
@@ -162,7 +161,7 @@ module adn_riscv_btb_tb;
     train_entry(BRANCH_PC_0, BRANCH_TARGET_0);  // Cache the branch
 
     drive(BRANCH_PC_0, BRANCH_TARGET_0, BRANCH_PC_0, 1'b1);  // Re-query the same branch
-    check_bit("hit match_found_o", 1'b1, match_found_o);  // Should be found
+    check_bit("hit found_o", 1'b1, found_o);  // Should be found
     check_bit("hit flush_o", 1'b0, flush_o);  // Cached target already correct
     check_addr("hit next_pc_o", BRANCH_TARGET_0, next_pc_o);  // Cached target returned
   endtask
@@ -172,7 +171,7 @@ module adn_riscv_btb_tb;
     apply_reset();  // Start from a clean buffer
 
     drive(BRANCH_PC_1, BRANCH_TARGET_1, BRANCH_PC_1, 1'b1);  // Query a never-seen branch
-    check_bit("miss match_found_o", 1'b1, match_found_o);  // Found via flush, not cache
+    check_bit("miss found_o", 1'b1, found_o);  // Found via flush, not cache
     check_bit("miss flush_o", 1'b1, flush_o);  // Never cached -> must correct
     check_addr("miss next_pc_o", BRANCH_TARGET_1, next_pc_o);  // Resolved target passed through
   endtask
@@ -183,11 +182,11 @@ module adn_riscv_btb_tb;
     train_entry(BRANCH_PC_0, BRANCH_TARGET_0);  // Cache the branch
 
     drive('0, '0, BRANCH_PC_0, 1'b0);  // Plain IF-stage query, no jump
-    check_bit("pre-reset match_found_o", 1'b1, match_found_o);  // Entry cached before reset
+    check_bit("pre-reset found_o", 1'b1, found_o);  // Entry cached before reset
 
     arst_ni = 1'b0;  // Assert async reset mid-simulation
     #1ns;  // Let reset propagate
-    check_bit("reset match_found_o", 1'b0, match_found_o);  // Buffer cleared immediately
+    check_bit("reset found_o", 1'b0, found_o);  // Buffer cleared immediately
     check_bit("reset flush_o", 1'b0, flush_o);  // is_jump_i is low, so no flush either
     arst_ni = 1'b1;  // Release reset
   endtask
@@ -205,12 +204,12 @@ module adn_riscv_btb_tb;
     train_entry(BRANCH_PC_0, BRANCH_TARGET_0);  // Entry now VALID_STRONG
 
     drive(BRANCH_PC_0, BRANCH_PC_0 + 4, BRANCH_PC_0, 1'b1);  // Resolve as a fallthrough this time
-    check_bit("fallthrough still matches", 1'b1, match_found_o);  // Still cached
+    check_bit("fallthrough still matches", 1'b1, found_o);  // Still cached
     @(posedge clk_i);  // Let the (blocked) write attempt settle
     #1ns;
 
     drive(BRANCH_PC_0, BRANCH_TARGET_0, BRANCH_PC_0, 1'b1);  // Re-query as a normal taken hit
-    check_bit("still strong: match_found_o", 1'b1, match_found_o);  // Still found
+    check_bit("still strong: found_o", 1'b1, found_o);  // Still found
     check_bit("still strong: flush_o", 1'b0, flush_o);  // No correction needed
     check_addr("still strong: original target retained", BRANCH_TARGET_0, next_pc_o);  // Unchanged
   endtask
@@ -240,11 +239,11 @@ module adn_riscv_btb_tb;
     pc  = FILL_BASE_PC + 5 * FILL_PC_STRIDE;  // Select existing entry
     tgt = pc + FILL_TGT_OFFSET;  // Calculate target
     drive(pc, tgt, pc, 1'b1);  // Query existing entry
-    check_bit("pre-evict sample entry hits", 1'b1, match_found_o);  // Check existing hit
+    check_bit("pre-evict sample entry hits", 1'b1, found_o);  // Check existing hit
     check_bit("pre-evict sample entry needs no flush", 1'b0, flush_o);  // Check no flush
 
     drive(EVICT_PC, EVICT_TARGET, EVICT_PC, 1'b1);  // Query new branch
-    check_bit("full-buffer miss: match_found_o", 1'b1, match_found_o);  // Check miss indication
+    check_bit("full-buffer miss: found_o", 1'b1, found_o);  // Check miss indication
     check_bit("full-buffer miss: flush_o", 1'b1, flush_o);  // Check flush
     check_addr("full-buffer miss: next_pc_o", EVICT_TARGET, next_pc_o);  // Check actual target
     @(posedge clk_i);  // Apply (blocked) update
@@ -252,10 +251,10 @@ module adn_riscv_btb_tb;
 
     drive('0, '0, FILL_BASE_PC, 1'b0);  // Query original entry
     check_bit("original entry survives (no eviction while full-STRONG)", 1'b1,
-              match_found_o);  // Still cached
+              found_o);  // Still cached
 
     drive(EVICT_PC, EVICT_TARGET, EVICT_PC, 1'b1);  // Re-query the new branch
-    check_bit("new branch still not cached: match_found_o", 1'b1, match_found_o);  // Still a miss
+    check_bit("new branch still not cached: found_o", 1'b1, found_o);  // Still a miss
     check_bit("new branch still not cached: flush_o", 1'b1, flush_o);  // Still flushes
   endtask
 

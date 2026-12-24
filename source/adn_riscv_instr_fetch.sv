@@ -115,7 +115,7 @@ module adn_riscv_instr_fetch #(
   logic  c_mux;                 // Control mux select: 0 = use bootaddr_i (first fetch), 1 = use pc_o (subsequent fetches)
   addr_t pc_mux;  // Selected PC for this cycle: bootaddr_i (reset) or pc_o (normal)
   logic s1;  // Select bit 1: exe_direct_load_next_i (execute stage forces PC)
-  logic s0;  // Select bit 0: BTB match_found_o (branch predicted taken)
+  logic s0;  // Select bit 0: BTB found_o (branch predicted taken)
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // COMBINATIONAL ASSIGNMENTS
@@ -156,7 +156,7 @@ module adn_riscv_instr_fetch #(
 
   // Branch Target Buffer: predicts branch targets for speculative fetch
   // Trained by execute stage (exe_curr_addr_i, exe_next_addr_i, exe_is_jump_i)
-  // Queried with current fetch PC (pc_mux) to get prediction (next_pc_o, match_found_o)
+  // Queried with current fetch PC (pc_mux) to get prediction (next_pc_o, found_o)
   // Outputs pipeline_clear_o on misprediction detection
   adn_riscv_btb #(
       .NUM_BTB(NUM_BTB),
@@ -168,7 +168,7 @@ module adn_riscv_instr_fetch #(
       .next_addr_i   (exe_next_addr_i),   // Actual target of branch (from execute)
       .pc_i          (pc_mux),            // Current fetch PC (query)
       .is_jump_i     (exe_is_jump_i),     // Execute indicates this was a control-flow insn
-      .match_found_o (s0),                // BTB hit: predicted taken
+      .found_o       (s0),                // BTB hit: predicted taken
       .flush_o       (pipeline_clear_o),  // Misprediction detected -> flush pipeline
       .next_pc_o     (next_pc_o)          // Predicted target address
   );
