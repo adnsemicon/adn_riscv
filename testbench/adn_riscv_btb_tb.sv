@@ -3,92 +3,25 @@
 Testbench for adn_riscv_btb: verifies asynchronous reset, branch training and lookup,
 non-jump filtering, target updates, BTB capacity/eviction, and randomized stress.
 
-| TEST NAME | DATE       | AUTHOR     | DESCRIPTION                                           |
-|-----------|------------|------------|-------------------------------------------------------|
-| TC_001    | 2026-12-25 | Foez Ahmed | Verify BTB entries are cleared after async reset      |
-| TC_002    | 2026-12-25 | Foez Ahmed | Verify basic branch training, hit, and miss behavior  |
-| TC_003    | 2026-12-25 | Foez Ahmed | Verify non-jump instructions do not allocate entries  |
-| TC_004    | 2026-12-25 | Foez Ahmed | Verify existing BTB entry target update               |
-| TC_005    | 2026-12-25 | Foez Ahmed | Verify BTB capacity (NUM_BTB) and entry replacement   |
-| TC_006    | 2026-12-25 | Foez Ahmed | Randomized training and lookup against reference model|
+| TEST NAME | DATE       | AUTHOR     | DESCRIPTION                                                |
+|-----------|------------|------------|------------------------------------------------------------|
+| TC_001    | 2026-12-25 | AI         | Verify BTB entries are cleared after async reset           |
+| TC_002    | 2026-12-25 | AI         | Verify basic branch training, hit, and miss behavior       |
+| TC_003    | 2026-12-25 | AI         | Verify non-jump instructions do not allocate entries       |
+| TC_004    | 2026-12-25 | AI         | Verify existing BTB entry target update                    |
+| TC_005    | 2026-12-25 | AI         | Verify BTB capacity (NUM_BTB) and entry replacement        |
+| TC_006    | 2026-12-25 | AI         | Randomized training and lookup against reference model     |
 
-| REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
-|----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-12-25 | Foez Ahmed | Initial version                                        |
-| 1.0      | 2026-12-25 | Foez Ahmed | Stable release                                         |
+| REVISION | DATE       | AUTHOR      | DESCRIPTION                                                |
+|----------|------------|-------------|------------------------------------------------------------|
+| 0.1      | 2026-12-25 | AI          | Initial version                                            |
+| 1.0      | 2026-12-25 | AI          | Stable release                                             |
 
-Author : Foez Ahmed (foez.official@gmail.com)
+Author : AI
 This file is part of adnsemicon/adn_riscv
 Copyright (c) 2026 ADN Semiconductors
 Licensed under the MIT License
 See LICENSE file in the project root for full license information
-
-*/
-
-/*
-|              ____ _       _           _  __     __         _       _     _                       |
-|             / ___| | ___ | |__   __ _| | \ \   / /_ _ _ __(_) __ _| |__ | | ___  ___             |
-|            | |  _| |/ _ \| '_ \ / _` | |  \ \ / / _` | '__| |/ _` | '_ \| |/ _ \/ __|            |
-|            | |_| | | (_) | |_) | (_| | |   \ V / (_| | |  | | (_| | |_) | |  __/\__ \            |
-|             \____|_|\___/|_.__/_\__,_|_|    \_/ \__,_|_| _|_|\__,_|_.__/|_|\___||___/            |
-|                       ( _ )   |  ___|   _ _ __   ___| |_(_) ___  _ __  ___                       |
-|                       / _ \/\ | |_ | | | | '_ \ / __| __| |/ _ \| '_ \/ __|                      |
-|                      | (_>  < |  _|| |_| | | | | (__| |_| | (_) | | | \__ \                      |
-|                       \___/\/ |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/                      |
-
-+===============+=========+========================================================================+
-| Macro         | Type    | Description                                                            |
-+===============+=========+========================================================================+
-| `PASSED_CASES | longint | Counter for the number of passed test cases                            |
-+---------------+---------+------------------------------------------------------------------------+
-| `FAILED_CASES | longint | Counter for the number of failed test cases                            |
-+---------------+---------+------------------------------------------------------------------------+
-| `TOP          | string  | Name of the top module being simulated                                 |
-+---------------+---------+------------------------------------------------------------------------+
-| `TEST         | string  | Name of the test being executed, can be set via command line argument  |
-|               |         | `TEST` (default `"default"`)                                           |
-+---------------+---------+------------------------------------------------------------------------+
-| `COUNT        | int     | Number of test iterations to run, can be set via command line argument |
-|               |         | `COUNT` (default `1`)                                                  |
-+---------------+---------+------------------------------------------------------------------------+
-| `VCD          | int     | Flag to indicate whether to generate VCD file, can be set via command  |
-|               |         | line argument `VCD` (default `0`)                                      |
-+---------------+---------+------------------------------------------------------------------------+
-| `DEBUG        | int     | Flag to indicate whether to enable debug mode, can be set via command  |
-|               |         | line argument `DEBUG` (default `0`)                                    |
-+---------------+---------+------------------------------------------------------------------------+
-
-
-`NOTE_CASE(__RESULT__, __DEBUG__, (__MESSAGE__))
-
-Arguments:
-
-  * __RESULT__ (required): The condition you're checking (e.g., out == expected).
-
-  * __DEBUG__ (optional): A verbosity threshold for printing passing results.
-
-  * __MESSAGE__ (optional): Extra text/formatting to include in the log. The extra parentheses
-    around (__MESSAGE__) usually mean you can pass a $display-style format string with arguments.
-    Because arguments are positional, you must include __DEBUG__ if you pass __MESSAGE__.
-
-What happens at runtime:
-
-  * When __RESULT__ is true: It increments `PASSED_CASES. It prints a green PASS line with the
-    current simulation time ($realtime) only if __DEBUG__ <= DEBUG` (so lower numbers print at lower
-    verbosity, while higher numbers stay quiet unless you turn up global debug logging).
-
-  * When __RESULT__ is false: It increments `FAILED_CASES and always prints a red FAIL line with
-  $realtime, regardless of the debug level.
-
-Example usage:
-  1. Result only
-  `NOTE_CASE(data_out == expected);
-
-  2. Result + debug level (prints PASS only if global `DEBUG >= 2)
-  `NOTE_CASE(data_out == expected, 2);
-
-  3. Result + debug level + custom message (__DEBUG__ is required here)
-  `NOTE_CASE(data_out == expected, 1, ("Mismatch at addr %0h: got %0h", addr, data_out));
 
 */
 
@@ -99,10 +32,6 @@ module adn_riscv_btb_tb;
   `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -110,10 +39,6 @@ module adn_riscv_btb_tb;
   localparam int NUM_BTB = adn_riscv_pkg::generic_NUM_BTB;
   // Address type shared by the lookup PC, branch address, and target address
   localparam type addr_t = adn_riscv_pkg::generic_addr_t;
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // TYPEDEFS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
@@ -137,18 +62,6 @@ module adn_riscv_btb_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   localparam time CLK_PERIOD = 10ns;
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // INTERFACES
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // CLASSES
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // ASSIGNMENTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // RTLS
