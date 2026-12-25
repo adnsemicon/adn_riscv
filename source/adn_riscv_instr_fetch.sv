@@ -133,9 +133,9 @@ module adn_riscv_instr_fetch #(
   // Valid only when cache grants data AND no execute-stage redirect (avoid stale instructions)
   assign pipeline_valid_o = icache_gnt_i & ~exe_is_jump_i & ~pipeline_clear_o;
   // Cache enable: advance PC only when cache returns data AND pipeline accepts it
-  assign i_cen            = icache_gnt_i & pipeline_ready_i;
+  assign i_cen            = s1 | (icache_gnt_i & pipeline_ready_i);
   // s1 = execute stage demands direct PC load (misprediction recovery or jump)
-  assign s1               = exe_direct_load_next_i;
+  assign s1               = exe_direct_load_next_i | pipeline_clear_o;
   // PC mux: boot address on first fetch (c_mux=0), then registered PC thereafter
   assign pc_mux           = c_mux ? pc_o : bootaddr_i;
   // Cache fetch address is the selected PC
@@ -144,8 +144,6 @@ module adn_riscv_instr_fetch #(
   assign pipeline_pc_o    = pc_mux;
   // Request cache access whenever pipeline is ready (backpressure from decode)
   assign icache_req_o     = pipeline_ready_i;
-
-  assign pipeline_pred_o  = '0;
 
   // Next-PC select logic: chooses between sequential, BTB-predicted, or execute-forced target
   always_comb begin
@@ -180,8 +178,8 @@ module adn_riscv_instr_fetch #(
       .found_o              (s0),                // BTB hit: predicted taken
       .flush_o              (pipeline_clear_o),  // Misprediction detected -> flush pipeline
       .next_pc_o            (next_pc_o),         // Predicted target address
-      .prediction_inflight_i('0),                // TODO FIXME
-      .prediction_row_o     ()                   // TODO FIXME
+      .prediction_inflight_i(inflight_preds_i),
+      .prediction_row_o     (pipeline_pred_o)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

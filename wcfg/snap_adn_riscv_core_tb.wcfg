@@ -12,15 +12,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
-      <ZoomEndTime time="991.299 ns"></ZoomEndTime>
-      <Cursor1Time time="313.488 ns"></Cursor1Time>
+      <ZoomStartTime time="475.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="945.001 ns"></ZoomEndTime>
+      <Cursor1Time time="600.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="143"></NameColumnWidth>
-      <ValueColumnWidth column_width="197"></ValueColumnWidth>
+      <NameColumnWidth column_width="188"></NameColumnWidth>
+      <ValueColumnWidth column_width="148"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="8" />
+   <WVObjectSize size="15" />
    <wvobject fp_name="group3" type="group">
       <obj_property name="label">GLOBAL</obj_property>
       <obj_property name="DisplayName">label</obj_property>
@@ -58,7 +58,7 @@
       </wvobject>
    </wvobject>
    <wvobject fp_name="group162" type="group">
-      <obj_property name="label">FETCH</obj_property>
+      <obj_property name="label">IF</obj_property>
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="isExpanded"></obj_property>
       <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/exe_curr_addr_i" type="array">
@@ -81,6 +81,10 @@
          <obj_property name="ElementShortName">pipeline_pc_o[39:0]</obj_property>
          <obj_property name="ObjectShortName">pipeline_pc_o[39:0]</obj_property>
       </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_code_o" type="array">
+         <obj_property name="ElementShortName">pipeline_code_o[31:0]</obj_property>
+         <obj_property name="ObjectShortName">pipeline_code_o[31:0]</obj_property>
+      </wvobject>
       <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_valid_o" type="logic">
          <obj_property name="ElementShortName">pipeline_valid_o</obj_property>
          <obj_property name="ObjectShortName">pipeline_valid_o</obj_property>
@@ -92,6 +96,26 @@
       <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_clear_o" type="logic">
          <obj_property name="ElementShortName">pipeline_clear_o</obj_property>
          <obj_property name="ObjectShortName">pipeline_clear_o</obj_property>
+      </wvobject>
+   </wvobject>
+   <wvobject fp_name="group33" type="group">
+      <obj_property name="label">ID</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_decoder/pc_i" type="array">
+         <obj_property name="ElementShortName">pc_i[39:0]</obj_property>
+         <obj_property name="ObjectShortName">pc_i[39:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_decoder/pipeline_pred_i" type="array">
+         <obj_property name="ElementShortName">pipeline_pred_i[15:0]</obj_property>
+         <obj_property name="ObjectShortName">pipeline_pred_i[15:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_decoder/encoded_instr_i" type="array">
+         <obj_property name="ElementShortName">encoded_instr_i[31:0]</obj_property>
+         <obj_property name="ObjectShortName">encoded_instr_i[31:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_decoder/decoded_instr_o" type="array">
+         <obj_property name="ElementShortName">decoded_instr_o</obj_property>
+         <obj_property name="ObjectShortName">decoded_instr_o</obj_property>
       </wvobject>
    </wvobject>
    <wvobject fp_name="group138" type="group">
@@ -130,5 +154,29 @@
    <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instr_launcher/locks" type="array">
       <obj_property name="ElementShortName">locks[0:7][63:0]</obj_property>
       <obj_property name="ObjectShortName">locks[0:7][63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pc_mux" type="array">
+      <obj_property name="ElementShortName">pc_mux[39:0]</obj_property>
+      <obj_property name="ObjectShortName">pc_mux[39:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/s0" type="logic">
+      <obj_property name="ElementShortName">s0</obj_property>
+      <obj_property name="ObjectShortName">s0</obj_property>
+   </wvobject>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/s1" type="logic">
+      <obj_property name="ElementShortName">s1</obj_property>
+      <obj_property name="ObjectShortName">s1</obj_property>
+   </wvobject>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/pipeline_clear_o" type="logic">
+      <obj_property name="ElementShortName">pipeline_clear_o</obj_property>
+      <obj_property name="ObjectShortName">pipeline_clear_o</obj_property>
+   </wvobject>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/exe_direct_load_next_i" type="logic">
+      <obj_property name="ElementShortName">exe_direct_load_next_i</obj_property>
+      <obj_property name="ObjectShortName">exe_direct_load_next_i</obj_property>
+   </wvobject>
+   <wvobject fp_name="/adn_riscv_core_tb/u_dut/u_instruction_fetch/m_mux_o" type="array">
+      <obj_property name="ElementShortName">m_mux_o[39:0]</obj_property>
+      <obj_property name="ObjectShortName">m_mux_o[39:0]</obj_property>
    </wvobject>
 </wave_config>
