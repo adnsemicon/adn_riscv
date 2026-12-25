@@ -21,8 +21,8 @@ to match the rest of the processor.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-12-25 | Foez Ahmed | Initial version                                        |
-| 1.0      | 2026-12-25 | Foez Ahmed | Stable release                                         |
+| 0.1      | 2026-12-25 | Foez Ahmed      | Initial version                                        |
+| 1.0      | 2026-12-25 | Foez Ahmed      | Stable release                                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_riscv
@@ -51,32 +51,52 @@ module adn_riscv_btb #(
 
     output logic  found_o,   // Asserted when pc_i matches a valid BTB entry
     output logic  flush_o,   // Requests a pipeline flush after execute-stage resolution
-    output addr_t next_pc_o  // Target from the selected entry for speculative fetch
+    output addr_t next_pc_o, // Target from the selected entry for speculative fetch
+
+    input logic [NUM_BTB-1:0] prediction_inflight_i,  // Inflight speculative prediction rows
+    output logic [NUM_BTB-1:0] prediction_row_o  // One-hot row for the current fetch hit
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Per-entry branch instruction addresses (tags) and their stored target addresses.
+  ////////////////////////////////////////////////
+  // Per-entry branch instruction addresses (tags) 
+  // and their stored target addresses.
+  ////////////////////////////////////////////////
+
   addr_t [        NUM_BTB-1:0] c_addr;  // current address
   addr_t [        NUM_BTB-1:0] n_addr;  // next address
 
-  // Per-entry prediction confidence and allocation state, plus the selected entry's next state.
+  ////////////////////////////////////////////////
+  // Per-entry prediction confidence and
+  // allocation state, plus the selected entry's
+  // next state.
+  ////////////////////////////////////////////////
+
   logic  [        NUM_BTB-1:0] strengths;  // Strength state for each BTB entry
-  logic                        strength_next;  // Updated strength for the selected entry
   logic  [        NUM_BTB-1:0] valids;  // Indicates which BTB entries contain a prediction
+  logic                        strength_next;  // Updated strength for the selected entry
   logic                        valid_next;  // Updated valid state for the selected entry
 
-  // Lookup results and selected indices for matching, allocation, and replacement.
-  logic  [        NUM_BTB-1:0] founds;  // Per-entry valid tag matches for pc_i
-  logic  [$clog2(NUM_BTB)-1:0] found_idx;  // Index of the matching entry, when found_o is high
+  ////////////////////////////////////////////////
+  // Lookup results and selected indices for
+  // matching, allocation, and replacement.
+  ////////////////////////////////////////////////
 
   logic  [$clog2(NUM_BTB)-1:0] idx;  // Entry selected for lookup output or execute-stage update
 
-  logic  [$clog2(NUM_BTB)-1:0] empty_index;  // Index of an available invalid entry
-  logic  [$clog2(NUM_BTB)-1:0] random_idx;  // Cycling replacement index used when no entry is free
+  logic  [        NUM_BTB-1:0] founds;  // Per-entry valid tag matches for pc_i
+  logic  [$clog2(NUM_BTB)-1:0] found_idx;  // Index of the matching entry, when found_o is high
+
+  logic  [$clog2(NUM_BTB)-1:0] empty_idx;  // Index of an available invalid entry
   logic                        empty_found;  // Indicates that an invalid entry is available
+
+  logic  [$clog2(NUM_BTB)-1:0] weak_idx;  // Index of an available weak entry
+  logic                        weak_found;  // Indicates that an weak entry is available
+
+  logic  [$clog2(NUM_BTB)-1:0] evict_idx;  // First row without an inflight prediction
 
   logic                        is_sequential;  // Execute resolved to the sequential PC (not taken)
 
@@ -98,7 +118,14 @@ module adn_riscv_btb #(
   always_comb next_pc_o = n_addr[idx];
 
   // Prefer a matching entry, then a free entry, and otherwise use the cycling replacement index.
-  always_comb idx = found_o ? found_idx : (empty_found ? empty_index : random_idx);
+  always_comb begin
+    priority case ('1)
+      found_o:     idx = found_idx;
+      empty_found: idx = empty_idx;
+      weak_found:  idx = weak_idx;
+      default:     idx = evict_idx;
+    endcase
+  end
 
   // Compute the selected entry's confidence/valid updates and whether resolution requests a flush.
   always_comb begin
@@ -121,6 +148,12 @@ module adn_riscv_btb #(
     end
   end
 
+  // Assert a one-hot row when pc_i hits the BTB.
+  always_comb begin
+    prediction_row_o = '0;
+    if (found_o) prediction_row_o[idx] = '1;
+  end
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -141,22 +174,33 @@ module adn_riscv_btb #(
       .HIGH_INDEX_PRIORITY(0)
   ) empty_row_find (
       .d_i(~valids),
-      .addr_o(empty_index),
+      .addr_o(empty_idx),
       .addr_valid_o(empty_found)
+  );
+
+  // Find the first weak entry for low-cost replacement.
+  adn_common_priority_encoder #(
+      .NUM_WIRE(NUM_BTB),
+      .HIGH_INDEX_PRIORITY(0)
+  ) weak_row_find (
+      .d_i(~strengths),
+      .addr_o(weak_idx),
+      .addr_valid_o(weak_found)
+  );
+
+  // Find the first row that is not marked as having an in-flight prediction.
+  adn_common_priority_encoder #(
+      .NUM_WIRE(NUM_BTB),
+      .HIGH_INDEX_PRIORITY(0)
+  ) evict_row_find (
+      .d_i(~prediction_inflight_i),
+      .addr_o(evict_idx),
+      .addr_valid_o()
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // Advance the replacement candidate each cycle; asynchronous reset starts replacement at entry zero.
-  always_ff @(posedge clk_i or negedge arst_ni) begin
-    if (~arst_ni) begin
-      random_idx <= '0;
-    end else begin
-      random_idx <= random_idx + 1;
-    end
-  end
 
   // Clear validity/confidence on reset, then train the selected entry on each resolved jump/branch.
   always_ff @(posedge clk_i or negedge arst_ni) begin

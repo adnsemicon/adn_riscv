@@ -162,15 +162,17 @@ module adn_riscv_instr_fetch #(
       .NUM_BTB(NUM_BTB),
       .addr_t (addr_t)
   ) u_adn_riscv_btb (
-      .clk_i         (clk_i),
-      .arst_ni       (arst_ni),
-      .current_addr_i(exe_curr_addr_i),   // PC of branch instruction (from execute)
-      .next_addr_i   (exe_next_addr_i),   // Actual target of branch (from execute)
-      .pc_i          (pc_mux),            // Current fetch PC (query)
-      .is_jump_i     (exe_is_jump_i),     // Execute indicates this was a control-flow insn
-      .found_o       (s0),                // BTB hit: predicted taken
-      .flush_o       (pipeline_clear_o),  // Misprediction detected -> flush pipeline
-      .next_pc_o     (next_pc_o)          // Predicted target address
+      .clk_i                (clk_i),
+      .arst_ni              (arst_ni),
+      .current_addr_i       (exe_curr_addr_i),   // PC of branch instruction (from execute)
+      .next_addr_i          (exe_next_addr_i),   // Actual target of branch (from execute)
+      .pc_i                 (pc_mux),            // Current fetch PC (query)
+      .is_jump_i            (exe_is_jump_i),     // Execute indicates this was a control-flow insn
+      .found_o              (s0),                // BTB hit: predicted taken
+      .flush_o              (pipeline_clear_o),  // Misprediction detected -> flush pipeline
+      .next_pc_o            (next_pc_o),         // Predicted target address
+      .prediction_inflight_i('0),                // TODO FIXME
+      .prediction_row_o     ()                   // TODO FIXME
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

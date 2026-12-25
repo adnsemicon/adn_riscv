@@ -29,6 +29,8 @@
 |found_o|output|logic|||
 |flush_o|output|logic|||
 |next_pc_o|output|addr_t|||
+|prediction_inflight_i|input|logic [NUM_BTB-1:0]||Rows that already have an inflight speculative prediction|
+|prediction_row_o|output|logic [NUM_BTB-1:0]||One-hot row for the current fetch hit|
 
 
 ## Description
