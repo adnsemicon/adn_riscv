@@ -185,7 +185,8 @@ module adn_riscv_instr_launcher #(
 
   adn_riscv_instr_order_checker #(
       .ridx_t (ridx_t),
-      .locks_t(locks_t)
+      .locks_t(locks_t),
+      .preds_t(preds_t)
   ) u_order_checker (
       .pl_valid_i(pl_outs_valid[NUM_ILP-1]),
       .rd_i      (pl_outs[NUM_ILP-1].rd),
