@@ -258,7 +258,7 @@ module adn_riscv_core_tb;
         string  bar;
 
         total = get_commits();
-        $timeformat(-3, 1, "ms");
+        $timeformat(-6, 2, "us");
 
         while ($realtime < 100ms) begin
           remaining = get_commits();

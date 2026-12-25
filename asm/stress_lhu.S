@@ -42,10 +42,7 @@ _start:
     addi x5, x5, -2048
     addi x5, x5, -327
     lhu x24, 1873(x5)
-    .quad 0x0000000000000000
-    .quad 0x0000000000000000
-    .quad 0x0000000000000000
-    .quad 0x0000000000000000
+    .zero 512
 
 .align 3
 .Lmem_buf:

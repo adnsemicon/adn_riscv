@@ -409,7 +409,7 @@ def emit_mem_section(fd: TextIO) -> None:
     edge_half = len(MEM_EDGE_QUADS) // 2
     pad_quads = quads_per_half - edge_half
 
-    fd.write("    .quad 0x0000000000000000\n    .quad 0x0000000000000000\n    .quad 0x0000000000000000\n    .quad 0x0000000000000000\n")
+    fd.write("    .zero 512\n")
     fd.write("\n.align 3\n.Lmem_buf:\n")
     for _ in range(pad_quads):
         fd.write(f"    .quad 0x{random.getrandbits(64):016x}\n")

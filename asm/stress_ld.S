@@ -38,10 +38,7 @@ _start:
     addi x9, x9, 2047
     addi x9, x9, 953
     ld x9, -2008(x9)
-    .quad 0x0000000000000000
-    .quad 0x0000000000000000
-    .quad 0x0000000000000000
-    .quad 0x0000000000000000
+    .zero 512
 
 .align 3
 .Lmem_buf:
