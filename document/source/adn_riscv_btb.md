@@ -58,5 +58,6 @@ to match the rest of the processor.
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-12-25 | Foez Ahmed      | Initial version                                        |
 | 1.0      | 2026-12-25 | Foez Ahmed      | Stable release                                         |
+| 2.0      | 2026-12-26 | Foez Ahmed      | Added proper branch tracking                           |
 
 Author : Foez Ahmed (foez.official@gmail.com)
