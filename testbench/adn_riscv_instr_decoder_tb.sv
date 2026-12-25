@@ -236,9 +236,9 @@ module adn_riscv_instr_decoder_tb;
       input rv_op_t oprtn
   );
 
-    // cp_op:coverpoint oprtn {
-    //     //ignore_bins invalid = {INVALID_INSTRUCTION};  // comment out to reach 100%
-    // }
+    cp_op:coverpoint oprtn {
+        //ignore_bins invalid = {INVALID_INSTRUCTION};  // comment out to reach 100%
+    }
 
     cp_imm: coverpoint imm {
       // Shared zero & all-ones (-1)
