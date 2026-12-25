@@ -118,7 +118,7 @@ module adn_riscv_instr_launcher #(
   always_comb begin
     preds_o = '0;
     foreach (preds[pipe_idx, bit_idx]) begin
-      preds_o[bit_idx] |= preds[pipe_idx, bit_idx];
+      preds_o[bit_idx] |= preds[pipe_idx][bit_idx];
     end
   end
 
@@ -166,7 +166,7 @@ module adn_riscv_instr_launcher #(
     adn_riscv_instr_order_checker #(
         .ridx_t (ridx_t),
         .locks_t(locks_t),
-        .preds_t(preds_t),
+        .preds_t(preds_t)
     ) u_order_checker (
         .pl_valid_i(pl_outs_valid[i]),
         .rd_i      (pl_outs[i].rd),
@@ -179,7 +179,7 @@ module adn_riscv_instr_launcher #(
         .mem_busy_o(mem_busy[i+1]),
         .arb_req_o (arb_req[i]),
         .preds_i   (pl_outs[i].pred),
-        .preds_o   ()
+        .preds_o   (preds[i])
     );
   end
 
@@ -196,7 +196,9 @@ module adn_riscv_instr_launcher #(
       .locks_o   (),
       .mem_busy_i(mem_busy[NUM_ILP-1]),
       .mem_busy_o(),
-      .arb_req_o (arb_req[NUM_ILP-1])
+      .arb_req_o (arb_req[NUM_ILP-1]),
+      .preds_i   (pl_outs[NUM_ILP-1].pred),
+      .preds_o   (preds[NUM_ILP-1])
   );
 
   // Fixed priority arbiter for arbitration among pipeline stages

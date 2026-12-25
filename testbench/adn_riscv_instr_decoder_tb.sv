@@ -207,7 +207,7 @@ module adn_riscv_instr_decoder_tb;
       .EXT_F          (1),
       .EXT_D          (1),
       .addr_t         (adn_riscv_pkg::generic_addr_t),
-      .preds_t        (adn_riscv_pkg::pipeline_pred_i),
+      .preds_t        (adn_riscv_pkg::generic_preds_t),
       .encoded_instr_t(adn_riscv_pkg::generic_encoded_instr_t),
       .decoded_instr_t(adn_riscv_pkg::generic_decoded_instr_t)
   ) u_adn_riscv_instr_decoder (
