@@ -37,6 +37,7 @@ __POST_SIMULATE__:
 
 # SKIP SPIKE BOOTROM
 SSB := 1
+S_DEBUG := 0
 
 .PHONY: gen_prog
 gen_prog:
@@ -50,8 +51,9 @@ gen_prog:
 	@${RISCV64_OBJCOPY} -O verilog build/prog.elf build/prog.hex
 	@${RISCV64_NM} -n build/prog.elf > build/prog.sym
 	@${RISCV64_OBJDUMP} -d -M numeric,no-aliases build/prog.elf > build/prog.dis
-	@echo -e "until insn 0 0\nquit" > $(BUILD_DIR)/spike_cmd
+ifeq ($(S_DEBUG), 0)
 	@echo -e "\033[1;33m#\033[0m Running test on spike ${TEST_PATH}"
+	@echo -e "until insn 0 0\nquit" > $(BUILD_DIR)/spike_cmd
 	@${SPIKE} --log-commits -d --debug-cmd=build/spike_cmd --isa=$(MARCH) -m0x2000:0x800000 build/prog.elf &> build/spike_commits
 	@echo -e "\033[1;33m#\033[0m Sorting spike commits"
 	@sed -i "/warning: tohost and fromhost/d" $(BUILD_DIR)/spike_commits
@@ -79,3 +81,8 @@ endif
 	@sed -i "s/ 0x\(....\)$$/ 1 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(........\)$$/ 2 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(................\)$$/ 3 \1/g" $(BUILD_DIR)/commits/memory
+else
+	@echo -e "\033[1;33m#\033[0m Running test on spike ${TEST_PATH} in debug mode"
+	@${SPIKE} --log-commits -d --isa=$(MARCH) -m0x2000:0x800000 build/prog.elf
+	@exit 0
+endif

@@ -1,48 +1,52 @@
+.section .text
 .align 2
 .global _start
 _start:
 
-    lla x28, .Lmem_mid
+    la x28, .Lmem_mid
     addi x28, x28, 2047
     addi x28, x28, 795
     lhu x28, -1602(x28)
 
-    lla x10, .Lmem_mid
+    la x10, .Lmem_mid
     addi x10, x10, -360
     lhu x9, 382(x10)
 
-    lla x20, .Lmem_mid
+    la x20, .Lmem_mid
     lhu x28, 420(x20)
 
-    lla x11, .Lmem_mid
+    la x11, .Lmem_mid
     lhu x29, 652(x11)
 
-    lla x25, .Lmem_mid
+    la x25, .Lmem_mid
     lhu x6, -932(x25)
 
-    lla x29, .Lmem_mid
+    la x29, .Lmem_mid
     addi x29, x29, 2047
     addi x29, x29, 1510
     lhu x0, -1945(x29)
 
-    lla x14, .Lmem_mid
+    la x14, .Lmem_mid
     addi x14, x14, 956
     lhu x9, -1310(x14)
 
-    lla x22, .Lmem_mid
+    la x22, .Lmem_mid
     addi x22, x22, 73
     lhu x13, -41(x22)
 
-    lla x15, .Lmem_mid
+    la x15, .Lmem_mid
     addi x15, x15, -1780
     lhu x5, 1716(x15)
 
-    lla x5, .Lmem_mid
+    la x5, .Lmem_mid
     addi x5, x5, -2048
     addi x5, x5, -327
     lhu x24, 1873(x5)
+    .quad 0x0000000000000000
+    .quad 0x0000000000000000
+    .quad 0x0000000000000000
+    .quad 0x0000000000000000
 
-.section .data
 .align 3
 .Lmem_buf:
     .quad 0xbee9593f47c3aac6

@@ -1,64 +1,68 @@
+.section .text
 .align 2
 .global _start
 _start:
 
     li x17, 0x5648b302f3c1b078
-    lla x4, .Lmem_mid
+    la x4, .Lmem_mid
     sb x17, -49(x4)
     ld x14, -56(x4)
 
     li x18, 0x3ef13b66bc501db8
-    lla x22, .Lmem_mid
+    la x22, .Lmem_mid
     addi x22, x22, 618
     sb x18, -1469(x22)
     ld x21, -1474(x22)
 
     li x2, 0xc2ae0628c43c6b47
-    lla x30, .Lmem_mid
+    la x30, .Lmem_mid
     addi x30, x30, 1850
     sb x2, -328(x30)
     ld x6, -330(x30)
 
     li x29, 0x3d32fe5b2cc47c6c
-    lla x7, .Lmem_mid
+    la x7, .Lmem_mid
     addi x7, x7, -1136
     sb x29, 260(x7)
     ld x19, 256(x7)
 
     li x31, 0x92e2253a8af6044c
-    lla x11, .Lmem_mid
+    la x11, .Lmem_mid
     addi x11, x11, -74
     sb x31, -2(x11)
     ld x2, -6(x11)
 
     li x31, 0xd9ae2f9b59a0dda3
-    lla x5, .Lmem_mid
+    la x5, .Lmem_mid
     addi x5, x5, -1749
     sb x31, 887(x5)
     ld x24, 885(x5)
 
     li x24, 0x0c62c31b55efc513
-    lla x6, .Lmem_mid
+    la x6, .Lmem_mid
     addi x6, x6, -1437
     sb x24, 1888(x6)
     ld x21, 1885(x6)
 
     li x16, 0x9cf9a81d6ac1f9d6
-    lla x2, .Lmem_mid
+    la x2, .Lmem_mid
     sb x16, -1899(x2)
     ld x25, -1904(x2)
 
-    lla x2, .Lmem_mid
+    la x2, .Lmem_mid
     sb x2, 977(x2)
     ld x15, 976(x2)
 
     li x9, 0x8f090afd335d82a8
-    lla x2, .Lmem_mid
+    la x2, .Lmem_mid
     addi x2, x2, -1461
     sb x9, 994(x2)
     ld x18, 989(x2)
+    .quad 0x0000000000000000
+    .quad 0x0000000000000000
+    .quad 0x0000000000000000
+    .quad 0x0000000000000000
 
-.section .data
 .align 3
 .Lmem_buf:
     .quad 0xba637dfd370221cd

@@ -226,7 +226,7 @@ def gen_jalr(fd: TextIO, idx: int) -> None:
     adj = -imm12 + lsb
 
     def _emit(target: str) -> None:
-        fd.write(f"    lla x{rs1}, {target}\n")
+        fd.write(f"    la x{rs1}, {target}\n")
         emit_addi_offset(fd, rs1, adj)
         fd.write(f"    jalr x{rd}, {imm12}(x{rs1})\n")
 
@@ -369,7 +369,7 @@ def gen_load(test: str, width: int, fd: TextIO, _idx: int) -> None:
 
     _, imm12, base_adj = pick_mem_access(width)
 
-    fd.write(f"\n    lla x{rs1}, .Lmem_mid\n")
+    fd.write(f"\n    la x{rs1}, .Lmem_mid\n")
     emit_addi_offset(fd, rs1, base_adj)
     fd.write(f"    {test} x{rd}, {imm12}(x{rs1})\n")
 
@@ -390,7 +390,7 @@ def gen_store(test: str, width: int, fd: TextIO, _idx: int) -> None:
     fd.write("\n")
     if val is not None:
         emit_li(fd, rs2, val)
-    fd.write(f"    lla x{rs1}, .Lmem_mid\n")
+    fd.write(f"    la x{rs1}, .Lmem_mid\n")
     emit_addi_offset(fd, rs1, base_adj)
     fd.write(f"    {test} x{rs2}, {imm12}(x{rs1})\n")
 
@@ -400,7 +400,7 @@ def gen_store(test: str, width: int, fd: TextIO, _idx: int) -> None:
     if IMM12_MIN <= dw_off <= IMM12_MAX:
         fd.write(f"    ld x{check_rd}, {dw_off}(x{rs1})\n")
     else:
-        fd.write(f"    lla x{rs1}, .Lmem_mid\n")
+        fd.write(f"    la x{rs1}, .Lmem_mid\n")
         fd.write(f"    ld x{check_rd}, {dw_slot}(x{rs1})\n")
 
 
@@ -409,7 +409,8 @@ def emit_mem_section(fd: TextIO) -> None:
     edge_half = len(MEM_EDGE_QUADS) // 2
     pad_quads = quads_per_half - edge_half
 
-    fd.write("\n.section .data\n.align 3\n.Lmem_buf:\n")
+    fd.write("    .quad 0x0000000000000000\n    .quad 0x0000000000000000\n    .quad 0x0000000000000000\n    .quad 0x0000000000000000\n")
+    fd.write("\n.align 3\n.Lmem_buf:\n")
     for _ in range(pad_quads):
         fd.write(f"    .quad 0x{random.getrandbits(64):016x}\n")
     for q in MEM_EDGE_QUADS[:edge_half]:
@@ -474,7 +475,7 @@ def build_test_specs() -> dict[str, TestSpec]:
 def generate_file(test: str, spec: TestSpec, count: int) -> None:
     out_path = f"stress_{test}.S"
     with open(out_path, "w") as fd:
-        fd.write(".align 2\n.global _start\n_start:\n")
+        fd.write(".section .text\n.align 2\n.global _start\n_start:\n")
         for idx in range(count):
             spec.emit(fd, idx)
         if spec.needs_mem:

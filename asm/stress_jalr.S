@@ -1,3 +1,4 @@
+.section .text
 .align 2
 .global _start
 _start:
@@ -6,13 +7,13 @@ _start:
 .Ljalr_0_bwd:
     j .Ljalr_0_done
 .Ljalr_0_entry:
-    lla x29, .Ljalr_0_bwd
+    la x29, .Ljalr_0_bwd
     addi x29, x29, -955
     jalr x2, 956(x29)
     addi x17, x17, -743
 .Ljalr_0_done:
 
-    lla x22, .Ljalr_1_fwd
+    la x22, .Ljalr_1_fwd
     addi x22, x22, 1316
     jalr x19, -1315(x22)
     addi x1, x1, 2007
@@ -26,7 +27,7 @@ _start:
     addi x14, x14, -285
     j .Ljalr_2_done
 .Ljalr_2_entry:
-    lla x11, .Ljalr_2_bwd
+    la x11, .Ljalr_2_bwd
     addi x11, x11, -1945
     jalr x1, 1946(x11)
     addi x30, x30, 463
@@ -38,7 +39,7 @@ _start:
     addi x4, x4, -422
     j .Ljalr_3_done
 .Ljalr_3_entry:
-    lla x7, .Ljalr_3_bwd
+    la x7, .Ljalr_3_bwd
     addi x7, x7, -1999
     jalr x5, 2000(x7)
     addi x12, x12, 92
@@ -49,7 +50,7 @@ _start:
     addi x2, x2, 944
     j .Ljalr_4_done
 .Ljalr_4_entry:
-    lla x24, .Ljalr_4_bwd
+    la x24, .Ljalr_4_bwd
     addi x24, x24, -1632
     jalr x12, 1632(x24)
     addi x21, x21, -1034
@@ -60,13 +61,13 @@ _start:
     addi x19, x19, 853
     j .Ljalr_5_done
 .Ljalr_5_entry:
-    lla x3, .Ljalr_5_bwd
+    la x3, .Ljalr_5_bwd
     addi x3, x3, -1814
     jalr x2, 1815(x3)
     addi x16, x16, -420
 .Ljalr_5_done:
 
-    lla x1, .Ljalr_6_fwd
+    la x1, .Ljalr_6_fwd
     addi x1, x1, -3
     jalr x28, 4(x1)
     addi x8, x8, 769
@@ -81,7 +82,7 @@ _start:
     addi x26, x26, -1338
     j .Ljalr_7_done
 .Ljalr_7_entry:
-    lla x15, .Ljalr_7_bwd
+    la x15, .Ljalr_7_bwd
     addi x15, x15, 9
     jalr x22, -8(x15)
     addi x19, x19, -40
@@ -94,7 +95,7 @@ _start:
     addi x5, x5, 2013
     j .Ljalr_8_done
 .Ljalr_8_entry:
-    lla x16, .Ljalr_8_bwd
+    la x16, .Ljalr_8_bwd
     addi x16, x16, 1563
     jalr x16, -1562(x16)
     addi x6, x6, -697
@@ -107,7 +108,7 @@ _start:
     addi x17, x17, 474
     j .Ljalr_9_done
 .Ljalr_9_entry:
-    lla x5, .Ljalr_9_bwd
+    la x5, .Ljalr_9_bwd
     addi x5, x5, -476
     jalr x5, 476(x5)
     addi x17, x17, 1865
