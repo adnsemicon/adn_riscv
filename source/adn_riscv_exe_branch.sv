@@ -92,8 +92,9 @@ module adn_riscv_exe_branch
         end
 
         JALR: begin
-          is_my_task = 1;
-          exe_next_addr_o = rs1_i + imm_i;
+          is_my_task         = 1;
+          exe_next_addr_o    = rs1_i + imm_i;
+          exe_next_addr_o[0] = 1'b0;
         end
 
         BEQ: begin

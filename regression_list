@@ -58,8 +58,8 @@ ci_simulate adn_riscv_core_tb stress_sd.S 1
 ci_simulate adn_riscv_core_tb stress_sh.S 1
 ci_simulate adn_riscv_core_tb stress_sw.S 1
 
-# ci_simulate adn_riscv_core_tb stress_jal.S 1
-# ci_simulate adn_riscv_core_tb stress_jalr.S 1
+ci_simulate adn_riscv_core_tb stress_jal.S 1
+ci_simulate adn_riscv_core_tb stress_jalr.S 1
 
 # ci_simulate adn_riscv_core_tb stress_beq.S 1
 # ci_simulate adn_riscv_core_tb stress_bge.S 1
