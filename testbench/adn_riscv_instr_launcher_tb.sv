@@ -119,7 +119,8 @@ module adn_riscv_instr_launcher_tb #(
       .decoded_instr_t(instr_t),
       .launch_rsp_t(adn_launch_rsp_t),
       .ridx_t(logic [$clog2(NR)-1:0]),
-      .locks_t(logic [NR-1:0])
+      .locks_t(logic [NR-1:0]),
+      .preds_t(adn_preds_t)
   ) u_dut (
       .arst_ni              (arst_ni),
       .clk_i                (clk_i),
@@ -249,13 +250,7 @@ module adn_riscv_instr_launcher_tb #(
   // Result reporting: records via note_case() (so PASSED/FAILED counts stay correct) and
   // always prints a labeled line for every check, PASS or FAIL, with the test name and time.
   task automatic check(input string label, input bit cond);
-    if (cond) begin
-      `NOTE_CASE(1)
-      $display("[%s] [PASS] %s [%0t]", `TEST, label, $realtime);
-    end else begin
-      `NOTE_CASE(0)
-      $display("[%s] [FAIL] %s [%0t]", `TEST, label, $realtime);
-    end
+    `NOTE_CASE(cond, 1, (label))
   endtask
 
 
