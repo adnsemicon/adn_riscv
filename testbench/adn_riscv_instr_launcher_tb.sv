@@ -104,7 +104,7 @@ module adn_riscv_instr_launcher_tb #(
 
   bit resident[256];
   instr_t info[256];
-  bit data_ok [256];  // set by the monitor: did instr_out_o match what was injected for this id
+  bit data_ok[256];  // set by the monitor: did instr_out_o match what was injected for this id
   int inject_idx[256];
   int g_inject_counter;
 
@@ -130,7 +130,8 @@ module adn_riscv_instr_launcher_tb #(
       .locks_i              (locks_i),
       .launch_rsp_o         (instr_out_o),
       .launch_rsp_valid_o   (instr_out_valid_o),
-      .launch_rsp_ready_i   (instr_out_ready_i)
+      .launch_rsp_ready_i   (instr_out_ready_i),
+      .preds_o              ()                    // TODO TEST
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -157,8 +158,7 @@ module adn_riscv_instr_launcher_tb #(
     tag = int'(t.pc);
   endfunction
 
-  function automatic bit response_matches(input adn_launch_rsp_t response,
-                                          input instr_t expected);
+  function automatic bit response_matches(input adn_launch_rsp_t response, input instr_t expected);
     response_matches = (response.op === expected.op) && (response.rd === expected.rd)
                        && (response.rs1 === expected.rs1) && (response.rs2 === expected.rs2)
                        && (response.rs3 === expected.rs3) && (response.imm === expected.imm)
@@ -286,10 +286,9 @@ module adn_riscv_instr_launcher_tb #(
     int output_id;
     forever begin
       tick();
-      if ((arst_ni === 1'b1) && (instr_out_valid_o === 1'b1)
-          && (instr_out_ready_i === 1'b1)) begin
-        y         = instr_out_o;
-        output_id = int'(y.pc);
+      if ((arst_ni === 1'b1) && (instr_out_valid_o === 1'b1) && (instr_out_ready_i === 1'b1)) begin
+        y                  = instr_out_o;
+        output_id          = int'(y.pc);
         data_ok[output_id] = response_matches(y, info[output_id]);
         g_launched_id_q.push_back(byte'(output_id));
         for (int x = 0; x < 256; x++) begin

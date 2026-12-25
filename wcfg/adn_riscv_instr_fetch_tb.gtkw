@@ -2,10 +2,10 @@
 [*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
 [*] Thu Dec 24 19:28:32 2026
 [*]
-[dumpfile] "C:\Users\Foez\Documents\ADN\ADN-MASTER\adn_riscv\build\adn_riscv_instr_fetch_tb.vcd"
+[dumpfile] "build/adn_riscv_instr_fetch_tb.vcd"
 [dumpfile_mtime] "Thu Dec 24 19:28:25 2026"
 [dumpfile_size] 94367
-[savefile] "C:\Users\Foez\Documents\ADN\ADN-MASTER\adn_riscv\wcfg\adn_riscv_instr_fetch_tb.gtkw"
+[savefile] "wcfg/adn_riscv_instr_fetch_tb.gtkw"
 [timestart] 0
 [size] 1920 1129
 [pos] -1 -1

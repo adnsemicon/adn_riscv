@@ -33,7 +33,9 @@ module adn_riscv_instr_launcher #(
     // Type for register address
     parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
     // Type for register lock status bundle
-    parameter type locks_t = adn_riscv_pkg::generic_locks_t
+    parameter type locks_t = adn_riscv_pkg::generic_locks_t,
+    // Type for prediction array
+    parameter type preds_t = adn_riscv_pkg::generic_preds_t
 ) (
     input logic arst_ni,  // Asynchronous reset, active low
     input logic clk_i,    // Clock input
@@ -47,7 +49,9 @@ module adn_riscv_instr_launcher #(
 
     output launch_rsp_t launch_rsp_o,        // Outgoing decoded instruction
     output logic        launch_rsp_valid_o,  // Valid signal for outgoing instruction
-    input  logic        launch_rsp_ready_i   // Ready signal for outgoing instruction
+    input  logic        launch_rsp_ready_i,  // Ready signal for outgoing instruction
+
+    output preds_t preds_o  // BTB prediction onflight
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -71,6 +75,8 @@ module adn_riscv_instr_launcher #(
   logic [NUM_ILP-1:0] arb_gnt;  // Arbitration requests from each stage
 
   logic [$clog2(NUM_ILP)-1:0] gnt_idx;  // Encoded index of the granted pipeline stage
+
+  preds_t preds[NUM_ILP];
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
@@ -106,6 +112,13 @@ module adn_riscv_instr_launcher #(
     clears[0] = '0;
     for (int i = 1; i < NUM_ILP; i++) begin : g_clears
       clears[i] = clears[i-1] | ((gnt_idx == (i - 1)) & clear_i);
+    end
+  end
+
+  always_comb begin
+    preds_o = '0;
+    foreach (preds[pipe_idx, bit_idx]) begin
+      preds_o[bit_idx] |= preds[pipe_idx, bit_idx];
     end
   end
 
@@ -152,7 +165,8 @@ module adn_riscv_instr_launcher #(
   for (genvar i = 0; i < NUM_ILP - 1; i++) begin : g_checkers
     adn_riscv_instr_order_checker #(
         .ridx_t (ridx_t),
-        .locks_t(locks_t)
+        .locks_t(locks_t),
+        .preds_t(preds_t),
     ) u_order_checker (
         .pl_valid_i(pl_outs_valid[i]),
         .rd_i      (pl_outs[i].rd),
@@ -163,7 +177,9 @@ module adn_riscv_instr_launcher #(
         .locks_o   (locks[i+1]),
         .mem_busy_i(mem_busy[i]),
         .mem_busy_o(mem_busy[i+1]),
-        .arb_req_o (arb_req[i])
+        .arb_req_o (arb_req[i]),
+        .preds_i   (pl_outs[i].pred),
+        .preds_o   ()
     );
   end
 

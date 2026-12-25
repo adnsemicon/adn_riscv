@@ -82,6 +82,7 @@ See LICENSE file in the project root for full license information
     typedef logic [``__NM__``_ADDR_WIDTH-1:0] ``__NM__``_addr_t;                                                                                                            \
     typedef logic [``__NM__``_DATA_WIDTH-1:0] ``__NM__``_data_t;                                                                                                            \
     typedef logic [   ``__NM__``_NUM_REG-1:0] ``__NM__``_locks_t;                                                                                                           \
+    typedef logic [   ``__NM__``_NUM_BTB-1:0] ``__NM__``_preds_t;                                                                                                           \
                                                                                                                                                                             \
     typedef logic [31:0] ``__NM__``_encoded_instr_t;                                                                                                                        \
                                                                                                                                                                             \
@@ -94,6 +95,7 @@ See LICENSE file in the project root for full license information
       ``__NM__``_data_t   imm;       /* Immediate value */                                                                                                                  \
       ``__NM__``_addr_t   pc;        /* Program counter */                                                                                                                  \
       ``__NM__``_locks_t  reg_reqs;  /* Register access requests */                                                                                                         \
+      ``__NM__``_preds_t  pred;      /* Is Prediction from BT */                                                                                                            \
       logic               mem_op;    /* Memory operation flag */                                                                                                            \
       logic               blocking;  /* Blocking instruction flag */                                                                                                        \
     } ``__NM__``_decoded_instr_t;                                                                                                                                           \

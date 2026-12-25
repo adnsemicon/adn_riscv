@@ -20,18 +20,21 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_riscv_instr_order_checker #(
-    // Address type for register indices (e.g., 5-bit for 32 registers)
     parameter type ridx_t  = adn_riscv_pkg::generic_ridx_t,
-    parameter type locks_t = adn_riscv_pkg::generic_locks_t
+    parameter type locks_t = adn_riscv_pkg::generic_locks_t,
+    parameter type preds_t = adn_riscv_pkg::generic_preds_t
 ) (
     input logic   pl_valid_i,  // Pipeline stage valid signal
     input ridx_t  rd_i,        // Destination register index
     input logic   blocking_i,  // Signal to force stall all registers
     input locks_t reg_req_i,   // Register request mask
     input logic   mem_op_i,    // Memory operation flag
+    input preds_t preds_i,     // branch prediction array input
 
     input  locks_t locks_i,  // Current register lock status
     output locks_t locks_o,  // Updated register lock status
+
+    output preds_t preds_o,  // branch prediction array output
 
     input  logic mem_busy_i,  // Memory busy status input
     output logic mem_busy_o,  // Memory busy status output
@@ -42,6 +45,8 @@ module adn_riscv_instr_order_checker #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  always_comb preds_o = pl_valid_i ? preds_i : '0;
 
   // Update memory busy status based on current operation and existing busy state
   always_comb mem_busy_o = pl_valid_i & (mem_busy_i | (mem_op_i & mem_busy_i));

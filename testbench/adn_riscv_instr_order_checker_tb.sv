@@ -110,7 +110,9 @@ module adn_riscv_instr_order_checker_tb;
       .mem_op_i  (mem_op),
       .mem_busy_i(mem_busy_in),
       .mem_busy_o(mem_busy_out),
-      .arb_req_o (arb_req_out)
+      .arb_req_o (arb_req_out),
+      .preds_i   ('0),            // TODO test
+      .preds_o   ()               // TODO tests
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

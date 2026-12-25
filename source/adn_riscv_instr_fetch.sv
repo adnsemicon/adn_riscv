@@ -53,6 +53,8 @@ See LICENSE file in the project root for full license information
 module adn_riscv_instr_fetch #(
     // Address type (typically 32-bit)
     parameter type addr_t = adn_riscv_pkg::generic_addr_t,
+    // Type for prediction array
+    parameter type preds_t = adn_riscv_pkg::generic_preds_t,
     // Encoded instruction type (typically 32-bit)
     parameter type encoded_instr_t = adn_riscv_pkg::generic_encoded_instr_t,
     // Number of entries in Branch Target Buffer
@@ -94,7 +96,12 @@ module adn_riscv_instr_fetch #(
     input  logic           pipeline_ready_i,
 
     // Pipeline flush signal (misprediction)
-    output logic pipeline_clear_o
+    output logic pipeline_clear_o,
+
+    // prediction on the current instruction
+    output preds_t pipeline_pred_o,
+    // BTB prediction onflight
+    input  preds_t inflight_preds_i
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -137,6 +144,8 @@ module adn_riscv_instr_fetch #(
   assign pipeline_pc_o    = pc_mux;
   // Request cache access whenever pipeline is ready (backpressure from decode)
   assign icache_req_o     = pipeline_ready_i;
+
+  assign pipeline_pred_o  = '0;
 
   // Next-PC select logic: chooses between sequential, BTB-predicted, or execute-forced target
   always_comb begin

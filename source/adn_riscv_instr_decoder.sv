@@ -45,15 +45,18 @@ module adn_riscv_instr_decoder
     parameter bit  EXT_D           = 1,
     // Decoded instruction structure type
     parameter type addr_t          = adn_riscv_pkg::generic_addr_t,
+    // Type for prediction array
+    parameter type preds_t = adn_riscv_pkg::generic_preds_t,
     // Decoded instruction structure type
     parameter type encoded_instr_t = adn_riscv_pkg::generic_encoded_instr_t,
     // Decoded instruction structure type
     parameter type decoded_instr_t = adn_riscv_pkg::generic_decoded_instr_t
 ) (
     input  addr_t           pc_i,
+    input  preds_t          pipeline_pred_i,
     input  encoded_instr_t  encoded_instr_i, // Raw 32-bit instruction
-    output decoded_instr_t  decoded_instr_o, // Decoded instruction structure
-    output logic            found_o          // Valid instruction detected
+
+    output decoded_instr_t  decoded_instr_o // Decoded instruction structure
 );
 
  logic [31:0] zero; // HARDWIRED ZERO
@@ -159,6 +162,8 @@ module adn_riscv_instr_decoder
     decoded_instr_o.reg_reqs[decoded_instr_o.rs2] = '1;
     decoded_instr_o.reg_reqs[decoded_instr_o.rs3] = '1;
   end
+
+  always_comb decoded_instr_o.pred = pipeline_pred_i;
 
   `define INSTR_USAGE(_MASK_, _EXPF_, _IMM_SRC_, _F_RS3_, _F_RS2_, _F_RS1_, _F_RD_, _X_RS2_, _X_RS1_, _X_RD_, _MEM_, _BLK_, _FUNC_)   \
     if ((encoded_instr_i & 'h``_MASK_``) == 'h``_EXPF_``) begin                                                                       \
