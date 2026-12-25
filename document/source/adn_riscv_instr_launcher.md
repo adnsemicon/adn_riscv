@@ -19,6 +19,7 @@
 |launch_rsp_t|type||adn_riscv_pkg::generic_launch_rsp_t|Type for launch response bundle|
 |ridx_t|type||adn_riscv_pkg::generic_ridx_t|Type for register address|
 |locks_t|type||adn_riscv_pkg::generic_locks_t|Type for register lock status bundle|
+|preds_t|type||adn_riscv_pkg::generic_preds_t|Type for prediction array|
 
 
 ## Ports
@@ -35,6 +36,7 @@
 |launch_rsp_o|output|launch_rsp_t||Outgoing decoded instruction|
 |launch_rsp_valid_o|output|logic||Valid signal for outgoing instruction|
 |launch_rsp_ready_i|input|logic||Ready signal for outgoing instruction|
+|preds_o|output|preds_t||BTB prediction onflight|
 
 
 ## Description

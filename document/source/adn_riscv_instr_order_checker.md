@@ -12,8 +12,9 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|ridx_t|type||adn_riscv_pkg::generic_ridx_t|Address type for register indices (e.g., 5-bit for 32 registers)|
+|ridx_t|type||adn_riscv_pkg::generic_ridx_t||
 |locks_t|type||adn_riscv_pkg::generic_locks_t||
+|preds_t|type||adn_riscv_pkg::generic_preds_t||
 
 
 ## Ports
@@ -25,8 +26,10 @@
 |blocking_i|input|logic||Signal to force stall all registers|
 |reg_req_i|input|locks_t||Register request mask|
 |mem_op_i|input|logic||Memory operation flag|
+|preds_i|input|preds_t||branch prediction array input|
 |locks_i|input|locks_t|||
 |locks_o|output|locks_t||Updated register lock status|
+|preds_o|output|preds_t||branch prediction array output|
 |mem_busy_i|input|logic|||
 |mem_busy_o|output|logic||Memory busy status output|
 |arb_req_o|output|logic||Arbitration request output|

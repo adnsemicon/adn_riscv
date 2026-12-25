@@ -20,6 +20,7 @@
 |EXT_F|bit||1|Enable F-extension|
 |EXT_D|bit||1|Enable D-extension|
 |addr_t|type||adn_riscv_pkg::generic_addr_t|Decoded instruction structure type|
+|preds_t|type||adn_riscv_pkg::generic_preds_t|Type for prediction array|
 |encoded_instr_t|type||adn_riscv_pkg::generic_encoded_instr_t|Decoded instruction structure type|
 |decoded_instr_t|type||adn_riscv_pkg::generic_decoded_instr_t||
 
@@ -29,9 +30,9 @@
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
 |pc_i|input|addr_t|||
+|pipeline_pred_i|input|preds_t|||
 |encoded_instr_i|input|encoded_instr_t||Raw 32-bit instruction|
 |decoded_instr_o|output|decoded_instr_t||Decoded instruction structure|
-|found_o|output|logic||Valid instruction detected|
 
 
 ## Description

@@ -16,12 +16,14 @@
 <text x="65" y="385" dominant-baseline="hanging" text-anchor="start" font-size="20" style="fill:black;stroke:black;stroke-width:0">decoded_instr_ready_o</text>
 <polygon points="10,495 10,485 30,485 40,495 60,495 40,495 30,505 10,505 10,495"/>
 <text x="65" y="485" dominant-baseline="hanging" text-anchor="start" font-size="20" style="fill:black;stroke:black;stroke-width:0">locks_i</text>
-<polygon points="568,395 588,395 588,385 608,385 618,395 608,405 588,405 588,395 568,395"/>
-<text x="563" y="385" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">launch_rsp_o</text>
-<polygon points="568,445 588,445 588,435 608,435 618,445 608,455 588,455 588,445 568,445"/>
-<text x="563" y="435" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">launch_rsp_valid_o</text>
-<polygon points="568,495 588,495 598,485 618,485 618,495 618,505 598,505 588,495 568,495"/>
-<text x="563" y="485" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">launch_rsp_ready_i</text>
+<polygon points="568,295 588,295 588,285 608,285 618,295 608,305 588,305 588,295 568,295"/>
+<text x="563" y="285" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">launch_rsp_o</text>
+<polygon points="568,345 588,345 588,335 608,335 618,345 608,355 588,355 588,345 568,345"/>
+<text x="563" y="335" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">launch_rsp_valid_o</text>
+<polygon points="568,395 588,395 598,385 618,385 618,395 618,405 598,405 588,395 568,395"/>
+<text x="563" y="385" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">launch_rsp_ready_i</text>
+<polygon points="568,495 588,495 588,485 608,485 618,495 608,505 588,505 588,495 568,495"/>
+<text x="563" y="485" dominant-baseline="hanging" text-anchor="end" font-size="20" style="fill:black;stroke:black;stroke-width:0">preds_o</text>
 <text x="314" y="550" dominant-baseline="hanging" text-anchor="middle" font-size="30" style="fill:black;stroke:black;stroke-width:0">adn_riscv_instr_launcher</text>
 </g>
 </svg>
