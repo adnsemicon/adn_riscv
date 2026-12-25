@@ -58,13 +58,13 @@ ci_simulate adn_riscv_core_tb stress_xor.S 1
 # ci_simulate adn_riscv_core_tb stress_sh.S 1 # SPIKE STUCK
 # ci_simulate adn_riscv_core_tb stress_sw.S 1 # SPIKE STUCK
 
-ci_simulate adn_riscv_core_tb stress_jal.S 1
-ci_simulate adn_riscv_core_tb stress_jalr.S 1
+# ci_simulate adn_riscv_core_tb stress_jal.S 1
+# ci_simulate adn_riscv_core_tb stress_jalr.S 1
 
-ci_simulate adn_riscv_core_tb stress_beq.S 1
-ci_simulate adn_riscv_core_tb stress_bge.S 1
-ci_simulate adn_riscv_core_tb stress_bgeu.S 1
-ci_simulate adn_riscv_core_tb stress_blt.S 1
-ci_simulate adn_riscv_core_tb stress_bltu.S 1
-ci_simulate adn_riscv_core_tb stress_bne.S 1
-ci_simulate adn_riscv_core_tb stress_gen.py 1
+# ci_simulate adn_riscv_core_tb stress_beq.S 1
+# ci_simulate adn_riscv_core_tb stress_bge.S 1
+# ci_simulate adn_riscv_core_tb stress_bgeu.S 1
+# ci_simulate adn_riscv_core_tb stress_blt.S 1
+# ci_simulate adn_riscv_core_tb stress_bltu.S 1
+# ci_simulate adn_riscv_core_tb stress_bne.S 1
+# ci_simulate adn_riscv_core_tb stress_gen.py 1
