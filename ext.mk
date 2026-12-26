@@ -81,6 +81,7 @@ endif
 	@sed -i "s/ 0x\(....\)$$/ 1 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(........\)$$/ 2 \1/g" $(BUILD_DIR)/commits/memory
 	@sed -i "s/ 0x\(................\)$$/ 3 \1/g" $(BUILD_DIR)/commits/memory
+	@sed -i '/ /!d' $(BUILD_DIR)/commits/memory
 else
 	@echo -e "\033[1;33m#\033[0m Running test on spike ${TEST_PATH} in debug mode"
 	@${SPIKE} --log-commits -d --isa=$(MARCH) -m0x2000:0x800000 build/prog.elf

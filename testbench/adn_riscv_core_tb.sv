@@ -162,6 +162,7 @@ module adn_riscv_core_tb;
   // task automatic load_program(string filename);
   // task automatic wait_invalids(input int cnt = 64);
   // task automatic load_refs();
+
   function automatic logic [DW-1:0] lanes_to_mask(input logic [DW/8-1:0] strb);
     logic [DW-1:0] mask;
     mask = '0;
@@ -250,32 +251,15 @@ module adn_riscv_core_tb;
 
     fork
       begin
-        localparam int BAR_WIDTH = 100;
-        real    progress;
         longint total;
         longint remaining;
-        int     filled;
-        string  bar;
 
         total = get_commits();
         $timeformat(-6, 2, "us");
 
         while ($realtime < 100ms) begin
           remaining = get_commits();
-
-          if (total > 0) begin
-            progress = 100.0 * (total - remaining) / real'(total);
-          end else begin
-            progress = 100.0;
-          end
-
-          filled = int'((progress / 100.0) * BAR_WIDTH);
-          bar = "";
-          for (int i = 0; i < BAR_WIDTH; i++) begin
-            bar = {bar, (i < filled) ? "#" : "_"};
-          end
-
-          $display("  %s %0d [%0t]                   \033[1A\033[0G", bar, remaining, $realtime);
+          $display("     [%0t] %0d commits remain            \033[1A\033[0G", $realtime, remaining);
           #200us;
         end
 

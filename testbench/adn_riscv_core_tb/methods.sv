@@ -77,10 +77,18 @@ task automatic load_refs();
           if (i < 32) xlogs[i].push_back(xlog);
           else flogs[i%32].push_back(flog);
         end else begin
-          $display("%s contrains unorganized texts", file);
+          $display("%s contrains unorganized texts: %s", file, line);
         end
       end
     end
+
+    if (`DEBUG > 0)
+      $display(
+          "%s%0d : %0d commits",
+          ((i < 32) ? "x" : "f"),
+          (i % 32),
+          ((i < 32) ? xlogs[i].size() : flogs[i%32].size())
+      );
 
     $fclose(fd);
   end
@@ -100,11 +108,13 @@ task automatic load_refs();
         if (status == 3) begin
           mlogs.push_back(mlog);
         end else begin
-          $display("%s contrains unorganized texts", file);
+          $display("'commits/memory' contrains unorganized texts: %s", line);
         end
       end
     end
     $fclose(fd);
   end
+
+  if (`DEBUG > 0) $display("mem : %0d commits", mlogs.size());
 
 endtask
