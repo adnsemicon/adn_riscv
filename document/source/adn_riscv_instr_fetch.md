@@ -15,7 +15,6 @@
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
 |addr_t|type||adn_riscv_pkg::generic_addr_t|Address type (typically 32-bit)|
-|preds_t|type||adn_riscv_pkg::generic_preds_t|Type for prediction array|
 |encoded_instr_t|type||adn_riscv_pkg::generic_encoded_instr_t|Encoded instruction type (typically 32-bit)|
 |NUM_BTB|int||adn_riscv_pkg::generic_NUM_BTB|Number of entries in Branch Target Buffer|
 
@@ -40,8 +39,6 @@
 |pipeline_valid_o|output|logic||Fetched instruction valid to decode pipeline|
 |pipeline_ready_i|input|logic|||
 |pipeline_clear_o|output|logic|||
-|pipeline_pred_o|output|preds_t||prediction on the current instruction|
-|inflight_preds_i|input|preds_t||BTB prediction onflight|
 
 
 ## Description
@@ -70,7 +67,7 @@ This module serves as the **front-end instruction fetch unit** in the ADN RISC-V
 *Typical integration scenario:**
 - On reset, PC initializes to `bootaddr_i` (e.g., 0x8000_0000 for bare-metal or 0x0000_1000 for bootloader)
 - Sequential fetch proceeds at 4-byte increments until a control-flow instruction
-- BTB predicts taken branches, redirecting fetch to `next_pc_o` speculatively
+- BTB predicts taken branches, redirecting fetch to `if_pc_next_o` speculatively
 - Execute stage resolves actual branch outcome via `exe_direct_load_next_i` and `exe_next_addr_i`
 - Mispredictions trigger `pipeline_clear_o` to flush stale instructions
 - Backpressure from decode (`pipeline_ready_i`) naturally stalls fetch without losing PC state
