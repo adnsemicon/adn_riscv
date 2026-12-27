@@ -77,28 +77,36 @@ module adn_riscv_btb #(
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  // Buffer
   entry_t [NUM_BTB-1:0] entries;
 
+  // Fetch Match
   logic   [NUM_BTB-1:0] if_pc_array;
   index_t               if_pc_idx;
 
+  // Execution Match
   logic   [NUM_BTB-1:0] match_array;
   index_t               match_idx;
   logic                 match_found;
 
+  // Empty Buffer
   logic   [NUM_BTB-1:0] empty_array;
   index_t               empty_idx;
   logic                 empty_found;
 
-  logic   [NUM_BTB-1:0] not_taken_array;
-  index_t               not_taken_idx;
-  logic                 not_taken_found;
+  // Taken Buffer
+  logic   [NUM_BTB-1:0] ntake_array;
+  index_t               ntake_idx;
+  logic                 ntake_found;
 
+  // Execution branch not taken
   logic                 is_seq;
 
+  // BTB update Key
   index_t               work_idx;
   index_t               evict_idx = '0;  // TODO LRU
 
+  // BTB FSM Next States
   logic                 valid_next;
   logic                 strong_next;
   logic                 taken_next;
@@ -113,10 +121,10 @@ module adn_riscv_btb #(
 
   always_comb begin
     priority case ('1)
-      match_found:     work_idx = match_idx;
-      empty_found:     work_idx = empty_idx;
-      not_taken_found: work_idx = not_taken_idx;
-      default:         work_idx = evict_idx;
+      match_found: work_idx = match_idx;
+      empty_found: work_idx = empty_idx;
+      ntake_found: work_idx = ntake_idx;
+      default:     work_idx = evict_idx;
     endcase
   end
 
@@ -131,7 +139,7 @@ module adn_riscv_btb #(
   always_comb foreach (entries[i]) if_pc_array[i] = (entries[i].e_addr == if_pc_i);
   always_comb foreach (entries[i]) match_array[i] = (entries[i].e_addr == exe_pc_i);
   always_comb foreach (entries[i]) empty_array[i] = ~entries[i].e_valid;
-  always_comb foreach (entries[i]) not_taken_found[i] = ~entries[i].e_taken;
+  always_comb foreach (entries[i]) ntake_array[i] = ~entries[i].e_taken;
 
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -168,10 +176,10 @@ module adn_riscv_btb #(
   adn_common_priority_encoder #(
       .NUM_WIRE(NUM_BTB),
       .HIGH_INDEX_PRIORITY(0)
-  ) u_pe_find_not_taken_idx (
-      .d_i         (not_taken_array),
-      .addr_o      (not_taken_idx),
-      .addr_valid_o(not_taken_found)
+  ) u_pe_find_ntake_idx (
+      .d_i         (ntake_array),
+      .addr_o      (ntake_idx),
+      .addr_valid_o(ntake_found)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

@@ -119,7 +119,7 @@ module adn_riscv_instr_launcher_tb #(
       .decoded_instr_t(instr_t),
       .launch_rsp_t(adn_launch_rsp_t),
       .ridx_t(logic [$clog2(NR)-1:0]),
-      .locks_t(logic [NR-1:0]),
+      .locks_t(logic [NR-1:0])
   ) u_dut (
       .arst_ni              (arst_ni),
       .clk_i                (clk_i),

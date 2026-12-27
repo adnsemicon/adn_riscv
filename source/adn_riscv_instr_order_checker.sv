@@ -42,8 +42,6 @@ module adn_riscv_instr_order_checker #(
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  always_comb preds_o = pl_valid_i ? preds_i : '0;
-
   // Update memory busy status based on current operation and existing busy state
   always_comb mem_busy_o = pl_valid_i & (mem_busy_i | (mem_op_i & mem_busy_i));
 
