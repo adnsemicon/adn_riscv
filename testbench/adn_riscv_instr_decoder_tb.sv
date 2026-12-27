@@ -211,7 +211,6 @@ module adn_riscv_instr_decoder_tb;
       .decoded_instr_t(adn_riscv_pkg::generic_decoded_instr_t)
   ) u_adn_riscv_instr_decoder (
       .pc_i           (pc),
-      .pipeline_pred_i('0),             // TODO TEST
       .encoded_instr_i(encoded_instr),  // Raw 32-bit instruction
       .decoded_instr_o(decoded_instr)   // Decoded instruction structure
   );

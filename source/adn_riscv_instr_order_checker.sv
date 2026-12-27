@@ -42,21 +42,8 @@ module adn_riscv_instr_order_checker #(
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Update memory busy status based on current operation and existing busy state
-  always_comb mem_busy_o = pl_valid_i & (mem_busy_i | (mem_op_i & mem_busy_i));
-
-  // Determine if the pipeline can proceed based on memory availability and register dependencies
-  always_comb begin
-    arb_req_o = '0;
-    if (pl_valid_i & ~(mem_op_i & mem_busy_i)) begin
-      arb_req_o = ~(|(locks_i & reg_req_i));
-    end
-  end
-
   // Logic to update the register scoreboard (locks) based on pipeline activity
   always_comb begin
-    locks_t locks_mask;
-    locks_mask = '0;
     locks_o = locks_i;
     if (pl_valid_i) begin
       if (blocking_i) begin
@@ -64,9 +51,24 @@ module adn_riscv_instr_order_checker #(
         locks_o = '1;
       end else begin
         // Set lock for the destination register
+        locks_t locks_mask;
+        locks_mask = '0;
         locks_mask[rd_i] = '1;
-        locks_o |= locks_mask;
+        locks_o = locks_o | locks_mask;
       end
+    end
+  end
+
+  // Update memory busy status based on current operation and existing busy state
+  always_comb begin
+    mem_busy_o = (pl_valid_i & mem_op_i) ? '1 : mem_busy_i;
+  end
+
+  // Determine if the pipeline can proceed based on memory availability and register dependencies
+  always_comb begin
+    arb_req_o = '0;
+    if (pl_valid_i & ~(mem_op_i & mem_busy_i)) begin
+      arb_req_o = ((locks_i & reg_req_i) == 0);
     end
   end
 
