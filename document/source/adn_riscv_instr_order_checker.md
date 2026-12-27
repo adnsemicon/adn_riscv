@@ -21,7 +21,6 @@
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
 |pl_valid_i|input|logic|||
-|rd_i|input|ridx_t||Destination register index|
 |blocking_i|input|logic||Signal to force stall all registers|
 |reg_req_i|input|locks_t||Register request mask|
 |mem_op_i|input|logic||Memory operation flag|
