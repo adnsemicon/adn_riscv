@@ -24,7 +24,6 @@ module adn_riscv_instr_order_checker #(
     parameter type locks_t = adn_riscv_pkg::generic_locks_t
 ) (
     input logic   pl_valid_i,  // Pipeline stage valid signal
-    input ridx_t  rd_i,        // Destination register index
     input logic   blocking_i,  // Signal to force stall all registers
     input locks_t reg_req_i,   // Register request mask
     input logic   mem_op_i,    // Memory operation flag
@@ -50,11 +49,8 @@ module adn_riscv_instr_order_checker #(
         // Stall all registers if blocking signal is asserted
         locks_o = '1;
       end else begin
-        // Set lock for the destination register
-        locks_t locks_mask;
-        locks_mask = '0;
-        locks_mask[rd_i] = '1;
-        locks_o = locks_o | locks_mask;
+        // Set lock for the Source & Destination Registers
+        locks_o = locks_o | reg_req_i;
       end
     end
   end

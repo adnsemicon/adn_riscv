@@ -103,7 +103,6 @@ module adn_riscv_instr_order_checker_tb;
   ) u_dut (
       .pl_valid_i(pl_valid),
       .blocking_i(blocking),
-      .rd_i      (rd),
       .reg_req_i (reg_req),
       .locks_i   (locks_in),
       .locks_o   (locks_out),

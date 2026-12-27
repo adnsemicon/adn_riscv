@@ -155,7 +155,6 @@ module adn_riscv_instr_launcher #(
         .locks_t(locks_t)
     ) u_order_checker (
         .pl_valid_i(pl_outs_valid[i]),
-        .rd_i      (pl_outs[i].rd),
         .blocking_i(pl_outs[i].blocking),
         .reg_req_i (pl_outs[i].reg_reqs),
         .mem_op_i  (pl_outs[i].mem_op),
@@ -172,7 +171,6 @@ module adn_riscv_instr_launcher #(
       .locks_t(locks_t)
   ) u_order_checker (
       .pl_valid_i(pl_outs_valid[NUM_ILP-1]),
-      .rd_i      (pl_outs[NUM_ILP-1].rd),
       .blocking_i(pl_outs[NUM_ILP-1].blocking),
       .reg_req_i (pl_outs[NUM_ILP-1].reg_reqs),
       .mem_op_i  (pl_outs[NUM_ILP-1].mem_op),
