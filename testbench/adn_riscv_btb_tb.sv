@@ -48,15 +48,15 @@ module adn_riscv_btb_tb;
   logic arst_ni;  // Active-low asynchronous reset for the BTB state
   logic clk_i;  // Clock for BTB lookup state and updates
 
-  addr_t current_addr_i;  // Resolved control-flow instruction address from execute (BTB tag)
-  addr_t next_addr_i;  // Resolved next address from execute (target used to train the BTB)
-  logic is_jump_i;  // Execute-stage indication that current_addr_i is a jump/branch
+  addr_t exe_pc_i;  // Resolved control-flow instruction address from execute (BTB tag)
+  addr_t exe_pc_next_i;  // Resolved next address from execute (target used to train the BTB)
+  logic exe_is_jump_i;  // Execute-stage indication that exe_pc_i is a jump/branch
 
-  addr_t pc_i;  // Fetch-stage PC used to look up a predicted target
+  addr_t if_pc_i;  // Fetch-stage PC used to look up a predicted target
 
-  logic found_o;  // Asserted when pc_i matches a valid BTB entry
+  logic found_o;  // Asserted when if_pc_i matches a valid BTB entry
   logic flush_o;  // Requests a pipeline flush after execute-stage resolution
-  addr_t next_pc_o;  // Target from the selected entry for speculative fetch
+  addr_t if_pc_next_o;  // Target from the selected entry for speculative fetch
   logic [NUM_BTB-1:0] prediction_inflight_i;  // Rows with an inflight speculative prediction
   logic [NUM_BTB-1:0] prediction_row_o;  // One-hot row for the current fetch hit
 
@@ -76,13 +76,13 @@ module adn_riscv_btb_tb;
   ) u_dut (
       .arst_ni(arst_ni),
       .clk_i(clk_i),
-      .current_addr_i(current_addr_i),
-      .next_addr_i(next_addr_i),
-      .is_jump_i(is_jump_i),
-      .pc_i(pc_i),
+      .exe_pc_i(exe_pc_i),
+      .exe_pc_next_i(exe_pc_next_i),
+      .exe_is_jump_i(exe_is_jump_i),
+      .if_pc_i(if_pc_i),
       .found_o(found_o),
       .flush_o(flush_o),
-      .next_pc_o(next_pc_o),
+      .if_pc_next_o(if_pc_next_o),
       .prediction_inflight_i(prediction_inflight_i),
       .prediction_row_o(prediction_row_o)
   );
@@ -94,10 +94,10 @@ module adn_riscv_btb_tb;
   // Apply active-low asynchronous reset and initialize all DUT inputs
   task automatic apply_reset();
     arst_ni               = 1'b0;
-    current_addr_i        = '0;
-    next_addr_i           = '0;
-    is_jump_i             = 1'b0;
-    pc_i                  = '0;
+    exe_pc_i              = '0;
+    exe_pc_next_i         = '0;
+    exe_is_jump_i         = 1'b0;
+    if_pc_i               = '0;
     prediction_inflight_i = '0;
     repeat (3) @(posedge clk_i);
     #1;
@@ -109,26 +109,26 @@ module adn_riscv_btb_tb;
   // Train the BTB with a resolved execute-stage control-flow instruction
   task automatic train_btb(input addr_t curr_addr, input addr_t next_addr, input logic is_jump);
     @(negedge clk_i);
-    pc_i           = curr_addr;
-    current_addr_i = curr_addr;
-    next_addr_i    = next_addr;
-    is_jump_i      = is_jump;
+    if_pc_i       = curr_addr;
+    exe_pc_i      = curr_addr;
+    exe_pc_next_i = next_addr;
+    exe_is_jump_i = is_jump;
     @(posedge clk_i);
     #1;
     @(negedge clk_i);
-    is_jump_i      = 1'b0;
-    current_addr_i = '0;
-    next_addr_i    = '0;
+    exe_is_jump_i = 1'b0;
+    exe_pc_i      = '0;
+    exe_pc_next_i = '0;
   endtask
 
   // Perform a fetch-stage BTB lookup for the given PC
   task automatic lookup_btb(input addr_t pc, output logic found, output addr_t next_pc);
     @(negedge clk_i);
-    pc_i = pc;
+    if_pc_i = pc;
     @(posedge clk_i);
     #1;
     found   = found_o;
-    next_pc = next_pc_o;
+    next_pc = if_pc_next_o;
   endtask
 
   // TC_001: Verify all entries are invalid after reset

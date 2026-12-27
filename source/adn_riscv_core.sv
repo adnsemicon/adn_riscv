@@ -80,7 +80,6 @@ module adn_riscv_core #(
   // local_addr_t
   // local_data_t
   // local_locks_t
-  // local_preds_t
   // local_encoded_instr_t
   // local_decoded_instr_t
   // local_launch_rsp_t
@@ -126,9 +125,6 @@ module adn_riscv_core #(
   logic                                           pipeline_valid;
   logic                                           pipeline_ready;
   logic                                           pipeline_clear;
-
-  local_preds_t                                   pipeline_pred;
-  local_preds_t                                   inflight_preds;
 
   local_decoded_instr_t                           decoded_instr;
 
@@ -178,7 +174,6 @@ module adn_riscv_core #(
   adn_riscv_instr_fetch #(
       .addr_t         (local_addr_t),
       .encoded_instr_t(local_encoded_instr_t),
-      .preds_t        (local_preds_t),
       .NUM_BTB        (local_NUM_BTB)
   ) u_instruction_fetch (
       .clk_i                 (clk_i),
@@ -196,9 +191,7 @@ module adn_riscv_core #(
       .pipeline_code_o       (pipeline_code),
       .pipeline_valid_o      (pipeline_valid),
       .pipeline_ready_i      (pipeline_ready),
-      .pipeline_clear_o      (pipeline_clear),
-      .pipeline_pred_o       (pipeline_pred),
-      .inflight_preds_i      (inflight_preds)
+      .pipeline_clear_o      (pipeline_clear)
   );
 
   adn_riscv_instr_decoder #(
@@ -210,12 +203,10 @@ module adn_riscv_core #(
       .EXT_F          (local_EXT_F),
       .EXT_D          (local_EXT_D),
       .addr_t         (local_addr_t),
-      .preds_t        (local_preds_t),
       .encoded_instr_t(local_encoded_instr_t),
       .decoded_instr_t(local_decoded_instr_t)
   ) u_instruction_decoder (
       .pc_i           (pipeline_pc),
-      .pipeline_pred_i(pipeline_pred),
       .encoded_instr_i(pipeline_code),
       .decoded_instr_o(decoded_instr)
   );
@@ -225,8 +216,7 @@ module adn_riscv_core #(
       .decoded_instr_t(local_decoded_instr_t),
       .launch_rsp_t   (local_launch_rsp_t),
       .ridx_t         (local_ridx_t),
-      .locks_t        (local_locks_t),
-      .preds_t        (local_preds_t)
+      .locks_t        (local_locks_t)
   ) u_instr_launcher (
       .arst_ni(arst_ni),
       .clk_i  (clk_i),
@@ -240,9 +230,7 @@ module adn_riscv_core #(
 
       .launch_rsp_o(launch_rsp),
       .launch_rsp_valid_o(exe_task_valid),
-      .launch_rsp_ready_i(exe_task_ready),
-
-      .preds_o(inflight_preds)
+      .launch_rsp_ready_i(exe_task_ready)
   );
 
   adn_riscv_regfile #(

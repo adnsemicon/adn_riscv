@@ -24,7 +24,7 @@ This module serves as the **front-end instruction fetch unit** in the ADN RISC-V
 **Typical integration scenario:**
 - On reset, PC initializes to `bootaddr_i` (e.g., 0x8000_0000 for bare-metal or 0x0000_1000 for bootloader)
 - Sequential fetch proceeds at 4-byte increments until a control-flow instruction
-- BTB predicts taken branches, redirecting fetch to `next_pc_o` speculatively
+- BTB predicts taken branches, redirecting fetch to `if_pc_next_o` speculatively
 - Execute stage resolves actual branch outcome via `exe_direct_load_next_i` and `exe_next_addr_i`
 - Mispredictions trigger `pipeline_clear_o` to flush stale instructions
 - Backpressure from decode (`pipeline_ready_i`) naturally stalls fetch without losing PC state
@@ -53,8 +53,6 @@ See LICENSE file in the project root for full license information
 module adn_riscv_instr_fetch #(
     // Address type (typically 32-bit)
     parameter type addr_t = adn_riscv_pkg::generic_addr_t,
-    // Type for prediction array
-    parameter type preds_t = adn_riscv_pkg::generic_preds_t,
     // Encoded instruction type (typically 32-bit)
     parameter type encoded_instr_t = adn_riscv_pkg::generic_encoded_instr_t,
     // Number of entries in Branch Target Buffer
@@ -96,12 +94,7 @@ module adn_riscv_instr_fetch #(
     input  logic           pipeline_ready_i,
 
     // Pipeline flush signal (misprediction)
-    output logic pipeline_clear_o,
-
-    // prediction on the current instruction
-    output preds_t pipeline_pred_o,
-    // BTB prediction onflight
-    input  preds_t inflight_preds_i
+    output logic pipeline_clear_o
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -117,7 +110,7 @@ module adn_riscv_instr_fetch #(
 
   logic i_cen;  // Internal cache enable: asserted when cache grants data AND pipeline is ready
   addr_t pc_o;  // Program counter register (holds current fetch PC)
-  addr_t next_pc_o;  // Predicted next PC from BTB (speculative branch target)
+  addr_t if_pc_next_o;  // Predicted next PC from BTB (speculative branch target)
   addr_t m_mux_o;  // Mux output: next PC value selected by control signals (s1, s0)
   logic  c_mux;                 // Control mux select: 0 = use bootaddr_i (first fetch), 1 = use pc_o (subsequent fetches)
   addr_t pc_mux;  // Selected PC for this cycle: bootaddr_i (reset) or pc_o (normal)
@@ -152,7 +145,7 @@ module adn_riscv_instr_fetch #(
       s1, s0
     })
       2'b00:        m_mux_o = pc_mux + INSTR_SIZE;  // Sequential flow: PC + 4
-      2'b01:        m_mux_o = next_pc_o;  // BTB hit: predicted branch target
+      2'b01:        m_mux_o = if_pc_next_o;  // BTB hit: predicted branch target
       2'b10, 2'b11: m_mux_o = exe_next_addr_i;  // Execute redirect: actual jump/branch target
     endcase
   end
@@ -163,7 +156,7 @@ module adn_riscv_instr_fetch #(
 
   // Branch Target Buffer: predicts branch targets for speculative fetch
   // Trained by execute stage (exe_curr_addr_i, exe_next_addr_i, exe_is_jump_i)
-  // Queried with current fetch PC (pc_mux) to get prediction (next_pc_o, found_o)
+  // Queried with current fetch PC (pc_mux) to get prediction (if_pc_next_o, found_o)
   // Outputs pipeline_clear_o on misprediction detection
   adn_riscv_btb #(
       .NUM_BTB(NUM_BTB),
@@ -171,15 +164,13 @@ module adn_riscv_instr_fetch #(
   ) u_adn_riscv_btb (
       .clk_i                (clk_i),
       .arst_ni              (arst_ni),
-      .current_addr_i       (exe_curr_addr_i),   // PC of branch instruction (from execute)
-      .next_addr_i          (exe_next_addr_i),   // Actual target of branch (from execute)
-      .pc_i                 (pc_mux),            // Current fetch PC (query)
-      .is_jump_i            (exe_is_jump_i),     // Execute indicates this was a control-flow insn
+      .exe_pc_i       (exe_curr_addr_i),   // PC of branch instruction (from execute)
+      .exe_pc_next_i          (exe_next_addr_i),   // Actual target of branch (from execute)
+      .if_pc_i                 (pc_mux),            // Current fetch PC (query)
+      .exe_is_jump_i            (exe_is_jump_i),     // Execute indicates this was a control-flow insn
       .found_o              (s0),                // BTB hit: predicted taken
       .flush_o              (pipeline_clear_o),  // Misprediction detected -> flush pipeline
-      .next_pc_o            (next_pc_o),         // Predicted target address
-      .prediction_inflight_i(inflight_preds_i),
-      .prediction_row_o     (pipeline_pred_o)
+      .if_pc_next_o            (if_pc_next_o)          // Predicted target address
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
