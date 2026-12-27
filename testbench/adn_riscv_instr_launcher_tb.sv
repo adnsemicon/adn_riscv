@@ -119,8 +119,7 @@ module adn_riscv_instr_launcher_tb #(
       .decoded_instr_t(instr_t),
       .launch_rsp_t(adn_launch_rsp_t),
       .ridx_t(logic [$clog2(NR)-1:0]),
-      .locks_t(logic [NR-1:0]),
-      .preds_t(adn_preds_t)
+      .locks_t(logic [NR-1:0])
   ) u_dut (
       .arst_ni              (arst_ni),
       .clk_i                (clk_i),
@@ -131,8 +130,7 @@ module adn_riscv_instr_launcher_tb #(
       .locks_i              (locks_i),
       .launch_rsp_o         (instr_out_o),
       .launch_rsp_valid_o   (instr_out_valid_o),
-      .launch_rsp_ready_i   (instr_out_ready_i),
-      .preds_o              ()                    // TODO TEST
+      .launch_rsp_ready_i   (instr_out_ready_i)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

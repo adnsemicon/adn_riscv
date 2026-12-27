@@ -118,3 +118,19 @@ task automatic load_refs();
   if (`DEBUG > 0) $display("mem : %0d commits", mlogs.size());
 
 endtask
+
+function automatic logic [DW-1:0] lanes_to_mask(input logic [DW/8-1:0] strb);
+  logic [DW-1:0] mask;
+  mask = '0;
+  for (int b = 0; b < (DW / 8); b++) begin
+    if (strb[b]) mask[b*8+:8] = 8'hFF;
+  end
+  return mask;
+endfunction
+
+function automatic longint get_commits();
+  foreach (xlogs[i]) get_commits += xlogs[i].size();
+  foreach (flogs[i]) get_commits += flogs[i].size();
+  get_commits += mlogs.size();
+  return get_commits;
+endfunction

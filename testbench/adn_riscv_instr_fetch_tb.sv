@@ -72,7 +72,6 @@ module adn_riscv_instr_fetch_tb;
   adn_riscv_instr_fetch #(
       .addr_t         (logic [XLEN-1:0]),
       .encoded_instr_t(logic [DATA_WIDTH-1:0]),
-      .preds_t        (logic [NUM_BTB-1:0]),
       .NUM_BTB        (NUM_BTB)
   ) u_dut_fetch (
       .clk_i                 (clk_i),
@@ -90,10 +89,7 @@ module adn_riscv_instr_fetch_tb;
       .exe_next_addr_i       (exe_next_addr_i),
       .exe_curr_addr_i       (exe_curr_addr_i),
       .exe_is_jump_i         (exe_is_jump_i),
-      .pipeline_clear_o      (pipeline_clear_o),
-      .pipeline_pred_o       (),                        // TODO TEST
-      .inflight_preds_i      ('0)                       // TODO TEST
-
+      .pipeline_clear_o      (pipeline_clear_o)
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
