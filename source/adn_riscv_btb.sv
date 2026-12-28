@@ -136,10 +136,29 @@ module adn_riscv_btb #(
 
   always_comb taken_next = ~is_seq;
 
-  always_comb foreach (entries[i]) if_pc_array[i] = (entries[i].e_addr == if_pc_i);
-  always_comb foreach (entries[i]) match_array[i] = (entries[i].e_addr == exe_pc_i);
-  always_comb foreach (entries[i]) empty_array[i] = ~entries[i].e_valid;
-  always_comb foreach (entries[i]) ntake_array[i] = ~entries[i].e_taken;
+  always_comb begin
+    foreach (entries[i]) begin
+      if_pc_array[i] = entries[i].e_valid ? (entries[i].e_addr == if_pc_i) : 0;
+    end
+  end
+
+  always_comb begin
+    foreach (entries[i]) begin
+      match_array[i] = entries[i].e_valid ? (entries[i].e_addr == exe_pc_i) : 0;
+    end
+  end
+
+  always_comb begin
+    foreach (entries[i]) begin
+      empty_array[i] = ~entries[i].e_valid;
+    end
+  end
+
+  always_comb begin
+    foreach (entries[i]) begin
+      ntake_array[i] = ~entries[i].e_taken;
+    end
+  end
 
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
