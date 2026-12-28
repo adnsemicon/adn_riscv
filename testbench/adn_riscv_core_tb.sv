@@ -18,8 +18,9 @@ See LICENSE file in the project root for full license information
 */
 
 /* verilog_format: off */
-`define CORE    u_dut
-`define REGFILE `CORE.u_regfile
+`define CORE     u_dut
+`define REGFILE  `CORE.u_regfile
+`define LAUNCHER `CORE.u_instr_launcher
 /* verilog_format: on */
 
 module adn_riscv_core_tb;
@@ -89,6 +90,8 @@ module adn_riscv_core_tb;
   logic [FLEN-1:0] flogs[32][$];
   mlogs_t mlogs[$];
 
+  int il_queue;
+  int il_queue_max;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // INTERFACES
@@ -225,6 +228,15 @@ module adn_riscv_core_tb;
     end
   end
 
+  always_ff @(posedge `LAUNCHER.clk_i or negedge `LAUNCHER.arst_ni) begin
+    if (`LAUNCHER.arst_ni) begin
+      automatic int x;
+      foreach (`LAUNCHER.pl_outs_valid[i]) x += `LAUNCHER.pl_outs_valid[i];
+      il_queue = x;
+      if (x > il_queue_max) il_queue_max = x;
+    end
+  end
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // PROCEDURALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -244,8 +256,14 @@ module adn_riscv_core_tb;
         $timeformat(-6, 2, "us");
 
         while ($realtime < 100ms) begin
+          automatic string remaining_words;
           remaining = get_commits();
-          $display("     [%0t] %0d commits remain            \033[1A\033[0G", $realtime, remaining);
+          $sformat(remaining_words, "%0d", (remaining));
+          if (remaining > 1000) $sformat(remaining_words, "%0dK", (remaining / 1000));
+          if (remaining > 1000000) $sformat(remaining_words, "%0dM", (remaining / 1000000));
+          if (remaining > 1000000000) $sformat(remaining_words, "%0dG", (remaining / 1000000000));
+          $display("     [%0t] C:%s Q:%0d     \033[1A\033[0G", $realtime, remaining_words,
+                   il_queue);
           #200us;
         end
 
@@ -297,7 +315,9 @@ module adn_riscv_core_tb;
 
     wait_invalids(64);
 
-    `NOTE_CASE(get_commits() == 0, 2, ("%0d remaining commits", get_commits()))
+    `NOTE_CASE(get_commits() == 0, 2, ("%0d remaining commits", get_commits()));
+
+    $display("Maximum Instruction Queue Length: %0d", il_queue_max);
 
     $finish;
 
