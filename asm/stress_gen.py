@@ -451,6 +451,7 @@ def build_test_specs() -> dict[str, TestSpec]:
     for name in (
         "add", "sub", "sll", "slt", "sltu", "xor", "srl", "sra", "or", "and",
         "addw", "subw", "sllw", "srlw", "sraw",
+        "mul", "mulh", "mulhsu", "mulhu", "div", "divu", "rem", "remu",
     ):
         specs[name] = TestSpec(partial(gen_rtype, name))
 
