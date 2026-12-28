@@ -63,15 +63,18 @@ module adn_riscv_btb #(
   // TYPEDEFS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  typedef logic [$clog2(NUM_BTB)-1:0] index_t;
+
   typedef struct packed {
-    logic  e_valid;
-    logic  e_strong;
-    logic  e_taken;
-    addr_t e_addr;
-    addr_t e_addr_next;
+    logic   e_valid;
+    logic   e_strong;
+    logic   e_taken;
+    addr_t  e_addr;
+    addr_t  e_addr_next;
+    index_t e_age;
   } entry_t;
 
-  typedef logic [$clog2(NUM_BTB)-1:0] index_t;
+  localparam index_t MAX_AGE = index_t'(NUM_BTB - 1);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
@@ -102,9 +105,12 @@ module adn_riscv_btb #(
   // Execution branch not taken
   logic                 is_seq;
 
+  // Evict Buffer
+  logic   [NUM_BTB-1:0] evict_array;
+  index_t               evict_idx;
+
   // BTB update Key
   index_t               work_idx;
-  index_t               evict_idx = '0;  // TODO LRU
 
   // BTB FSM Next States
   logic                 valid_next;
@@ -160,6 +166,11 @@ module adn_riscv_btb #(
     end
   end
 
+  always_comb begin
+    foreach (entries[i]) begin
+      evict_array[i] = (entries[i].e_age == MAX_AGE);
+    end
+  end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SUBMODULES
@@ -201,19 +212,46 @@ module adn_riscv_btb #(
       .addr_valid_o(ntake_found)
   );
 
+  adn_common_priority_encoder #(
+      .NUM_WIRE(NUM_BTB),
+      .HIGH_INDEX_PRIORITY(0)
+  ) u_pe_find_evict_idx (
+      .d_i         (evict_array),
+      .addr_o      (evict_idx),
+      .addr_valid_o()
+  );
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   always_ff @(posedge clk_i or negedge arst_ni) begin
     if (~arst_ni) begin
-      entries <= '0;
+      foreach (entries[i]) begin
+        entries[i].e_valid     <= '0;
+        entries[i].e_strong    <= '0;
+        entries[i].e_taken     <= '0;
+        entries[i].e_addr      <= '0;
+        entries[i].e_addr_next <= '0;
+        entries[i].e_age       <= MAX_AGE;
+      end
     end else if (exe_is_jump_i) begin
       entries[work_idx].e_valid     <= valid_next;
       entries[work_idx].e_strong    <= strong_next;
       entries[work_idx].e_taken     <= taken_next;
       entries[work_idx].e_addr      <= exe_pc_i;
       entries[work_idx].e_addr_next <= (is_seq) ? entries[work_idx].e_addr_next : exe_pc_next_i;
+      entries[work_idx].e_age       <= valid_next ? '0 : MAX_AGE;
+
+      foreach (entries[i]) begin
+        if (i != int'(work_idx)) begin
+          if (valid_next) begin
+            if (entries[i].e_age < entries[work_idx].e_age) begin
+              entries[i].e_age <= entries[i].e_age + index_t'(1);
+            end
+          end
+        end
+      end
     end
   end
 
