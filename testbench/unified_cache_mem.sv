@@ -1,12 +1,11 @@
 module unified_cache_mem #(
-    parameter  type pmi_req_t        = logic,
-    parameter  type pmi_rsp_t        = logic,
-    parameter  int  ICACHE_DELAY_MIN = 0,
-    parameter  int  ICACHE_DELAY_MAX = 1,
-    parameter  int  DCACHE_LATENCY   = 2,
-    localparam int  AW               = $bits(type (pmi_req_t.maddr)),
-    localparam int  DW               = $bits(type (pmi_req_t.mwdata)),
-    localparam int  BYTE_IDX_W       = $clog2(DW / 8)
+    parameter  type pmi_req_t           = logic,
+    parameter  type pmi_rsp_t           = logic,
+    parameter  int  ICACHE_MISS_PERCENT = 0,
+    parameter  int  DCACHE_LATENCY      = 2,
+    localparam int  AW                  = $bits(type (pmi_req_t.maddr)),
+    localparam int  DW                  = $bits(type (pmi_req_t.mwdata)),
+    localparam int  BYTE_IDX_W          = $clog2(DW / 8)
 ) (
     input logic arst_ni,
     input logic clk_i,
@@ -100,7 +99,16 @@ module unified_cache_mem #(
     if (~arst_ni) begin
       icache_gnt_o <= '0;
     end else begin
-      icache_gnt_o <= !($urandom_range(ICACHE_DELAY_MIN, ICACHE_DELAY_MAX));
+      randcase
+        ICACHE_MISS_PERCENT: icache_gnt_o <= '0;
+        (100 - ICACHE_MISS_PERCENT): icache_gnt_o <= '1;
+      endcase
+    end
+  end
+
+  initial begin
+    if (!(ICACHE_MISS_PERCENT inside {[0 : 100]})) begin
+      $fatal(1, "INVALID MISS CONFIGURATION");
     end
   end
 

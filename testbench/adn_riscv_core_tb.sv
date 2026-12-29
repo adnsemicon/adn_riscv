@@ -142,8 +142,7 @@ module adn_riscv_core_tb;
   unified_cache_mem #(
       .pmi_req_t(pmi_req_t),
       .pmi_rsp_t(pmi_rsp_t),
-      .ICACHE_DELAY_MIN(0),
-      .ICACHE_DELAY_MAX(1),
+      .ICACHE_MISS_PERCENT(3),
       .DCACHE_LATENCY(12)
   ) u_cache (
       .arst_ni(arst_n),
@@ -256,14 +255,9 @@ module adn_riscv_core_tb;
         $timeformat(-6, 2, "us");
 
         while ($realtime < 100ms) begin
-          automatic string remaining_words;
           remaining = get_commits();
-          $sformat(remaining_words, "%0d", (remaining));
-          if (remaining > 1000) $sformat(remaining_words, "%0dK", (remaining / 1000));
-          if (remaining > 1000000) $sformat(remaining_words, "%0dM", (remaining / 1000000));
-          if (remaining > 1000000000) $sformat(remaining_words, "%0dG", (remaining / 1000000000));
-          $display("     [%0t] C:%s Q:%0d     \033[1A\033[0G", $realtime, remaining_words,
-                   il_queue);
+          $display("     [%0t] C:%0dK Q:%0d            \033[1A\033[0G", $realtime,
+                   (remaining / 1000), il_queue);
           #200us;
         end
 
