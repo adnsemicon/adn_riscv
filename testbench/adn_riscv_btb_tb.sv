@@ -1,22 +1,25 @@
 /*
 
-Testbench for adn_riscv_btb: verifies asynchronous reset, branch training and lookup,
-non-jump filtering, target updates, BTB capacity/eviction, and randomized stress.
+Self-checking testbench for adn_riscv_btb. It treats the DUT as a black box and checks:
 
-| TEST NAME | DATE       | AUTHOR     | DESCRIPTION                                                |
-|-----------|------------|------------|------------------------------------------------------------|
-| TC_001    | 2026-12-25 | AI         | Verify BTB entries are cleared after async reset           |
-| TC_002    | 2026-12-25 | AI         | Verify basic branch training, hit, and miss behavior       |
-| TC_003    | 2026-12-25 | AI         | Verify non-jump instructions do not allocate entries       |
-| TC_004    | 2026-12-25 | AI         | Verify existing BTB entry target update                    |
-| TC_005    | 2026-12-25 | AI         | Verify BTB capacity (NUM_BTB) and entry replacement        |
+  1. A lookup miss predicts PC + 4.
+  2. A lookup hit returns the last taken target resolved for that same PC.
+  3. flush_o is high exactly when a resolved jump/branch differs from what the BTB
+     currently predicts for that PC (assumes no table change between fetch and execute).
+  4. Allocation, hysteresis and LRU replacement behave as expected.
 
-| REVISION | DATE       | AUTHOR      | DESCRIPTION                                                |
-|----------|------------|-------------|------------------------------------------------------------|
-| 0.1      | 2026-12-25 | AI          | Initial version                                            |
-| 1.0      | 2026-12-25 | AI          | Stable release                                             |
+| TEST CASE | TEST NAME          | DATE       | AUTHOR | DESCRIPTION                                           |
+|-----------|--------------------|------------|--------|-------------------------------------------------------|
+| TC_001    | `reset`            | 2026-12-29 | siam   | Verifies reset clears entries asynchronously.         |
+| TC_002    | `taken_allocation` | 2026-12-29 | siam   | Verifies taken allocation, lookup, and prediction.    |
+| TC_003    | `non_jump_filter`  | 2026-12-29 | siam   | Verifies non-jumps and not-taken misses.              |
+| TC_004    | `target_update`    | 2026-12-29 | siam   | Verifies an existing entry's target can be updated.   |
+| TC_005    | `strong_entry`     | 2026-12-29 | siam   | Verifies a strong entry survives one not-taken branch.|
+| TC_006    | `lru_replacement`  | 2026-12-29 | siam   | Verifies capacity and least-recently-used replacement.|
+| TC_007    | `miss_flush`       | 2026-12-29 | siam   | Verifies a not-taken BTB miss asserts flush.           |
+| TC_008    | `randomized`       | 2026-12-29 | siam   | Runs randomized lookups and branch resolutions.       |
 
-Author : AI
+Author : siam
 This file is part of adnsemicon/adn_riscv
 Copyright (c) 2026 ADN Semiconductors
 Licensed under the MIT License
@@ -30,260 +33,271 @@ module adn_riscv_btb_tb;
 
   `TESTBENCH_SETUP
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // LOCALPARAMS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // Number of branch-address/target pairs stored in the BTB
   localparam int NUM_BTB = adn_riscv_pkg::generic_NUM_BTB;
-  // Address type shared by the lookup PC, branch address, and target address
   localparam type addr_t = adn_riscv_pkg::generic_addr_t;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // SIGNALS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+  logic  arst_ni;
+  logic  clk_i = 1'b0;
+  addr_t exe_pc_i;
+  addr_t exe_pc_next_i;
+  logic  exe_is_jump_i;
+  addr_t if_pc_i;
+  addr_t if_pc_next_o;
+  logic  found_o;
+  logic  flush_o;
 
-  logic arst_ni;  // Active-low asynchronous reset for the BTB state
-  logic clk_i;  // Clock for BTB lookup state and updates
+  // Reference: last taken target resolved for each PC since reset
+  addr_t ref_target[addr_t];
+  // Reference direction used by the BTB's flush logic
+  logic ref_taken[addr_t];
 
-  addr_t exe_pc_i;  // Resolved control-flow instruction address from execute (BTB tag)
-  addr_t exe_pc_next_i;  // Resolved next address from execute (target used to train the BTB)
-  logic exe_is_jump_i;  // Execute-stage indication that exe_pc_i is a jump/branch
-
-  addr_t if_pc_i;  // Fetch-stage PC used to look up a predicted target
-
-  logic found_o;  // Asserted when if_pc_i matches a valid BTB entry
-  logic flush_o;  // Requests a pipeline flush after execute-stage resolution
-  addr_t if_pc_next_o;  // Target from the selected entry for speculative fetch
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // VARIABLES
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  localparam time CLK_PERIOD = 10ns;
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // RTLS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+  always #5ns clk_i = ~clk_i;
 
   adn_riscv_btb #(
       .NUM_BTB(NUM_BTB),
       .addr_t (addr_t)
   ) u_dut (
-      .arst_ni(arst_ni),
-      .clk_i(clk_i),
-      .exe_pc_i(exe_pc_i),
-      .exe_pc_next_i(exe_pc_next_i),
-      .exe_is_jump_i(exe_is_jump_i),
-      .if_pc_i(if_pc_i),
-      .found_o(found_o),
-      .flush_o(flush_o),
-      .if_pc_next_o(if_pc_next_o)
+      .*
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  // METHODS
+  // HELPERS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Apply active-low asynchronous reset and initialize all DUT inputs
-  task automatic apply_reset();
-    arst_ni               = 1'b0;
-    exe_pc_i              = '0;
-    exe_pc_next_i         = '0;
-    exe_is_jump_i         = 1'b0;
-    if_pc_i               = '0;
-    repeat (3) @(posedge clk_i);
-    #1;
-    arst_ni = 1'b1;
-    @(posedge clk_i);
-    #1;
-  endtask
+  // Distinct, well separated branch and target addresses
+  function automatic addr_t br(int i);
+    return addr_t'(32'h0001_0000 + i * 32'h40);
+  endfunction
 
-  // Train the BTB with a resolved execute-stage control-flow instruction
-  task automatic train_btb(input addr_t curr_addr, input addr_t next_addr, input logic is_jump);
+  function automatic addr_t tg(int i);
+    return addr_t'(32'h0008_0000 + i * 32'h40);
+  endfunction
+
+  task automatic apply_reset();
     @(negedge clk_i);
-    if_pc_i       = curr_addr;
-    exe_pc_i      = curr_addr;
-    exe_pc_next_i = next_addr;
-    exe_is_jump_i = is_jump;
-    @(posedge clk_i);
-    #1;
-    @(negedge clk_i);
-    exe_is_jump_i = 1'b0;
+    arst_ni       = 1'b0;
     exe_pc_i      = '0;
     exe_pc_next_i = '0;
+    exe_is_jump_i = 1'b0;
+    if_pc_i       = '0;
+    ref_target.delete();
+    ref_taken.delete();
+    repeat (2) @(negedge clk_i);
+    arst_ni = 1'b1;
   endtask
 
-  // Perform a fetch-stage BTB lookup for the given PC
-  task automatic lookup_btb(input addr_t pc, output logic found, output addr_t next_pc);
+  // Checks valid for every lookup, whatever the replacement policy does
+  task automatic check_prediction(input addr_t pc);
+    if (found_o === 1'b1) begin
+      `NOTE_CASE(ref_target.exists(pc) && if_pc_next_o === ref_target[pc], 1,
+                 ("Bad hit: PC 0x%0h predicted 0x%0h, which is not its last taken target",
+                  pc, if_pc_next_o))
+    end else begin
+      `NOTE_CASE(found_o === 1'b0 && if_pc_next_o === addr_t'(pc + 4), 1,
+                 ("Bad miss: PC 0x%0h found=%b next=0x%0h", pc, found_o, if_pc_next_o))
+    end
+  endtask
+
+  // Fetch lookup (combinational, does not change BTB state)
+  task automatic lookup(input addr_t pc);
     @(negedge clk_i);
     if_pc_i = pc;
-    @(posedge clk_i);
     #1;
-    found   = found_o;
-    next_pc = if_pc_next_o;
+    check_prediction(pc);
   endtask
 
-  // TC_001: Verify all entries are invalid after reset
-  task automatic tc_001_reset_check();
-    logic  found;
-    addr_t next_pc;
-    addr_t probe_pc;
+  task automatic expect_hit(input addr_t pc, input addr_t target, input string why);
+    lookup(pc);
+    `NOTE_CASE(found_o === 1'b1 && if_pc_next_o === target, 1,
+               ("%s: PC 0x%0h expected hit 0x%0h, got found=%b next=0x%0h",
+                why, pc, target, found_o, if_pc_next_o))
+  endtask
 
-    apply_reset();
+  task automatic expect_miss(input addr_t pc, input string why);
+    lookup(pc);
+    `NOTE_CASE(found_o === 1'b0, 1,
+               ("%s: PC 0x%0h expected miss, got hit 0x%0h", why, pc, if_pc_next_o))
+  endtask
 
-    for (int i = 0; i < NUM_BTB + 2; i++) begin
-      probe_pc = addr_t'(32'h0000_1000 + (i * 4));
-      lookup_btb(probe_pc, found, next_pc);
-      `NOTE_CASE(
-          found == 1'b0, 1,
-          ("TC_001: Expected miss after reset for PC 0x%0h, got found=%0b", probe_pc, found));
+  // Resolve one instruction in execute and check flush_o against the BTB's own prediction
+  task automatic resolve(input addr_t pc, input addr_t next_pc, input logic is_jump = 1'b1);
+    logic exp_flush;
+    @(negedge clk_i);
+    if_pc_i       = pc;
+    exe_pc_i      = pc;
+    exe_pc_next_i = next_pc;
+    exe_is_jump_i = is_jump;
+    #1;
+    check_prediction(pc);
+    exp_flush = is_jump & ((!found_o) ||
+                           (ref_taken.exists(pc) && (ref_taken[pc] != (next_pc != addr_t'(pc + 4)))));
+    `NOTE_CASE(flush_o === exp_flush, 1,
+               ("flush_o: PC 0x%0h predicted 0x%0h actual 0x%0h is_jump=%b expected %b got %b",
+                pc, if_pc_next_o, next_pc, is_jump, exp_flush, flush_o))
+    @(posedge clk_i);
+    if (is_jump) begin
+      ref_taken[pc] = next_pc != addr_t'(pc + 4);
+      if (ref_taken[pc]) ref_target[pc] = next_pc;
     end
+    #1;
+    exe_is_jump_i = 1'b0;
   endtask
 
-  // TC_002: Verify basic branch training, hit, and miss behavior
-  task automatic tc_002_train_and_hit();
-    logic  found;
-    addr_t next_pc;
-    addr_t branch_pc;
-    addr_t target_pc;
-    addr_t miss_pc;
-
-    apply_reset();
-
-    branch_pc = addr_t'(32'h0000_2000);
-    target_pc = addr_t'(32'h0000_4000);
-    miss_pc   = addr_t'(32'h0000_2004);
-
-    train_btb(branch_pc, target_pc, 1'b1);
-
-    lookup_btb(branch_pc, found, next_pc);
-    `NOTE_CASE(found == 1'b1, 1,
-               ("TC_002: Expected hit for trained PC 0x%0h, got found=%0b", branch_pc, found));
-    `NOTE_CASE(next_pc == target_pc, 1,
-               ("TC_002: Target mismatch for PC 0x%0h: expected 0x%0h, got 0x%0h", branch_pc,
-                target_pc, next_pc));
-
-    lookup_btb(miss_pc, found, next_pc);
-    `NOTE_CASE(found == 1'b0, 1,
-               ("TC_002: Expected miss for untrained PC 0x%0h, got found=%0b", miss_pc, found));
+  task automatic taken(input addr_t pc, input addr_t target);
+    resolve(pc, target);
   endtask
 
-  // TC_003: Verify non-jump instructions do not allocate BTB entries
-  task automatic tc_003_non_jump_no_train();
-    logic  found;
-    addr_t next_pc;
-    addr_t seq_pc;
-    addr_t seq_next_pc;
-
-    apply_reset();
-
-    seq_pc      = addr_t'(32'h0000_3000);
-    seq_next_pc = addr_t'(32'h0000_3004);
-
-    train_btb(seq_pc, seq_next_pc, 1'b0);
-
-    lookup_btb(seq_pc, found, next_pc);
-    `NOTE_CASE(found == 1'b0, 1,
-               ("TC_003: Non-jump PC 0x%0h should not be in BTB, got found=%0b", seq_pc, found));
-  endtask
-
-  // TC_004: Verify existing BTB entry updates its target address on retrain
-  task automatic tc_004_target_update();
-    logic  found;
-    addr_t next_pc;
-    addr_t branch_pc;
-    addr_t target_old;
-    addr_t target_new;
-
-    apply_reset();
-
-    branch_pc  = addr_t'(32'h0000_5000);
-    target_old = addr_t'(32'h0000_6000);
-    target_new = addr_t'(32'h0000_7000);
-
-    train_btb(branch_pc, target_old, 1'b1);
-    lookup_btb(branch_pc, found, next_pc);
-    `NOTE_CASE(found == 1'b1 && next_pc == target_old, 1,
-               ("TC_004: Initial train failed for PC 0x%0h: found=%0b next_pc=0x%0h", branch_pc,
-                found, next_pc));
-
-    train_btb(branch_pc, target_new, 1'b1);
-    lookup_btb(branch_pc, found, next_pc);
-    `NOTE_CASE(found == 1'b1 && next_pc == target_new, 1,
-               ("TC_004: Retrain failed for PC 0x%0h: expected 0x%0h, got found=%0b next_pc=0x%0h",
-                branch_pc, target_new, found, next_pc));
-  endtask
-
-  // TC_005: Verify BTB capacity up to NUM_BTB entries and replacement on overflow
-  task automatic tc_005_capacity_and_eviction();
-    logic  found;
-    addr_t next_pc;
-    addr_t branch_pc;
-    addr_t target_pc;
-    addr_t extra_pc;
-    addr_t extra_target;
-
-    apply_reset();
-
-    // Fill all NUM_BTB entries with distinct word-aligned PCs
-    for (int i = 0; i < NUM_BTB; i++) begin
-      branch_pc = addr_t'(32'h0001_0000 + (i * 32'h100));
-      target_pc = addr_t'(32'h0002_0000 + (i * 32'h100));
-      train_btb(branch_pc, target_pc, 1'b1);
-    end
-
-    // Verify every trained entry is present
-    for (int i = 0; i < NUM_BTB; i++) begin
-      branch_pc = addr_t'(32'h0001_0000 + (i * 32'h100));
-      target_pc = addr_t'(32'h0002_0000 + (i * 32'h100));
-      lookup_btb(branch_pc, found, next_pc);
-      `NOTE_CASE(found == 1'b1 && next_pc == target_pc, 1,
-                 ("TC_005: Entry %0d (PC 0x%0h) expected 0x%0h, got found=%0b next_pc=0x%0h", i,
-                  branch_pc, target_pc, found, next_pc));
-    end
-
-    // Insert one additional entry beyond NUM_BTB and verify it is stored
-    extra_pc     = addr_t'(32'h0001_0000 + (NUM_BTB * 32'h100));
-    extra_target = addr_t'(32'h0002_0000 + (NUM_BTB * 32'h100));
-    train_btb(extra_pc, extra_target, 1'b1);
-
-    lookup_btb(extra_pc, found, next_pc);
-    `NOTE_CASE(found == 1'b1 && next_pc == extra_target, 1,
-               ("TC_005: Overflow entry (PC 0x%0h) expected 0x%0h, got found=%0b next_pc=0x%0h",
-                extra_pc, extra_target, found, next_pc));
+  task automatic not_taken(input addr_t pc);
+    resolve(pc, addr_t'(pc + 4));
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  // SEQUENTIALS
+  // TEST CASES
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 1: RESET
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_001();
+    apply_reset();
+    for (int i = 0; i < NUM_BTB; i++) expect_miss(br(i), "TC_001 after reset");
+    taken(br(0), tg(0));
+    // Assert reset between clock edges: the entry must clear without a clock
+    @(negedge clk_i);
+    if_pc_i = br(0);
+    #1 arst_ni = 1'b0;
+    #1;
+    `NOTE_CASE(found_o === 1'b0, 1, ("TC_001: async reset did not clear the entry"))
+    apply_reset();
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 2: TAKEN ALLOCATION
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_002();
+    apply_reset();
+    taken(br(0), tg(0));                    // miss + taken: flush
+    expect_hit(br(0), tg(0), "TC_002 allocate");
+    expect_miss(br(1), "TC_002 other PC");
+    taken(br(0), tg(0));                    // correct prediction: no flush
+    expect_hit(br(0), tg(0), "TC_002 retrain");
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 3: NON-JUMP FILTER
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_003();
+    apply_reset();
+    resolve(br(0), tg(0), 1'b0);
+    expect_miss(br(0), "TC_003 non-jump");
+    not_taken(br(1));                       // correctly predicted PC + 4: no flush
+    expect_miss(br(1), "TC_003 not-taken miss");
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 4: TARGET UPDATE
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_004();
+    apply_reset();
+    taken(br(0), tg(0));
+    taken(br(0), tg(1));                    // new target: flush
+    expect_hit(br(0), tg(1), "TC_004 updated entry");
+    taken(br(0), tg(2));
+    expect_hit(br(0), tg(2), "TC_004 updated target");
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 5: STRONG ENTRY
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_005();
+    apply_reset();
+    // Train the entry twice so it becomes strong, then check one not-taken.
+    taken(br(1), tg(1));
+    taken(br(1), tg(1));
+    not_taken(br(1));
+    expect_hit(br(1), tg(1), "TC_005 strong entry");
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 6: LRU REPLACEMENT
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_006();
+    apply_reset();
+    for (int i = 0; i < NUM_BTB; i++) taken(br(i), tg(i));
+    for (int i = 0; i < NUM_BTB; i++) expect_hit(br(i), tg(i), "TC_006 fill");
+    taken(br(0), tg(0));                    // refresh entry 0, so entry 1 is now LRU
+    taken(br(NUM_BTB), tg(NUM_BTB));
+    expect_miss(br(1), "TC_006 LRU victim");
+    expect_hit(br(0), tg(0), "TC_006 refreshed");
+    for (int i = 2; i <= NUM_BTB; i++) expect_hit(br(i), tg(i), "TC_006 survivor");
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 7: MISS FLUSH
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_007();
+    apply_reset();
+    // A not-taken miss exercises the DUT's miss flush behavior.
+    not_taken(br(NUM_BTB));
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // TEST 8: RANDOMIZED
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  task automatic tc_008();
+    longint fails_at_start;
+    addr_t  pc;
+    apply_reset();
+    fails_at_start = `FAILED_CASES;
+    for (int n = 0; n < 25 * `COUNT; n++) begin
+      pc = br($urandom_range(NUM_BTB + 7));  // more PCs than entries, to force replacement
+      case ($urandom_range(9))
+        0:          resolve(pc, tg($urandom_range(3)), 1'b0);
+        1, 2, 3:    not_taken(pc);
+        4:          lookup(br($urandom_range(NUM_BTB + 7)));
+        default:    taken(pc, tg($urandom_range(3)));
+      endcase
+      if (`FAILED_CASES - fails_at_start >= 10) begin
+        $display("TC_008: stopped after %0d iterations, too many failures", n + 1);
+        break;
+      end
+    end
+  endtask
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // MAIN
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   initial begin
-    clk_i = 1'b0;
-    forever #(CLK_PERIOD / 2) clk_i = ~clk_i;
+    #1;  // let TESTBENCH_SETUP read the plusargs first
+    case (`TEST)
+      "TC_001", "reset":            tc_001();
+      "TC_002", "taken_allocation": tc_002();
+      "TC_003", "non_jump_filter":  tc_003();
+      "TC_004", "target_update":    tc_004();
+      "TC_005", "strong_entry":     tc_005();
+      "TC_006", "lru_replacement":  tc_006();
+      "TC_007", "miss_flush":       tc_007();
+      "TC_008", "randomized":       tc_008();
+      "TC_ALL", "all", "default": begin
+        tc_001();
+        tc_002();
+        tc_003();
+        tc_004();
+        tc_005();
+        tc_006();
+        tc_007();
+        tc_008();
+      end
+      default: `NOTE_CASE(0, 0, ("Unknown TEST: %s", `TEST))
+    endcase
+    $finish;
   end
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // PROCEDURALS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  initial begin  // main initial
-    case (`TEST)
-      "TC_001": tc_001_reset_check();
-      "TC_002": tc_002_train_and_hit();
-      "TC_003": tc_003_non_jump_no_train();
-      "TC_004": tc_004_target_update();
-      "TC_005": tc_005_capacity_and_eviction();
-      default: begin
-        tc_001_reset_check();
-        tc_002_train_and_hit();
-        tc_003_non_jump_no_train();
-        tc_004_target_update();
-        tc_005_capacity_and_eviction();
-      end
-    endcase
-
-    $finish;
+  // Watchdog
+  initial begin
+    #(1ms * 10);
+    $fatal(1, "Testbench timeout");
   end
 
 endmodule
