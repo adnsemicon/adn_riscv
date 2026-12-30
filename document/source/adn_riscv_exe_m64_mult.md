@@ -8,8 +8,6 @@
 
 <img src="./adn_riscv_exe_m64_mult_top.svg">
 
-<img src="./adn_riscv_exe_m64_mult_des.svg">
-
 ## Parameters
 
 |Name|Type|Dimension|Default|Description|
@@ -22,6 +20,8 @@
 
 
 ## Ports
+
+<img src="./adn_riscv_exe_m64_mult_des.svg">
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|

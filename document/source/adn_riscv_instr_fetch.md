@@ -8,8 +8,6 @@
 
 <img src="./adn_riscv_instr_fetch_top.svg">
 
-<img src="./adn_riscv_instr_fetch_des.svg">
-
 ## Parameters
 
 |Name|Type|Dimension|Default|Description|
@@ -20,6 +18,8 @@
 
 
 ## Ports
+
+<img src="./adn_riscv_instr_fetch_des.svg">
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
