@@ -13,9 +13,11 @@
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
 |NUM_ILP|int||adn_riscv_pkg::generic_NUM_ILP|Number of pipeline stages|
+|NUM_RS|int||adn_riscv_pkg::generic_NUM_RS|Number of parallel source register ports|
 |decoded_instr_t|type||adn_riscv_pkg::generic_decoded_instr_t|Type for decoded instruction bundle|
-|launch_rsp_t|type||adn_riscv_pkg::generic_launch_rsp_t|Type for launch response bundle|
+|exe_task_t|type||adn_riscv_pkg::generic_exe_task_t|Type for launch response bundle|
 |ridx_t|type||adn_riscv_pkg::generic_ridx_t|Type for register address|
+|data_t|type||adn_riscv_pkg::generic_data_t|Type for register data|
 |locks_t|type||adn_riscv_pkg::generic_locks_t|Type for register lock status bundle|
 
 
@@ -31,10 +33,12 @@
 |decoded_instr_i|input|decoded_instr_t||Incoming decoded instruction|
 |decoded_instr_valid_i|input|logic||Valid signal for incoming instruction|
 |decoded_instr_ready_o|output|logic||Ready signal for incoming instruction|
+|rs_addr_o|output|ridx_t [NUM_RS-1:0]||Read source addresses|
+|rs_data_i|input|data_t [NUM_RS-1:0]||Read source data outputs|
 |locks_i|input|locks_t||Input lock signals for registers from regfile|
-|launch_rsp_o|output|launch_rsp_t||Outgoing decoded instruction|
-|launch_rsp_valid_o|output|logic||Valid signal for outgoing instruction|
-|launch_rsp_ready_i|input|logic||Ready signal for outgoing instruction|
+|exe_task_o|output|exe_task_t||Outgoing decoded instruction to execution|
+|exe_task_valid_o|output|logic||Valid signal for outgoing instruction|
+|exe_task_ready_i|input|logic||Ready signal for outgoing instruction|
 
 
 ## Description

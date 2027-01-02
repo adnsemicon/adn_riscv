@@ -82,7 +82,6 @@ module adn_riscv_core #(
   // local_locks_t
   // local_encoded_instr_t
   // local_decoded_instr_t
-  // local_launch_rsp_t
   // local_exe_task_t
   // local_wb_t
 
@@ -128,9 +127,9 @@ module adn_riscv_core #(
 
   local_decoded_instr_t                           decoded_instr;
 
+  local_ridx_t          [       local_NUM_RS-1:0] rs_addr;
+  local_data_t          [       local_NUM_RS-1:0] rs_data;
   local_locks_t                                   locks;
-
-  local_launch_rsp_t                              launch_rsp;
 
   local_exe_task_t                                exe_task;
   logic                                           exe_task_valid;
@@ -155,13 +154,6 @@ module adn_riscv_core #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  always_comb begin
-    exe_task.op  = launch_rsp.op;
-    exe_task.rd  = launch_rsp.rd;
-    exe_task.imm = launch_rsp.imm;
-    exe_task.pc  = launch_rsp.pc;
-  end
 
   always_comb begin
     exe_task_ready = |eu_ready;
@@ -213,9 +205,11 @@ module adn_riscv_core #(
 
   adn_riscv_instr_launcher #(
       .NUM_ILP        (local_NUM_ILP),
+      .NUM_RS         (local_NUM_RS),
       .decoded_instr_t(local_decoded_instr_t),
-      .launch_rsp_t   (local_launch_rsp_t),
+      .exe_task_t     (local_exe_task_t),
       .ridx_t         (local_ridx_t),
+      .data_t         (local_data_t),
       .locks_t        (local_locks_t)
   ) u_instr_launcher (
       .arst_ni(arst_ni),
@@ -226,29 +220,30 @@ module adn_riscv_core #(
       .decoded_instr_valid_i(pipeline_valid),
       .decoded_instr_ready_o(pipeline_ready),
 
-      .locks_i(locks),
+      .rs_addr_o(rs_addr),
+      .rs_data_i(rs_data),
+      .locks_i  (locks),
 
-      .launch_rsp_o(launch_rsp),
-      .launch_rsp_valid_o(exe_task_valid),
-      .launch_rsp_ready_i(exe_task_ready)
+      .exe_task_o(exe_task),
+      .exe_task_valid_o(exe_task_valid),
+      .exe_task_ready_i(exe_task_ready)
   );
 
   adn_riscv_regfile #(
-      .NUM_ZERO  (1),
-      .OUTPUT_PL (0),
-      .LOCKS_EN  (1),
-      .NUM_RD    (local_NUM_RD),
-      .NUM_RS    (local_NUM_RS),
-      .NUM_REG   (local_NUM_REG),
-      .DATA_WIDTH(local_DATA_WIDTH),
-      .ridx_t    (local_ridx_t),
-      .data_t    (local_data_t),
-      .locks_t   (local_locks_t)
+      .NUM_ZERO (1),
+      .OUTPUT_PL(0),
+      .LOCKS_EN (1),
+      .NUM_RD   (local_NUM_RD),
+      .NUM_RS   (local_NUM_RS),
+      .NUM_REG  (local_NUM_REG),
+      .ridx_t   (local_ridx_t),
+      .data_t   (local_data_t),
+      .locks_t  (local_locks_t)
   ) u_regfile (
       .arst_ni(arst_ni),
       .clk_i(clk_i),
-      .rs_addr_i({launch_rsp.rs3, launch_rsp.rs2, launch_rsp.rs1}),
-      .rs_data_o({exe_task.rs3, exe_task.rs2, exe_task.rs1}),
+      .rs_addr_i(rs_addr),
+      .rs_data_o(rs_data),
       .rd_addr_i(rf_rd_addr_i),
       .rd_data_i(rf_rd_data_i),
       .rd_we_i(rf_rd_we_i),
