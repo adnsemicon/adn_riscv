@@ -26,12 +26,16 @@ See LICENSE file in the project root for full license information
 module adn_riscv_instr_launcher #(
     // Number of pipeline stages
     parameter int NUM_ILP = adn_riscv_pkg::generic_NUM_ILP,
+    // Number of parallel source register ports
+    parameter int  NUM_RS    = adn_riscv_pkg::generic_NUM_RS,
     // Type for decoded instruction bundle
     parameter type decoded_instr_t = adn_riscv_pkg::generic_decoded_instr_t,
     // Type for launch response bundle
-    parameter type launch_rsp_t = adn_riscv_pkg::generic_launch_rsp_t,
+    parameter type exe_task_t = adn_riscv_pkg::generic_exe_task_t,
     // Type for register address
     parameter type ridx_t = adn_riscv_pkg::generic_ridx_t,
+    // Type for register data
+    parameter type data_t = adn_riscv_pkg::generic_data_t,
     // Type for register lock status bundle
     parameter type locks_t = adn_riscv_pkg::generic_locks_t
 ) (
@@ -43,11 +47,13 @@ module adn_riscv_instr_launcher #(
     input  logic           decoded_instr_valid_i,  // Valid signal for incoming instruction
     output logic           decoded_instr_ready_o,  // Ready signal for incoming instruction
 
-    input locks_t locks_i,  // Input lock signals for registers from regfile
+    output ridx_t  [NUM_RS-1:0] rs_addr_o,  // Read source addresses
+    input  data_t  [NUM_RS-1:0] rs_data_i,  // Read source data outputs
+    input  locks_t              locks_i,    // Input lock signals for registers from regfile
 
-    output launch_rsp_t launch_rsp_o,        // Outgoing decoded instruction
-    output logic        launch_rsp_valid_o,  // Valid signal for outgoing instruction
-    input  logic        launch_rsp_ready_i   // Ready signal for outgoing instruction
+    output exe_task_t exe_task_o,        // Outgoing decoded instruction to execution
+    output logic      exe_task_valid_o,  // Valid signal for outgoing instruction
+    input  logic      exe_task_ready_i   // Ready signal for outgoing instruction
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -89,15 +95,18 @@ module adn_riscv_instr_launcher #(
 
   // Assign output instruction and valid signal based on granted request index
   always_comb begin
-    launch_rsp_o = '0;
-    if (launch_rsp_valid_o) begin
-      launch_rsp_o.op  = pl_outs[gnt_idx].op;
-      launch_rsp_o.rd  = pl_outs[gnt_idx].rd;
-      launch_rsp_o.rs1 = pl_outs[gnt_idx].rs1;
-      launch_rsp_o.rs2 = pl_outs[gnt_idx].rs2;
-      launch_rsp_o.rs3 = pl_outs[gnt_idx].rs3;
-      launch_rsp_o.imm = pl_outs[gnt_idx].imm;
-      launch_rsp_o.pc  = pl_outs[gnt_idx].pc;
+    exe_task_o = '0;
+    if (exe_task_valid_o) begin
+      rs_addr_o[0]   = pl_outs[gnt_idx].rs1;
+      rs_addr_o[1]   = pl_outs[gnt_idx].rs2;
+      rs_addr_o[2]   = pl_outs[gnt_idx].rs3;
+      exe_task_o.op  = pl_outs[gnt_idx].op;
+      exe_task_o.rd  = pl_outs[gnt_idx].rd;
+      exe_task_o.rs1 = rs_data_i[0];
+      exe_task_o.rs2 = rs_data_i[1];
+      exe_task_o.rs3 = rs_data_i[2];
+      exe_task_o.imm = pl_outs[gnt_idx].imm;
+      exe_task_o.pc  = pl_outs[gnt_idx].pc;
     end
   end
 
@@ -186,11 +195,11 @@ module adn_riscv_instr_launcher #(
       .NUM_REQ            (NUM_ILP),
       .HIGH_INDEX_PRIORITY(0)
   ) u_fixed_priority_arbiter (
-      .allow_req_i (launch_rsp_ready_i),
+      .allow_req_i (exe_task_ready_i),
       .req_i       (arb_req),
       .gnt_o       (arb_gnt),
       .addr_o      (gnt_idx),
-      .addr_valid_o(launch_rsp_valid_o)
+      .addr_valid_o(exe_task_valid_o)
   );
 
 endmodule

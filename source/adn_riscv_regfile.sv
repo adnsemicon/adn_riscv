@@ -32,16 +32,15 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_riscv_regfile #(
-    parameter int  NUM_ZERO   = 1,
-    parameter bit  OUTPUT_PL  = 0,
-    parameter bit  LOCKS_EN   = 1,
-    parameter int  NUM_RD     = adn_riscv_pkg::generic_NUM_RD,
-    parameter int  NUM_RS     = adn_riscv_pkg::generic_NUM_RS,
-    parameter int  NUM_REG    = adn_riscv_pkg::generic_NUM_REG,
-    parameter int  DATA_WIDTH = adn_riscv_pkg::generic_DATA_WIDTH,
-    parameter type ridx_t     = adn_riscv_pkg::generic_ridx_t,
-    parameter type data_t     = adn_riscv_pkg::generic_data_t,
-    parameter type locks_t    = adn_riscv_pkg::generic_locks_t
+    parameter int  NUM_ZERO  = 1,
+    parameter bit  OUTPUT_PL = 0,
+    parameter bit  LOCKS_EN  = 1,
+    parameter int  NUM_RD    = adn_riscv_pkg::generic_NUM_RD,
+    parameter int  NUM_RS    = adn_riscv_pkg::generic_NUM_RS,
+    parameter int  NUM_REG   = adn_riscv_pkg::generic_NUM_REG,
+    parameter type ridx_t    = adn_riscv_pkg::generic_ridx_t,
+    parameter type data_t    = adn_riscv_pkg::generic_data_t,
+    parameter type locks_t   = adn_riscv_pkg::generic_locks_t
 ) (
     input logic arst_ni,  // Asynchronous reset, active low
     input logic clk_i,    // System clock
@@ -62,8 +61,8 @@ module adn_riscv_regfile #(
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  logic [NUM_REG-1:0][DATA_WIDTH-1:0] regs;  // Register file storage array
-  logic [NUM_REG-1:0][DATA_WIDTH-1:0] regs_next;  // Next state for register file
+  data_t [NUM_REG-1:0] regs;  // Register file storage array
+  data_t [NUM_REG-1:0] regs_next;  // Next state for register file
 
   if (LOCKS_EN) begin : gen_locks
     logic [NUM_REG-1:0] r;  // Current lock status register
