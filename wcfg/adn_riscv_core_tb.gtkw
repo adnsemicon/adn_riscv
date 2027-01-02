@@ -1,0 +1,25 @@
+[*]
+[*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
+[*] Sat Jan 02 16:25:38 2027
+[*]
+[dumpfile] "C:\Users\Foez\Documents\ADN\ADN-MASTER\adn_riscv\build\adn_riscv_core_tb.vcd"
+[dumpfile_mtime] "Sat Jan 02 16:25:19 2027"
+[dumpfile_size] 611
+[savefile] "C:\Users\Foez\Documents\ADN\ADN-MASTER\adn_riscv\wcfg\adn_riscv_core_tb.gtkw"
+[timestart] 0
+[size] 1920 1129
+[pos] -1 -1
+*-17.266296 692000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 197
+[signals_width] 212
+[sst_expanded] 1
+[sst_vpaned_height] 339
+@8022
+adn_riscv_core_tb.il_queue[31:0]
+@20000
+-
+-
+@23
+adn_riscv_core_tb.il_queue_max[31:0]
+[pattern_trace] 1
+[pattern_trace] 0

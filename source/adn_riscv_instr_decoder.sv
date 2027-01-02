@@ -153,11 +153,12 @@ module adn_riscv_instr_decoder
   always_comb decoded_instr_o.pc = pc_i;
 
   always_comb begin
-    decoded_instr_o.reg_reqs = '0;
+    decoded_instr_o.reg_reqs                      = '0;
     decoded_instr_o.reg_reqs[decoded_instr_o.rd]  = '1;
     decoded_instr_o.reg_reqs[decoded_instr_o.rs1] = '1;
     decoded_instr_o.reg_reqs[decoded_instr_o.rs2] = '1;
     decoded_instr_o.reg_reqs[decoded_instr_o.rs3] = '1;
+    decoded_instr_o.reg_reqs['0]                  = '0;
   end
 
   `define INSTR_USAGE(_MASK_, _EXPF_, _IMM_SRC_, _F_RS3_, _F_RS2_, _F_RS1_, _F_RD_, _X_RS2_, _X_RS1_, _X_RD_, _MEM_, _BLK_, _FUNC_)   \
