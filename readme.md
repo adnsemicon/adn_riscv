@@ -40,8 +40,8 @@
 [`adn_common_hs_counter`](submodule/adn_common/document/source/adn_common_hs_counter.md)
 [`adn_common_jk_ff`](submodule/adn_common/document/source/adn_common_jk_ff.md)
 [`adn_common_parity_generator`](submodule/adn_common/document/source/adn_common_parity_generator.md)
-[`adn_common_pipeline`](submodule/adn_common/document/source/adn_common_pipeline.md)
 [`adn_common_pipeline_join`](submodule/adn_common/document/source/adn_common_pipeline_join.md)
+[`adn_common_pipeline`](submodule/adn_common/document/source/adn_common_pipeline.md)
 [`adn_common_pipeline_multi_stage`](submodule/adn_common/document/source/adn_common_pipeline_multi_stage.md)
 [`adn_common_pipeline_split`](submodule/adn_common/document/source/adn_common_pipeline_split.md)
 [`adn_common_pmi_mem`](submodule/adn_common/document/source/adn_common_pmi_mem.md)
@@ -71,8 +71,8 @@
 [`adn_common_pmi_if`](submodule/adn_common/document/interface/adn_common_pmi_if.md)
 
 ## INCLUDE
-[`adn_riscv/typedef.svh`](document/include/adn_riscv/typedef.md)
 [`adn_riscv_pkg.sv`](document/include/adn_riscv_pkg.md)
+[`adn_riscv/typedef.svh`](document/include/adn_riscv/typedef.md)
 [`vip/riscv_decode.sv`](document/include/vip/riscv_decode.md)
 
 [`adn_common_pmi/assign.svh`](submodule/adn_common/document/include/adn_common_pmi/assign.md)
