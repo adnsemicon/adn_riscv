@@ -242,7 +242,7 @@ module adn_riscv_core_tb;
 
   initial begin  // main initial
 
-    `DUMPVARS((1, il_queue, il_queue_max));
+    `DUMPVARS((1, il_queue, il_queue_max, icache_gnt));
 
     load_symbols("prog.sym");
     load_program("prog.hex");
