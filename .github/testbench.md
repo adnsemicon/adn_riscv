@@ -108,10 +108,10 @@ Use `TEST` to select scenarios without recompiling the testbench:
 
 ```systemverilog
 case (`TEST)
-  "reset": run_reset_test();
+  "reset":      run_reset_test();
   "arithmetic": run_arithmetic_test();
-  "default": run_default_test();
-  default: `NOTE_CASE(0, 0, ("Unknown TEST: %s", `TEST));
+  "default":    run_default_test();
+  default:      `NOTE_CASE(0, 0, ("Unknown TEST: %s", `TEST));
 endcase
 ```
 
@@ -136,8 +136,7 @@ Use `NOTE_CASE` for every explicit test assertion and result tally:
 ```systemverilog
 `NOTE_CASE(data_out === expected);
 `NOTE_CASE(data_out === expected, 2);
-`NOTE_CASE(data_out === expected, 1,
-           ("Mismatch at addr %0h: got %0h", addr, data_out));
+`NOTE_CASE(data_out === expected, 1, ("Mismatch at addr %0h: got %0h", addr, data_out));
 ```
 
 ### Rules
@@ -173,8 +172,8 @@ Use `DUMPVARS` to configure hierarchical VCD dumping:
 Arguments are forwarded directly to `$dumpvars`. Include the argument parentheses inside the macro call:
 
 ```systemverilog
-`DUMPVARS();                 // Dump the default hierarchy
-`DUMPVARS((0));              // Pass level 0 to $dumpvars
+`DUMPVARS();                  // Dump the default hierarchy
+`DUMPVARS((0));               // Pass level 0 to $dumpvars
 `DUMPVARS((1, dut_instance)); // Dump one level below a specific hierarchy
 ```
 
@@ -212,9 +211,7 @@ Separate long-running flows into tasks or methods:
 task automatic run_arithmetic_test();
   // Drive DUT inputs.
   // Wait for the response.
-  `NOTE_CASE(result === expected, 1,
-             ("Arithmetic result mismatch: got %0h, expected %0h",
-              result, expected));
+  `NOTE_CASE(result === expected, 1, ("Arithmetic result mismatch: got %0h, expected %0h", result, expected));
 endtask
 ```
 
